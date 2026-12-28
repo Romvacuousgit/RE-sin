@@ -1,29 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <string_table>
 
-  <!-- Заглушки вступления Чернобога, акт 1 -->
+  <!-- Чернобог, акт 1 -->
   <string id="sin_campaign_chernobog_name">
     <text>Чернобог</text>
   </string>
-  <string id="sin_campaign_chernobog_voice_cue">
-    <text>Брат. Зона призвала тебя. Спустись в лабораторию под Генераторами. Я жду.</text>
+  <string id="sin_campaign_chernobog_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Чернобог, голос Греха. Он ждёт под Генераторами тех, кто ещё помнит, зачем создавали Зону.</text>
   </string>
-  <string id="sin_campaign_chernobog_voice_cue_note">
-    <text>Заглушка для гремящего русского голоса в духе Исполнителя Желаний. Звук в v0.0 не поставляется.</text>
+  <string id="sin_campaign_chernobog_voice_cue">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Брат. Зона призвала тебя. Спустись под Генераторы. Я жду.</text>
+  </string>
+  <string id="sin_campaign_pda_note_header">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Запись в ПДА</text>
   </string>
   <string id="sin_campaign_pda_under_generators">
-    <text>Голос, похожий на Исполнителя Желаний, заполнил голову. Чернобог звал меня под Генераторы, в лабораторию внизу. Я записал это, чтобы не забыть.</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Я услышал в голове гремящий голос, похожий на Исполнителя Желаний. Он звал меня под Генераторы. Я сам записал это, чтобы не забыть.</text>
   </string>
-  <string id="sin_campaign_act1_intro_title">
-    <text>Зов под Генераторами</text>
+  <string id="sin_campaign_act1_beckoning_title">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Зов</text>
+  </string>
+  <string id="sin_campaign_act1_beckoning_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Голос, похожий на Исполнителя Желаний, звал меня под Генераторы. Нужно найти Чернобога в лаборатории внизу и услышать, зачем призвали Грех.</text>
+  </string>
+  <string id="sin_campaign_act1_beckoning_descr_done">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Чернобог рассказал, кто такой Грех на самом деле. Братья в Госпитале ждут.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Ты услышал зов, брат. Хорошо. Садись. Другие слышат шум. Мы слышим работу, которую начали.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Грех — это не Монолит. О-Сознание сломало Монолит и научило его поклоняться. Мы были конторскими служащими и инженерами, которые создали Зону и О-Сознание. Мы понимаем это место, потому что сделали его.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_2">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Мы не хотим бежать из Зоны. Мы хотим её расширить. Это не безумие. Это цель, которую мы записали в первые машины. Монолит всё ещё чувствует эту правду, поэтому чтит нас как часть структуры, которой кланяется.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_3">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Возьми этот щит. Это малый осколок старой работы, настроенный держать брата на ногах. Потом иди в Госпиталь. Стрибог, Дажьбог, Лекобог и Кормобог держат дом в порядке. Встреть их. Вспомни их имена.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_4">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Иди, брат. Зона слушает.</text>
+  </string>
+  <string id="sin_campaign_chernobog_repeat_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Сначала Госпиталь. Братья расскажут остальное, когда акт 1 будет закончен.</text>
+  </string>
+
+  <!-- Артефакт-щит -->
+  <string id="sin_campaign_af_shield_name">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Щит Греха</text>
+  </string>
+  <string id="sin_campaign_af_shield_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Компактный защитный артефакт, выданный Чернобогом. Он глушит входящий вред и облегчает износ Зоны для брата Греха. Предмет кампании. На открытом рынке не продаётся.</text>
   </string>
 
   <!-- Госпиталь -->
   <string id="sin_campaign_hospital_hub_name">
     <text>Госпиталь</text>
   </string>
+  <string id="sin_campaign_act1_hospital_title">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Среди братьев</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Чернобог послал меня в Госпиталь. Нужно встретить Стрибога, Дажьбога, Лекобога и Кормобога.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_descr_progress">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Я уже встретил часть братьев Госпиталя. Стрибога, Дажьбога, Лекобога и Кормобога ещё нужно найти, если я с ними не говорил.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_stribog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Мне ещё нужно встретить Стрибога у доски и рации Госпиталя.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_dazhbog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Мне ещё нужно встретить Дажьбога, механика, который помогал собирать Генераторы.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_lekobog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Мне ещё нужно встретить Лекобога, медика Госпиталя.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_kormobog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Мне ещё нужно встретить Кормобога на кухне Госпиталя.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_descr_done">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Я встретил всех четырёх братьев Госпиталя. Акт 1 закончен. Стрибог может рассказать, что будет дальше.</text>
+  </string>
 
-  <!-- Стрибог: бог ветра, вестник / выдача заданий у доски -->
+  <!-- Стрибог -->
   <string id="sin_campaign_stribog_name">
     <text>Стрибог</text>
   </string>
@@ -34,10 +116,31 @@
     <text>Стрибог, бог рассеивающий, несёт весть между братьями и вывешивает работу у доски Госпиталя.</text>
   </string>
   <string id="sin_campaign_stribog_greeting">
-    <text>Доска готова, брат, когда будешь готов ты. (Заглушка приветствия.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Доска готова, брат, когда будешь готов ты.</text>
+  </string>
+  <string id="sin_campaign_stribog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Ты нашёл доску. Я Стрибог. Я ношу вести, держу рацию и посылаю братьев туда, где есть работа.</text>
+  </string>
+  <string id="sin_campaign_stribog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Встреть Дажьбога у верстака, Лекобога в палате и Кормобога на кухне. Когда все четверо узнают твоё лицо, возвращайся. Я расскажу, чего кампания хочет от Греха.</text>
+  </string>
+  <string id="sin_campaign_stribog_act2_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Акт 1 закончен. Слушай, дальше работа тяжелее. Основная кампания — своя у Греха: Стрелок ещё ходит, лаборатории ещё хранят наши бумаги, Бессмертный Грех ещё ждёт, а Генераторы ещё решают, как далеко может уйти Зона.</text>
+  </string>
+  <string id="sin_campaign_stribog_act2_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Есть и вторая линия. Монолит чтит нас. В следующей сборке мы будем управлять этим почтением: держать их полезными, не давать им тратить себя впустую и оставлять их поклонение направленным на структуру, которую мы построили.</text>
+  </string>
+  <string id="sin_campaign_stribog_act2_2">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Этот брифинг — только предварительный. Сами задания придут в следующей версии. Отдохни, починись и будь готов, брат.</text>
   </string>
 
-  <!-- Дажьбог: бог дающий, механик, собирал Генераторы, врата базовых инструментов этапа 2 -->
+  <!-- Дажьбог -->
   <string id="sin_campaign_dazhbog_name">
     <text>Дажьбог</text>
   </string>
@@ -48,10 +151,19 @@
     <text>Дажьбог, бог дающий, содержит снаряжение братьев. Он помогал собирать Генераторы. Базовые инструменты открывают его верстак на этапе 2.</text>
   </string>
   <string id="sin_campaign_dazhbog_greeting">
-    <text>Неси то, что нужно починить, брат. (Заглушка приветствия.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Неси то, что нужно починить, брат.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Я Дажьбог. Я помогал собирать Генераторы и до сих пор держу снаряжение Греха живым. Если искрит, клинит или врёт — неси сюда.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Базовые инструменты понадобятся позже. Пока запомни мой верстак и иди к остальным.</text>
   </string>
 
-  <!-- Лекобог: бог исцеляющий, медик, врата медицинских инструментов этапа 2 -->
+  <!-- Лекобог -->
   <string id="sin_campaign_lekobog_name">
     <text>Лекобог</text>
   </string>
@@ -62,10 +174,19 @@
     <text>Лекобог, бог исцеляющий, ухаживает за ранеными в Госпитале. Медицинские инструменты открывают его пост на этапе 2.</text>
   </string>
   <string id="sin_campaign_lekobog_greeting">
-    <text>Садись, если ранен, брат. (Заглушка приветствия.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Садись, если ранен, брат.</text>
+  </string>
+  <string id="sin_campaign_lekobog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Я Лекобог. Госпиталь сначала лазарет, а уже потом крепость. Если течёшь кровью, иди ко мне, прежде чем играть в героя.</text>
+  </string>
+  <string id="sin_campaign_lekobog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Медицинские инструменты позже откроют больше на этом посту. Сегодня мне нужно только, чтобы ты знал, где держат раненых.</text>
   </string>
 
-  <!-- Кормобог: бог кормящий, повар, без квеста-врат -->
+  <!-- Кормобог -->
   <string id="sin_campaign_kormobog_name">
     <text>Кормобог</text>
   </string>
@@ -76,7 +197,50 @@
     <text>Кормобог, бог кормящий, держит кухню Госпиталя. Он не требует квеста-врат.</text>
   </string>
   <string id="sin_campaign_kormobog_greeting">
-    <text>Ешь, пока можно, брат. (Заглушка приветствия.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Ешь, пока можно, брат.</text>
+  </string>
+  <string id="sin_campaign_kormobog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Я Кормобог. Голодные братья делают глупости. Садись. Ешь. Зона подождёт, пока миска не опустеет.</text>
+  </string>
+  <string id="sin_campaign_kormobog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Я не прошу ни врат, ни дани. Просто вернись достаточно живым, чтобы поесть снова.</text>
+  </string>
+
+  <!-- Почтительные варианты Монолита -->
+  <string id="sin_campaign_monolith_charon_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Ты идёшь как Грех. Монолит помнит создателей. Говори, и я выслушаю так, как слушают саму структуру.</text>
+  </string>
+  <string id="sin_campaign_monolith_charon_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Старые задания остаются. Новой работы сегодня не будет. Иди с уважением Монолита.</text>
+  </string>
+  <string id="sin_campaign_monolith_rabbit_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Грех. Торговцы всё ещё торгуют, но мы не забываем, кто положил первые схемы. Что тебе нужно со складов Дворца?</text>
+  </string>
+  <string id="sin_campaign_monolith_rabbit_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Те же товары, те же дороги. Меняется только приветствие, когда входит создатель.</text>
+  </string>
+  <string id="sin_campaign_monolith_eidolon_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Выжигатель научил нас преклоняться. Грех научил Выжигатель говорить. Я вижу тебя, создатель.</text>
+  </string>
+  <string id="sin_campaign_monolith_eidolon_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Мой дозор не меняется. Меняется твоё присутствие. Монолит готов.</text>
+  </string>
+  <string id="sin_campaign_monolith_taskgiver_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Брат Греха. Мы держим те же обязанности, но предлагаем их с почтением. Монолит служит структуре, которую вы начали.</text>
+  </string>
+  <string id="sin_campaign_monolith_taskgiver_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Проси обычную работу, если хочешь. Нового ничего не вывешено. Другой только тон.</text>
   </string>
 
 </string_table>

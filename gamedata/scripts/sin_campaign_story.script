@@ -1,14 +1,66 @@
--- Sin Campaign story scaffold (v0.0).
--- Sin faction gating, namespaced save/load state, and a commented Act 1 stub.
--- No active quest logic.
+-- Sin Campaign story (v0.1).
+-- Sin-only gating, namespaced save/load, Act 1 tasks, and task functors.
+-- Non-Sin characters see zero behavioral change.
 
 local SAVE_KEY = "sin_campaign"
+local STATE_VERSION = 1
 
-local state = {
-    version = 0,
+local INFO = {
+    started = "sin_campaign_started",
+    revered = "sin_campaign_monolith_revered",
+    beckoning_started = "sin_campaign_act1_beckoning_started",
+    beckoning_done = "sin_campaign_act1_beckoning_done",
+    pda_sent = "sin_campaign_pda_beckoning_sent",
+    chernobog_spawned = "sin_campaign_chernobog_spawned",
+    met_chernobog = "sin_campaign_met_chernobog",
+    shield = "sin_campaign_shield_granted",
+    hospital_started = "sin_campaign_act1_hospital_started",
+    hospital_done = "sin_campaign_act1_hospital_done",
+    hub_spawned = "sin_campaign_hub_spawned",
+    met_stribog = "sin_campaign_met_stribog",
+    met_dazhbog = "sin_campaign_met_dazhbog",
+    met_lekobog = "sin_campaign_met_lekobog",
+    met_kormobog = "sin_campaign_met_kormobog",
+    act1_done = "sin_campaign_act1_done",
+    act2_unlocked = "sin_campaign_act2_briefing_unlocked",
+    act2_heard = "sin_campaign_act2_briefing_heard",
 }
 
--- True when the actor is Sin (community greh, or info portion actor_greh).
+local TASK_BECKONING = "sin_campaign_act1_beckoning"
+local TASK_HOSPITAL = "sin_campaign_act1_hospital"
+
+local SOUND_PATH = "characters_voice\\scenario\\sarcofag\\monolith_call_1"
+local INTRO_DELAY_MS = 4000
+
+local state = {
+    version = STATE_VERSION,
+    intro_played = false,
+    beckoning_given = false,
+    hospital_given = false,
+    shield_granted = false,
+    npc_ids = {},
+}
+
+local intro_scheduled = false
+local functors_registered = false
+
+local function has_info(info_id)
+    return has_alife_info and has_alife_info(info_id) or false
+end
+
+local function give_info(info_id)
+    if not info_id then
+        return
+    end
+    if has_info(info_id) then
+        return
+    end
+    if db.actor and db.actor.give_info_portion then
+        db.actor:give_info_portion(info_id)
+    end
+end
+
+-- True when the actor is Sin (community greh / actor_greh).
 function actor_is_sin()
     if not db or not db.actor then
         return false
@@ -17,7 +69,8 @@ function actor_is_sin()
     local community = nil
     if get_actor_true_community then
         community = get_actor_true_community()
-    elseif db.actor.character_community then
+    end
+    if (not community or community == "") and db.actor.character_community then
         community = db.actor:character_community()
     end
 
@@ -25,7 +78,7 @@ function actor_is_sin()
         return true
     end
 
-    if has_alife_info and has_alife_info("actor_greh") then
+    if has_info("actor_greh") then
         return true
     end
 
@@ -36,55 +89,540 @@ function get_state()
     return state
 end
 
+function info_ids()
+    return INFO
+end
+
+local function default_state()
+    return {
+        version = STATE_VERSION,
+        intro_played = false,
+        beckoning_given = false,
+        hospital_given = false,
+        shield_granted = false,
+        npc_ids = {},
+    }
+end
+
+local function copy_npc_ids(src)
+    local out = {}
+    if type(src) ~= "table" then
+        return out
+    end
+    for key, value in pairs(src) do
+        if type(key) == "string" and type(value) == "number" then
+            out[key] = value
+        end
+    end
+    return out
+end
+
+local function resolve_mdata(data)
+    if type(data) == "table" then
+        return data
+    end
+    if alife_storage_manager and alife_storage_manager.get_state then
+        local ok, m_data = pcall(alife_storage_manager.get_state)
+        if ok and type(m_data) == "table" then
+            return m_data
+        end
+    end
+    return nil
+end
+
 function save_state(data)
-    -- Persist namespaced campaign state. load_state may run before the actor exists.
-    if type(data) ~= "table" then
+    local m_data = resolve_mdata(data)
+    if not m_data then
         return
     end
-    data[SAVE_KEY] = {
-        version = state.version,
+    m_data[SAVE_KEY] = {
+        version = STATE_VERSION,
+        intro_played = state.intro_played and true or false,
+        beckoning_given = state.beckoning_given and true or false,
+        hospital_given = state.hospital_given and true or false,
+        shield_granted = state.shield_granted and true or false,
+        npc_ids = copy_npc_ids(state.npc_ids),
     }
 end
 
 function load_state(data)
-    local saved = nil
-    if type(data) == "table" then
-        saved = data[SAVE_KEY]
-    end
+    local m_data = resolve_mdata(data)
+    local saved = m_data and m_data[SAVE_KEY] or nil
     if type(saved) ~= "table" then
-        state = { version = 0 }
+        state = default_state()
         return
     end
     state = {
-        version = saved.version or 0,
+        version = saved.version or STATE_VERSION,
+        intro_played = saved.intro_played and true or false,
+        beckoning_given = saved.beckoning_given and true or false,
+        hospital_given = saved.hospital_given and true or false,
+        shield_granted = saved.shield_granted and true or false,
+        npc_ids = copy_npc_ids(saved.npc_ids),
     }
 end
 
--- Act 1 intro stub (not active in v0.0):
--- Chernobog booming Russian Wish-Granter-style voice cue
---   string id: sin_campaign_chernobog_voice_cue
--- Player-written PDA entry pointing under the Generators
---   string id: sin_campaign_pda_under_generators
---
--- local function try_act1_intro()
---     if not actor_is_sin() then
---         return
---     end
---     -- Play sin_campaign_chernobog_voice_cue, then write the PDA note.
--- end
+function remember_npc_id(key, npc_id)
+    if type(key) ~= "string" or type(npc_id) ~= "number" then
+        return
+    end
+    state.npc_ids[key] = npc_id
+end
+
+function recalled_npc_id(key)
+    if type(key) ~= "string" then
+        return nil
+    end
+    local npc_id = state.npc_ids[key]
+    if type(npc_id) ~= "number" then
+        return nil
+    end
+    if alife_object and alife_object(npc_id) then
+        return npc_id
+    end
+    return nil
+end
+
+local function task_manager_ready()
+    return task_manager and task_manager.get_task_manager
+end
+
+function has_story_task(task_id)
+    if not task_manager_ready() then
+        return false
+    end
+    local tm = task_manager.get_task_manager()
+    if not tm or type(tm.task_info) ~= "table" then
+        return false
+    end
+    return tm.task_info[task_id] ~= nil
+end
+
+function give_story_task(task_id)
+    if not actor_is_sin() then
+        return false
+    end
+    if not task_id or not task_manager_ready() then
+        return false
+    end
+    if has_story_task(task_id) then
+        return false
+    end
+    local tm = task_manager.get_task_manager()
+    if not tm or not tm.give_task then
+        return false
+    end
+    tm:give_task(task_id)
+    return true
+end
+
+function complete_story_task(task_id)
+    if not actor_is_sin() then
+        return
+    end
+    if not task_id or not task_manager_ready() then
+        return
+    end
+    local tm = task_manager.get_task_manager()
+    if not tm or not tm.set_task_completed then
+        return
+    end
+    if has_story_task(task_id) then
+        tm:set_task_completed(task_id)
+    end
+end
+
+local function play_wish_granter_cue()
+    if not db.actor then
+        return
+    end
+    local snd = nil
+    if xr_sound and xr_sound.get_safe_sound_object then
+        snd = xr_sound.get_safe_sound_object(SOUND_PATH)
+    elseif sound_object then
+        snd = sound_object(SOUND_PATH)
+    end
+    if not snd then
+        return
+    end
+    if snd.play then
+        snd:play(db.actor, 0, sound_object.s2d)
+    end
+end
+
+local function send_player_pda_note()
+    if has_info(INFO.pda_sent) then
+        return
+    end
+    local msg = "sin_campaign_pda_under_generators"
+    local header = "sin_campaign_pda_note_header"
+    local sent = false
+    if dynamic_news_helper and dynamic_news_helper.send_tip then
+        sent = dynamic_news_helper.send_tip(msg, header, 0, 10, "default", "news")
+    end
+    if not sent and news_manager and news_manager.send_tip and db.actor then
+        news_manager.send_tip(db.actor, msg, 0, header, 8000)
+        sent = true
+    end
+    if sent then
+        give_info(INFO.pda_sent)
+    end
+end
+
+function grant_monolith_reverence()
+    if not actor_is_sin() then
+        return
+    end
+    give_info(INFO.revered)
+end
+
+function grant_shield()
+    if not actor_is_sin() then
+        return
+    end
+    if state.shield_granted or has_info(INFO.shield) then
+        state.shield_granted = true
+        give_info(INFO.shield)
+        return
+    end
+    if db.actor and alife_create_item then
+        alife_create_item("af_sin_campaign_shield", db.actor)
+        state.shield_granted = true
+        give_info(INFO.shield)
+    end
+end
+
+function all_brothers_met()
+    return has_info(INFO.met_stribog)
+        and has_info(INFO.met_dazhbog)
+        and has_info(INFO.met_lekobog)
+        and has_info(INFO.met_kormobog)
+end
+
+function mark_brother_met(info_id)
+    if not actor_is_sin() then
+        return
+    end
+    give_info(info_id)
+    if all_brothers_met() then
+        complete_hospital_mission()
+    end
+end
+
+function complete_chernobog_meeting()
+    if not actor_is_sin() then
+        return
+    end
+    give_info(INFO.met_chernobog)
+    grant_shield()
+    give_info(INFO.beckoning_done)
+    complete_story_task(TASK_BECKONING)
+    start_hospital_mission()
+end
+
+function start_hospital_mission()
+    if not actor_is_sin() then
+        return
+    end
+    if has_info(INFO.hospital_done) then
+        return
+    end
+    give_info(INFO.hospital_started)
+    if not state.hospital_given then
+        if give_story_task(TASK_HOSPITAL) then
+            state.hospital_given = true
+        elseif has_story_task(TASK_HOSPITAL) then
+            state.hospital_given = true
+        end
+    end
+    if sin_campaign_hub and sin_campaign_hub.ensure_hub_spawned then
+        sin_campaign_hub.ensure_hub_spawned()
+    end
+end
+
+function complete_hospital_mission()
+    if not actor_is_sin() then
+        return
+    end
+    if not all_brothers_met() then
+        return
+    end
+    give_info(INFO.hospital_done)
+    give_info(INFO.act1_done)
+    give_info(INFO.act2_unlocked)
+    complete_story_task(TASK_HOSPITAL)
+end
+
+local function smart_id(smart_name)
+    if not smart_name or not SIMBOARD or not SIMBOARD.smarts_by_names then
+        return nil
+    end
+    local smart = SIMBOARD.smarts_by_names[smart_name]
+    if smart and smart.id then
+        return smart.id
+    end
+    return nil
+end
+
+local function story_or_profile_id(story_id, profiles)
+    if story_id and get_story_object then
+        local obj = get_story_object(story_id)
+        if obj and obj.id then
+            return obj:id()
+        end
+    end
+    local recalled = recalled_npc_id(story_id)
+    if recalled then
+        return recalled
+    end
+    if type(profiles) == "table" and db.storage then
+        for npc_id, stor in pairs(db.storage) do
+            if type(npc_id) == "number" then
+                local npc = level.object_by_id and level.object_by_id(npc_id) or nil
+                if npc and npc.profile_name then
+                    local profile = npc:profile_name()
+                    for i = 1, #profiles do
+                        if profile == profiles[i] then
+                            remember_npc_id(story_id, npc_id)
+                            return npc_id
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+function find_chernobog_id()
+    local profiles = {
+        "sin_campaign_chernobog",
+        "gen_greh_sabaoth",
+        "kat_greh_sabaoth",
+        "sar_greh_sabaoth",
+    }
+    local npc_id = story_or_profile_id("sin_campaign_chernobog", profiles)
+    if npc_id then
+        return npc_id
+    end
+    npc_id = story_or_profile_id("greh_sabaoth", profiles)
+    if npc_id then
+        return npc_id
+    end
+    return nil
+end
+
+-- Task functors (registered additively; vanilla task_functor.script is not shipped).
+function functor_beckoning_title(task_id, field, cond_string)
+    return "sin_campaign_act1_beckoning_title"
+end
+
+function functor_beckoning_descr(task_id, field, cond_string)
+    if has_info(INFO.beckoning_done) then
+        return "sin_campaign_act1_beckoning_descr_done"
+    end
+    return "sin_campaign_act1_beckoning_descr"
+end
+
+function functor_beckoning_target(task_id, field, cond_string)
+    local npc_id = find_chernobog_id()
+    if npc_id then
+        return npc_id
+    end
+    local lab = smart_id("gen_smart_terrain_lab_entrance")
+    if lab then
+        return lab
+    end
+    return smart_id("katacomb_smart_terrain")
+end
+
+function functor_beckoning_status(tsk, task_id)
+    if has_info(INFO.beckoning_done) or has_info(INFO.met_chernobog) then
+        complete_story_task(TASK_BECKONING)
+    end
+end
+
+function functor_hospital_title(task_id, field, cond_string)
+    return "sin_campaign_act1_hospital_title"
+end
+
+function functor_hospital_descr(task_id, field, cond_string)
+    if has_info(INFO.hospital_done) or all_brothers_met() then
+        return "sin_campaign_act1_hospital_descr_done"
+    end
+    local missing = {}
+    if not has_info(INFO.met_stribog) then
+        missing[#missing + 1] = "stribog"
+    end
+    if not has_info(INFO.met_dazhbog) then
+        missing[#missing + 1] = "dazhbog"
+    end
+    if not has_info(INFO.met_lekobog) then
+        missing[#missing + 1] = "lekobog"
+    end
+    if not has_info(INFO.met_kormobog) then
+        missing[#missing + 1] = "kormobog"
+    end
+    if #missing == 4 then
+        return "sin_campaign_act1_hospital_descr"
+    end
+    return "sin_campaign_act1_hospital_left_" .. missing[1]
+end
+
+function functor_hospital_target(task_id, field, cond_string)
+    if not has_info(INFO.met_stribog) then
+        local npc_id = story_or_profile_id("sin_campaign_stribog", { "sin_campaign_stribog", "red_greh_trader" })
+        if npc_id then
+            return npc_id
+        end
+    elseif not has_info(INFO.met_dazhbog) then
+        local npc_id = story_or_profile_id("sin_campaign_dazhbog", { "sin_campaign_dazhbog", "red_greh_tech" })
+        if npc_id then
+            return npc_id
+        end
+    elseif not has_info(INFO.met_lekobog) then
+        local npc_id = story_or_profile_id("sin_campaign_lekobog", { "sin_campaign_lekobog" })
+        if npc_id then
+            return npc_id
+        end
+    elseif not has_info(INFO.met_kormobog) then
+        local npc_id = story_or_profile_id("sin_campaign_kormobog", { "sin_campaign_kormobog" })
+        if npc_id then
+            return npc_id
+        end
+    end
+    return smart_id("katacomb_smart_terrain")
+end
+
+function functor_hospital_status(tsk, task_id)
+    if all_brothers_met() then
+        complete_hospital_mission()
+    end
+end
+
+local function register_functors()
+    if functors_registered then
+        return
+    end
+    if task_functor then
+        task_functor.sin_campaign_beckoning_title = functor_beckoning_title
+        task_functor.sin_campaign_beckoning_descr = functor_beckoning_descr
+        task_functor.sin_campaign_beckoning_target = functor_beckoning_target
+        task_functor.sin_campaign_hospital_title = functor_hospital_title
+        task_functor.sin_campaign_hospital_descr = functor_hospital_descr
+        task_functor.sin_campaign_hospital_target = functor_hospital_target
+    end
+    if task_status_functor then
+        task_status_functor.sin_campaign_beckoning_status = functor_beckoning_status
+        task_status_functor.sin_campaign_hospital_status = functor_hospital_status
+    end
+    functors_registered = true
+end
+
+local function restore_progress_from_info()
+    if has_info(INFO.pda_sent) then
+        state.intro_played = true
+    end
+    if has_info(INFO.beckoning_started) or has_story_task(TASK_BECKONING) then
+        state.beckoning_given = true
+    end
+    if has_info(INFO.hospital_started) or has_story_task(TASK_HOSPITAL) then
+        state.hospital_given = true
+    end
+    if has_info(INFO.shield) then
+        state.shield_granted = true
+    end
+end
+
+function try_start_act1()
+    if not actor_is_sin() then
+        return
+    end
+    if not db.actor then
+        return
+    end
+
+    register_functors()
+    grant_monolith_reverence()
+    give_info(INFO.started)
+    restore_progress_from_info()
+
+    if sin_campaign_hub and sin_campaign_hub.ensure_campaign_spawns then
+        sin_campaign_hub.ensure_campaign_spawns()
+    end
+
+    if has_info(INFO.act1_done) then
+        return
+    end
+
+    if has_info(INFO.beckoning_done) then
+        start_hospital_mission()
+        return
+    end
+
+    if not state.intro_played then
+        play_wish_granter_cue()
+        send_player_pda_note()
+        state.intro_played = true
+    elseif not has_info(INFO.pda_sent) then
+        send_player_pda_note()
+    end
+
+    give_info(INFO.beckoning_started)
+    if not state.beckoning_given then
+        if give_story_task(TASK_BECKONING) then
+            state.beckoning_given = true
+        elseif has_story_task(TASK_BECKONING) then
+            state.beckoning_given = true
+        end
+    end
+end
+
+local function schedule_act1()
+    if intro_scheduled then
+        return
+    end
+    if not actor_is_sin() then
+        return
+    end
+    intro_scheduled = true
+    if CreateTimeEvent then
+        CreateTimeEvent("sin_campaign_act1_delay", "sin_campaign_act1_delay", INTRO_DELAY_MS / 1000, function()
+            try_start_act1()
+            return true
+        end)
+    else
+        try_start_act1()
+    end
+end
 
 local function on_actor_first_update()
     if not actor_is_sin() then
         return
     end
-    -- v0.0: no quest logic.
+    -- Optional companions / trade injectors stay untouched unless present.
+    if axr_companions then
+        -- nil-safe: campaign does not call companion APIs in v0.1
+    end
+    if trader_autoinject then
+        -- nil-safe: campaign does not patch trader injectors
+    end
+    schedule_act1()
 end
 
 local function on_actor_update()
     if not actor_is_sin() then
         return
     end
-    -- v0.0: no quest logic. Do not lock NPC positions.
+    -- No NPC locking or teleporting. Retry start only if the delayed intro never ran.
+    if not intro_scheduled and db.actor then
+        schedule_act1()
+    end
+end
+
+local function on_game_load()
+    intro_scheduled = false
+    register_functors()
 end
 
 function on_game_start()
@@ -92,4 +630,6 @@ function on_game_start()
     RegisterScriptCallback("load_state", load_state)
     RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
     RegisterScriptCallback("actor_on_update", on_actor_update)
+    RegisterScriptCallback("on_game_load", on_game_load)
+    register_functors()
 end

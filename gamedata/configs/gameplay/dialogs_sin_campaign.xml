@@ -1,80 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Sin Campaign dialog scaffold (v0.0).
-  Registered through DLTX in mod_system_sin_campaign.ltx.
-  Live dialog IDs, when added, must use the sin_campaign prefix.
-  No quest dialogs are active in this skeleton.
+  Sin Campaign dialogs (v0.1).
+  Registered through DLTX. Live dialog IDs use the sin_campaign prefix.
+  Placeholder lines are marked for Astra's creative pass.
 -->
 <game_dialogs>
 
-  <!--
-    Chernobog Act 1 intro (commented stub).
-    Future dialog: booming Russian Wish-Granter-style voice cue, then a
-    player-written PDA entry pointing under the Generators.
+  <!-- Chernobog Act 1 initiation -->
+  <dialog id="sin_campaign_chernobog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_chernobog_act1</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_1</text>
+        <next>2</next>
+      </phrase>
+      <phrase id="2">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_2</text>
+        <next>3</next>
+      </phrase>
+      <phrase id="3">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_3</text>
+        <next>4</next>
+      </phrase>
+      <phrase id="4">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_4</text>
+        <action>sin_campaign_dialogue.complete_chernobog_act1</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-    <dialog id="sin_campaign_chernobog_act1_intro">
-      <precondition>sin_campaign_dialogue.can_chernobog_act1</precondition>
-      <phrase_list>
-        <phrase id="0">
-          <text>sin_campaign_chernobog_voice_cue</text>
-          <action>sin_campaign_dialogue.act1_intro_stub</action>
-        </phrase>
-      </phrase_list>
-    </dialog>
-  -->
+  <dialog id="sin_campaign_chernobog_act1_repeat">
+    <precondition>sin_campaign_dialogue.can_chernobog_repeat</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_repeat_0</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-  <!--
-    Stribog — the dispersing god. Messenger / radio quest giver at the board.
-    Hospital hub: l11_hospital / katacomb_smart_terrain.
+  <!-- Hospital brothers -->
+  <dialog id="sin_campaign_stribog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_stribog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_stribog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-    <dialog id="sin_campaign_stribog_hub">
-      <precondition>sin_campaign_dialogue.can_stribog</precondition>
-      <phrase_list>
-        <phrase id="0">
-          <text>sin_campaign_stribog_greeting</text>
-        </phrase>
-      </phrase_list>
-    </dialog>
-  -->
+  <dialog id="sin_campaign_stribog_hub">
+    <precondition>sin_campaign_dialogue.can_stribog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-  <!--
-    Dazhbog — the giving god. Mechanic. Canonically helped assemble the
-    Generators. Stage 2 basic tools gate.
+  <dialog id="sin_campaign_stribog_act2_briefing">
+    <precondition>sin_campaign_dialogue.can_stribog_act2_briefing</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_act2_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_act2_1</text>
+        <next>2</next>
+      </phrase>
+      <phrase id="2">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_act2_2</text>
+        <action>sin_campaign_dialogue.hear_act2_briefing</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-    <dialog id="sin_campaign_dazhbog_hub">
-      <precondition>sin_campaign_dialogue.can_dazhbog</precondition>
-      <phrase_list>
-        <phrase id="0">
-          <text>sin_campaign_dazhbog_greeting</text>
-        </phrase>
-      </phrase_list>
-    </dialog>
-  -->
+  <dialog id="sin_campaign_dazhbog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_dazhbog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_dazhbog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-  <!--
-    Lekobog — the healing god. Medic. Stage 2 medical tools gate.
+  <dialog id="sin_campaign_dazhbog_hub">
+    <precondition>sin_campaign_dialogue.can_dazhbog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-    <dialog id="sin_campaign_lekobog_hub">
-      <precondition>sin_campaign_dialogue.can_lekobog</precondition>
-      <phrase_list>
-        <phrase id="0">
-          <text>sin_campaign_lekobog_greeting</text>
-        </phrase>
-      </phrase_list>
-    </dialog>
-  -->
+  <dialog id="sin_campaign_lekobog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_lekobog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_lekobog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-  <!--
-    Kormobog — the feeding god. Chef. No gate quest.
+  <dialog id="sin_campaign_lekobog_hub">
+    <precondition>sin_campaign_dialogue.can_lekobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
-    <dialog id="sin_campaign_kormobog_hub">
-      <precondition>sin_campaign_dialogue.can_kormobog</precondition>
-      <phrase_list>
-        <phrase id="0">
-          <text>sin_campaign_kormobog_greeting</text>
-        </phrase>
-      </phrase_list>
-    </dialog>
-  -->
+  <dialog id="sin_campaign_kormobog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_kormobog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_kormobog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_kormobog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_kormobog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_kormobog_hub">
+    <precondition>sin_campaign_dialogue.can_kormobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_kormobog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <!-- Monolith reverent variants. Added only through per-profile DXML hooks. -->
+  <dialog id="sin_campaign_monolith_charon_revered">
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_charon_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_charon_1</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_monolith_rabbit_revered">
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_rabbit_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_rabbit_1</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_monolith_eidolon_revered">
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_eidolon_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_eidolon_1</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_monolith_taskgiver_revered">
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_taskgiver_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_monolith_taskgiver_1</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
 
 </game_dialogs>

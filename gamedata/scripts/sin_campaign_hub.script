@@ -1,21 +1,20 @@
--- Sin Campaign Hospital hub scaffold (v0.0).
--- Level-gated to l11_hospital / katacomb_smart_terrain.
--- No NPC spawning, no position locking, no quest logic.
+-- Sin Campaign Hospital hub and Chernobog spawn (v0.1).
+-- Spawns campaign squads once through A-Life.
+-- Pins them with scripted_target. Squad LTX sets always_arrived = true.
+-- No per-update locking, teleporting, release, or destroy.
 
 local HUB_LEVEL = "l11_hospital"
 local HUB_SMART = "katacomb_smart_terrain"
+local CHERNOBOG_SMART = "gen_smart_terrain_lab_entrance"
 
--- Hospital Slavic god roster (commented stubs).
--- Stribog  — dispersing god; messenger / radio quest giver at the board
--- Dazhbog  — giving god; mechanic; helped assemble the Generators; Stage 2 basic tools gate
--- Lekobog  — healing god; medic; Stage 2 medical tools gate
--- Kormobog — feeding god; chef; no gate quest
-local HUB_NPCS = {
-    -- stribog = { string_id = "sin_campaign_stribog_name" },
-    -- dazhbog = { string_id = "sin_campaign_dazhbog_name" },
-    -- lekobog = { string_id = "sin_campaign_lekobog_name" },
-    -- kormobog = { string_id = "sin_campaign_kormobog_name" },
+local HUB_SQUADS = {
+    { key = "sin_campaign_stribog", section = "sin_campaign_stribog_squad", smart = HUB_SMART },
+    { key = "sin_campaign_dazhbog", section = "sin_campaign_dazhbog_squad", smart = HUB_SMART },
+    { key = "sin_campaign_lekobog", section = "sin_campaign_lekobog_squad", smart = HUB_SMART },
+    { key = "sin_campaign_kormobog", section = "sin_campaign_kormobog_squad", smart = HUB_SMART },
 }
+
+local spawn_lock = false
 
 local function actor_is_sin()
     if sin_campaign_story and sin_campaign_story.actor_is_sin then
@@ -32,34 +31,152 @@ function hub_smart_terrain()
     return HUB_SMART
 end
 
-local function on_hospital_level()
-    if not level or not level.name then
-        return false
+local function section_name_of(se_obj)
+    if not se_obj then
+        return nil
     end
-    return level.name() == HUB_LEVEL
+    if se_obj.section_name then
+        return se_obj:section_name()
+    end
+    return nil
+end
+
+local function find_squad_by_section(section)
+    if not section then
+        return nil
+    end
+    if sin_campaign_story and sin_campaign_story.recalled_npc_id then
+        local stored = sin_campaign_story.recalled_npc_id(section)
+        if stored then
+            local se_obj = alife_object and alife_object(stored) or nil
+            if se_obj then
+                return se_obj
+            end
+        end
+    end
+    if SIMBOARD and SIMBOARD.squads then
+        for squad_id, squad in pairs(SIMBOARD.squads) do
+            if type(squad_id) == "number" and section_name_of(squad) == section then
+                return squad
+            end
+        end
+    end
+    return nil
+end
+
+local function pin_squad(squad, smart_name)
+    if not squad or not smart_name then
+        return
+    end
+    squad.scripted_target = smart_name
+end
+
+local function spawn_squad_once(section, smart_name, key)
+    local existing = find_squad_by_section(section)
+    if existing then
+        pin_squad(existing, smart_name)
+        if existing.id and sin_campaign_story and sin_campaign_story.remember_npc_id then
+            sin_campaign_story.remember_npc_id(section, existing.id)
+            if key then
+                sin_campaign_story.remember_npc_id(key, existing.id)
+            end
+        end
+        return existing
+    end
+
+    local squad = nil
+    if utils_obj and utils_obj.create_squad then
+        squad = utils_obj.create_squad(section, smart_name)
+    elseif SIMBOARD and SIMBOARD.create_squad and SIMBOARD.smarts_by_names then
+        local smart = SIMBOARD.smarts_by_names[smart_name]
+        if smart then
+            squad = SIMBOARD:create_squad(smart, section)
+        end
+    end
+
+    if squad then
+        pin_squad(squad, smart_name)
+        if squad.id and sin_campaign_story and sin_campaign_story.remember_npc_id then
+            sin_campaign_story.remember_npc_id(section, squad.id)
+            if key then
+                sin_campaign_story.remember_npc_id(key, squad.id)
+            end
+        end
+    end
+    return squad
+end
+
+local function vanilla_chernobog_present()
+    local profiles = {
+        gen_greh_sabaoth = true,
+        kat_greh_sabaoth = true,
+        sar_greh_sabaoth = true,
+        sin_campaign_chernobog = true,
+    }
+    if db.storage then
+        for npc_id, stor in pairs(db.storage) do
+            if type(npc_id) == "number" then
+                local npc = level.object_by_id and level.object_by_id(npc_id) or nil
+                if npc and npc.profile_name and profiles[npc:profile_name()] then
+                    return true
+                end
+            end
+        end
+    end
+    if get_story_object then
+        if get_story_object("greh_sabaoth") or get_story_object("sin_campaign_chernobog") then
+            return true
+        end
+    end
+    return find_squad_by_section("sin_campaign_chernobog_squad") ~= nil
+end
+
+function ensure_chernobog_spawned()
+    if not actor_is_sin() then
+        return
+    end
+    if vanilla_chernobog_present() then
+        return
+    end
+    spawn_squad_once("sin_campaign_chernobog_squad", CHERNOBOG_SMART, "sin_campaign_chernobog")
+    if db.actor and db.actor.give_info_portion and has_alife_info and not has_alife_info("sin_campaign_chernobog_spawned") then
+        db.actor:give_info_portion("sin_campaign_chernobog_spawned")
+    end
+end
+
+function ensure_hub_spawned()
+    if not actor_is_sin() then
+        return
+    end
+    for i = 1, #HUB_SQUADS do
+        local entry = HUB_SQUADS[i]
+        spawn_squad_once(entry.section, entry.smart, entry.key)
+    end
+    if db.actor and db.actor.give_info_portion and has_alife_info and not has_alife_info("sin_campaign_hub_spawned") then
+        db.actor:give_info_portion("sin_campaign_hub_spawned")
+    end
+end
+
+function ensure_campaign_spawns()
+    if spawn_lock then
+        return
+    end
+    if not actor_is_sin() then
+        return
+    end
+    spawn_lock = true
+    ensure_chernobog_spawned()
+    ensure_hub_spawned()
+    spawn_lock = false
 end
 
 local function on_actor_first_update()
     if not actor_is_sin() then
         return
     end
-    if not on_hospital_level() then
-        return
-    end
-    -- v0.0: stubs only. Do not spawn, release, or destroy NPCs.
-end
-
-local function on_actor_update()
-    if not actor_is_sin() then
-        return
-    end
-    if not on_hospital_level() then
-        return
-    end
-    -- v0.0: no hub tick work. Do not lock NPC positions.
+    ensure_campaign_spawns()
 end
 
 function on_game_start()
     RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
-    RegisterScriptCallback("actor_on_update", on_actor_update)
 end

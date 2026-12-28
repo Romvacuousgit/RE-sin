@@ -1,5 +1,5 @@
--- Sin Campaign dialog precondition/action stubs (v0.0).
--- Future dialogs call into this module. No active quest logic.
+-- Sin Campaign dialog preconditions and actions (v0.1).
+-- Engine XML calls these functions. Every path is gated on the actor being Sin.
 
 local function actor_is_sin()
     if sin_campaign_story and sin_campaign_story.actor_is_sin then
@@ -8,56 +8,150 @@ local function actor_is_sin()
     return false
 end
 
--- Shared gate for every future dialog precondition.
+local function has_info(info_id)
+    return has_alife_info and has_alife_info(info_id) or false
+end
+
 function actor_ready()
     return actor_is_sin()
 end
 
-function precondition_stub(first_speaker, second_speaker)
+function is_sin_monolith_revered(first_speaker, second_speaker)
     if not actor_is_sin() then
         return false
     end
-    -- v0.0: dialogs stay inactive.
-    return false
+    return has_info("sin_campaign_monolith_revered")
 end
 
-function action_stub(first_speaker, second_speaker)
+function can_chernobog_act1(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    if has_info("sin_campaign_met_chernobog") or has_info("sin_campaign_act1_beckoning_done") then
+        return false
+    end
+    return has_info("sin_campaign_act1_beckoning_started") or has_info("sin_campaign_started")
+end
+
+function can_chernobog_repeat(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_chernobog")
+end
+
+function complete_chernobog_act1(first_speaker, second_speaker)
     if not actor_is_sin() then
         return
     end
-    -- v0.0: no dialog actions.
+    if sin_campaign_story and sin_campaign_story.complete_chernobog_meeting then
+        sin_campaign_story.complete_chernobog_meeting()
+    end
 end
 
--- Chernobog Act 1 intro (commented stub).
--- function can_chernobog_act1(first_speaker, second_speaker)
---     if not actor_is_sin() then
---         return false
---     end
---     return false
--- end
---
--- function act1_intro_stub(first_speaker, second_speaker)
---     if not actor_is_sin() then
---         return
---     end
---     -- Voice cue + PDA note are owned by sin_campaign_story.
--- end
+local function hospital_mission_open()
+    return has_info("sin_campaign_act1_hospital_started")
+        and not has_info("sin_campaign_act1_hospital_done")
+end
 
--- Hospital hub NPC stubs (commented).
--- function can_stribog(first_speaker, second_speaker)
---     return actor_is_sin() and false
--- end
--- function can_dazhbog(first_speaker, second_speaker)
---     return actor_is_sin() and false
--- end
--- function can_lekobog(first_speaker, second_speaker)
---     return actor_is_sin() and false
--- end
--- function can_kormobog(first_speaker, second_speaker)
---     return actor_is_sin() and false
--- end
+function can_stribog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return hospital_mission_open() and not has_info("sin_campaign_met_stribog")
+end
+
+function can_dazhbog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return hospital_mission_open() and not has_info("sin_campaign_met_dazhbog")
+end
+
+function can_lekobog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return hospital_mission_open() and not has_info("sin_campaign_met_lekobog")
+end
+
+function can_kormobog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return hospital_mission_open() and not has_info("sin_campaign_met_kormobog")
+end
+
+function can_stribog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_stribog")
+end
+
+function can_dazhbog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_dazhbog")
+end
+
+function can_lekobog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_lekobog")
+end
+
+function can_kormobog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_kormobog")
+end
+
+function can_stribog_act2_briefing(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_act2_briefing_unlocked")
+        and not has_info("sin_campaign_act2_briefing_heard")
+end
+
+local function meet_brother(info_id)
+    if not actor_is_sin() then
+        return
+    end
+    if sin_campaign_story and sin_campaign_story.mark_brother_met then
+        sin_campaign_story.mark_brother_met(info_id)
+    end
+end
+
+function meet_stribog(first_speaker, second_speaker)
+    meet_brother("sin_campaign_met_stribog")
+end
+
+function meet_dazhbog(first_speaker, second_speaker)
+    meet_brother("sin_campaign_met_dazhbog")
+end
+
+function meet_lekobog(first_speaker, second_speaker)
+    meet_brother("sin_campaign_met_lekobog")
+end
+
+function meet_kormobog(first_speaker, second_speaker)
+    meet_brother("sin_campaign_met_kormobog")
+end
+
+function hear_act2_briefing(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return
+    end
+    if db.actor and db.actor.give_info_portion and not has_info("sin_campaign_act2_briefing_heard") then
+        db.actor:give_info_portion("sin_campaign_act2_briefing_heard")
+    end
+end
 
 function on_game_start()
     -- Dialog functions are invoked by the engine from XML, not from callbacks.
-    -- Keep this hook so later campaign dialogs can register gated listeners.
 end

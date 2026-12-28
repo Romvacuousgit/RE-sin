@@ -1,14 +1,102 @@
--- Sin Campaign DXML scaffold (v0.0).
+-- Sin Campaign DXML (v0.1).
 -- Exact filename matching and per-profile dialog list callbacks only.
--- No wildcard gameplay XML hooks.
+-- No wildcard gameplay XML hooks. Non-Sin dialog lists stay untouched.
 
-local DIALOGS_XML = "gameplay\\dialogs_sin_campaign.xml"
+local EXACT_XML = {
+    ["gameplay\\dialogs_sin_campaign.xml"] = true,
+    ["gameplay\\dialogs.xml"] = true,
+    ["gameplay\\dialogs_pripyat.xml"] = true,
+    ["gameplay\\dialogs_redforest.xml"] = true,
+    ["gameplay\\dialogs_lostzone_ms.xml"] = true,
+    ["gameplay\\character_desc_pripyat.xml"] = true,
+    ["gameplay\\character_desc_red_forest.xml"] = true,
+    ["gameplay\\character_desc_lostzone_ms.xml"] = true,
+    ["gameplay\\character_desc_sin_campaign.xml"] = true,
+    ["gameplay\\npc_profile_sin_campaign.xml"] = true,
+    ["gameplay\\info_sin_campaign.xml"] = true,
+}
 
--- Per-profile dialog list hooks. Empty in v0.0; keys are exact profile IDs.
--- Future profiles (examples, not live):
---   Chernobog: gen_greh_sabaoth
---   Stribog / Dazhbog / Lekobog / Kormobog: campaign-owned profile IDs
-local PROFILE_DIALOG_HOOKS = {
+-- Verified Anomaly 1.5.3 profiles.
+-- Charon: lider_monolith_haron
+-- Rabbit: pri_monolith_monolith_trader_stalker (ENG name Krolik)
+-- Eidolon: monolith_eidolon
+-- Cleric: pri_monolith_monolith_mechanic_stalker
+-- Red Forest Rabbit stand-in: monolith_bridge_trader_mlr
+-- Standard Monolith task givers: sim_default_monolith_*
+local PROFILE_DIALOGS = {
+    sin_campaign_chernobog = {
+        "sin_campaign_chernobog_act1_intro",
+        "sin_campaign_chernobog_act1_repeat",
+    },
+    kat_greh_sabaoth = {
+        "sin_campaign_chernobog_act1_intro",
+        "sin_campaign_chernobog_act1_repeat",
+    },
+    gen_greh_sabaoth = {
+        "sin_campaign_chernobog_act1_intro",
+        "sin_campaign_chernobog_act1_repeat",
+    },
+    sar_greh_sabaoth = {
+        "sin_campaign_chernobog_act1_intro",
+        "sin_campaign_chernobog_act1_repeat",
+    },
+
+    sin_campaign_stribog = {
+        "sin_campaign_stribog_act1_intro",
+        "sin_campaign_stribog_hub",
+        "sin_campaign_stribog_act2_briefing",
+    },
+    red_greh_trader = {
+        "sin_campaign_stribog_act1_intro",
+        "sin_campaign_stribog_hub",
+        "sin_campaign_stribog_act2_briefing",
+    },
+
+    sin_campaign_dazhbog = {
+        "sin_campaign_dazhbog_act1_intro",
+        "sin_campaign_dazhbog_hub",
+    },
+    red_greh_tech = {
+        "sin_campaign_dazhbog_act1_intro",
+        "sin_campaign_dazhbog_hub",
+    },
+
+    sin_campaign_lekobog = {
+        "sin_campaign_lekobog_act1_intro",
+        "sin_campaign_lekobog_hub",
+    },
+    sin_campaign_kormobog = {
+        "sin_campaign_kormobog_act1_intro",
+        "sin_campaign_kormobog_hub",
+    },
+
+    lider_monolith_haron = {
+        "sin_campaign_monolith_charon_revered",
+    },
+    pri_monolith_monolith_trader_stalker = {
+        "sin_campaign_monolith_rabbit_revered",
+    },
+    monolith_bridge_trader_mlr = {
+        "sin_campaign_monolith_rabbit_revered",
+    },
+    monolith_eidolon = {
+        "sin_campaign_monolith_eidolon_revered",
+    },
+    pri_monolith_monolith_mechanic_stalker = {
+        "sin_campaign_monolith_taskgiver_revered",
+    },
+    sim_default_monolith_trader = {
+        "sin_campaign_monolith_taskgiver_revered",
+    },
+    sim_default_monolith_mechanic = {
+        "sin_campaign_monolith_taskgiver_revered",
+    },
+    sim_default_monolith_medic = {
+        "sin_campaign_monolith_taskgiver_revered",
+    },
+    sim_default_monolith_barman = {
+        "sin_campaign_monolith_taskgiver_revered",
+    },
 }
 
 local function actor_is_sin()
@@ -25,14 +113,45 @@ local function normalize_xml_name(xml_file_name)
     return string.lower((string.gsub(xml_file_name, "/", "\\")))
 end
 
-local function on_xml_read_exact(xml_file_name, xml_obj)
-    local name = normalize_xml_name(xml_file_name)
-    -- Exact filename match only.
-    if name ~= DIALOGS_XML then
+local function dialog_already_listed(dialog_list, dialog_id)
+    if not dialog_list or not dialog_id then
+        return false
+    end
+    if dialog_list.has then
+        return dialog_list:has(dialog_id) and true or false
+    end
+    if type(dialog_list) == "table" then
+        for i = 1, #dialog_list do
+            if dialog_list[i] == dialog_id then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function append_dialogs(dialog_list, dialog_ids)
+    if not dialog_list or type(dialog_ids) ~= "table" then
         return
     end
-    -- v0.0: dialogs_sin_campaign.xml is registered through DLTX.
-    -- No XML mutation yet.
+    for i = 1, #dialog_ids do
+        local dialog_id = dialog_ids[i]
+        if dialog_id and not dialog_already_listed(dialog_list, dialog_id) then
+            if dialog_list.add then
+                dialog_list:add(dialog_id)
+            elseif type(dialog_list) == "table" then
+                table.insert(dialog_list, dialog_id)
+            end
+        end
+    end
+end
+
+local function on_xml_read_exact(xml_file_name, xml_obj)
+    local name = normalize_xml_name(xml_file_name)
+    -- Exact filename match only. Vanilla dialog XML is not mutated.
+    if not EXACT_XML[name] then
+        return
+    end
 end
 
 local function on_specific_character_dialog_list(profile, dialog_list)
@@ -42,9 +161,9 @@ local function on_specific_character_dialog_list(profile, dialog_list)
     if not profile or not dialog_list then
         return
     end
-    local hook = PROFILE_DIALOG_HOOKS[profile]
-    if hook then
-        hook(dialog_list)
+    local dialog_ids = PROFILE_DIALOGS[profile]
+    if dialog_ids then
+        append_dialogs(dialog_list, dialog_ids)
     end
 end
 
@@ -54,5 +173,6 @@ function on_xml_read()
 end
 
 function on_game_start()
+    RegisterScriptCallback("on_xml_read", on_xml_read_exact)
     RegisterScriptCallback("on_specific_character_dialog_list", on_specific_character_dialog_list)
 end

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sin Campaign info portions (v0.1).
+  Registered through DLTX in mod_system_sin_campaign.ltx.
+  Every ID uses the sin_campaign prefix.
+-->
+<game_information_portions>
+
+  <info_portion id="sin_campaign_started"></info_portion>
+  <info_portion id="sin_campaign_monolith_revered"></info_portion>
+
+  <info_portion id="sin_campaign_act1_beckoning_started"></info_portion>
+  <info_portion id="sin_campaign_act1_beckoning_done"></info_portion>
+  <info_portion id="sin_campaign_pda_beckoning_sent"></info_portion>
+  <info_portion id="sin_campaign_chernobog_spawned"></info_portion>
+  <info_portion id="sin_campaign_met_chernobog"></info_portion>
+  <info_portion id="sin_campaign_shield_granted"></info_portion>
+
+  <info_portion id="sin_campaign_act1_hospital_started"></info_portion>
+  <info_portion id="sin_campaign_act1_hospital_done"></info_portion>
+  <info_portion id="sin_campaign_hub_spawned"></info_portion>
+  <info_portion id="sin_campaign_met_stribog"></info_portion>
+  <info_portion id="sin_campaign_met_dazhbog"></info_portion>
+  <info_portion id="sin_campaign_met_lekobog"></info_portion>
+  <info_portion id="sin_campaign_met_kormobog"></info_portion>
+
+  <info_portion id="sin_campaign_act1_done"></info_portion>
+  <info_portion id="sin_campaign_act2_briefing_unlocked"></info_portion>
+  <info_portion id="sin_campaign_act2_briefing_heard"></info_portion>
+
+</game_information_portions>

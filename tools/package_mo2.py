@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GAMEDATA = ROOT / "gamedata"
 DIST = ROOT / "dist"
-ARCHIVE_NAME = "sin_campaign_v0.0_MO2.zip"
+ARCHIVE_NAME = "sin_campaign_v0.1_MO2.zip"
 
 
 def iter_package_files() -> list[Path]:
@@ -41,11 +41,15 @@ def main() -> int:
 
     with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in files:
-            arcname = path.relative_to(ROOT).as_posix()
+            if path.is_relative_to(GAMEDATA):
+                arcname = path.relative_to(ROOT).as_posix()
+            else:
+                arcname = path.name
             archive.write(path, arcname)
 
     print(f"Wrote {archive_path.relative_to(ROOT).as_posix()}")
     print(f"  files: {len(files)}")
+    print("  archive root: gamedata/")
     return 0
 
 
