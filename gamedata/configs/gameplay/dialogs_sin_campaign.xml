@@ -122,6 +122,16 @@
     </phrase_list>
   </dialog>
 
+  <dialog id="sin_campaign_dazhbog_tools_gated">
+    <precondition>sin_campaign_dialogue.can_dazhbog_tools_gated</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_tools_gated_0</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
   <dialog id="sin_campaign_lekobog_act1_intro">
     <precondition>sin_campaign_dialogue.can_lekobog_intro</precondition>
     <phrase_list>
@@ -144,6 +154,16 @@
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_lekobog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_lekobog_tools_gated">
+    <precondition>sin_campaign_dialogue.can_lekobog_tools_gated</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_tools_gated_0</text>
       </phrase>
     </phrase_list>
   </dialog>

@@ -30,7 +30,7 @@ function can_chernobog_act1(first_speaker, second_speaker)
     if has_info("sin_campaign_met_chernobog") or has_info("sin_campaign_act1_beckoning_done") then
         return false
     end
-    return has_info("sin_campaign_act1_beckoning_started") or has_info("sin_campaign_started")
+    return true
 end
 
 function can_chernobog_repeat(first_speaker, second_speaker)
@@ -96,7 +96,21 @@ function can_dazhbog_hub(first_speaker, second_speaker)
     return has_info("sin_campaign_met_dazhbog")
 end
 
+function can_dazhbog_tools_gated(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_dazhbog")
+end
+
 function can_lekobog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_lekobog")
+end
+
+function can_lekobog_tools_gated(first_speaker, second_speaker)
     if not actor_is_sin() then
         return false
     end

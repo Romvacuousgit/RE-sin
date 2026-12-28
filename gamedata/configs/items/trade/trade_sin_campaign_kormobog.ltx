@@ -1,0 +1,41 @@
+; =============================================================================
+; Sin Campaign Kormobog food trade (v0.1)
+; Chef service is ungated. Food only. Does not replace trade_generic_barman.ltx.
+; =============================================================================
+
+#include "presets\trade_discounts.ltx"
+#include "presets\trade_presets.ltx"
+
+[trader]
+buy_condition                            = trade_generic_buy
+sell_condition                           = trade_generic_sell
+buy_supplies                             = supplies_1
+buy_item_condition_factor                = 0.50
+buy_item_exponent                        = 2.25
+sell_item_exponent                       = 0.75
+discounts                                = discount_barman
+
+[trade_generic_buy]
+bread                                    = 0.4, 0.6
+kolbasa                                  = 0.4, 0.6
+conserva                                 = 0.4, 0.6
+
+[trade_generic_sell]
+
+[supplies_1]
+bread                                    = 8, 1
+breadold                                 = 6, 1
+kolbasa                                  = 8, 1
+conserva                                 = 8, 1
+protein                                  = 4, 1
+tomato                                   = 4, 1
+corn                                     = 4, 1
+beans                                    = 4, 1
+chili                                    = 3, 1
+raisins                                  = 3, 1
+chocolate                                = 4, 1
+chocolate_p                              = 3, 1
+energy_drink                             = 4, 1
+mineral_water                            = 6, 1
+beer                                     = 4, 1
+vodka                                    = 3, 1

@@ -53,7 +53,8 @@ These IDs were checked against [Tosox/STALKER-Anomaly-gamedata tag v1.5.3](https
 | Sin actor community | `greh` / `actor_greh` |
 | Hospital level / smart | `l11_hospital` / `katacomb_smart_terrain` |
 | Generators level / warlab | `l13_generators` / `l13u_warlab` |
-| Chernobog under Generators smart | `gen_smart_terrain_lab_entrance` |
+| Chernobog meeting smart | `gen_smart_terrain_lab_entrance` on `l13_generators` |
+| Underground warlab | `l13u_warlab` exists, but its door stays locked at a fresh start |
 | Vanilla Chernobog profiles | `kat_greh_sabaoth`, `gen_greh_sabaoth`, `sar_greh_sabaoth` |
 | Vanilla Stribog (Red Forest trader) | `red_greh_trader` |
 | Vanilla Dazhbog (Red Forest mechanic) | `red_greh_tech` |
@@ -67,18 +68,23 @@ These IDs were checked against [Tosox/STALKER-Anomaly-gamedata tag v1.5.3](https
 
 Campaign-owned profiles spawned once through A-Life:
 
-- `sin_campaign_chernobog` at `gen_smart_terrain_lab_entrance`
-- `sin_campaign_stribog`, `sin_campaign_dazhbog`, `sin_campaign_lekobog`, `sin_campaign_kormobog` at `katacomb_smart_terrain`
+- `sin_campaign_chernobog` at `gen_smart_terrain_lab_entrance`, posted at the vanilla Generators lab-entrance meeting point
+- `sin_campaign_stribog`, `sin_campaign_dazhbog`, `sin_campaign_lekobog`, `sin_campaign_kormobog` at `katacomb_smart_terrain`, posted by `custom_data` logic
+
+`l13u_warlab` is the underground laboratory beneath the Generators, but a fresh Sin start cannot open its codelock without story password progression or a level/script override. Campaign Chernobog therefore stays at the reachable Generators lab entrance. Act 1 always targets this campaign Chernobog, even if a vanilla Chernobog is online with a forced Mortal Sin `meet_dialog`.
 
 Vanilla Hospital spawn files still describe Clear Sky / Monolith story NPCs. Lekobog and Kormobog do not exist as named vanilla Hospital NPCs, so v0.1 defines them as campaign profiles.
 
 ### IDs that still need in-game confirmation
 
 - Story ID range `64110`–`64119` is reserved for campaign NPCs and squads. Confirm no other addon occupies that range.
-- Campaign Chernobog is spawned only when no vanilla Chernobog profile is already present.
+- Campaign Chernobog always spawns, even if a vanilla Chernobog is online.
+- Confirm the Hospital post coordinates are walkable on a stock 1.5.3 Hospital.
+- Confirm `l13u_warlab` remains locked at a fresh Sin start.
 - Vanilla Stribog / Dazhbog remain at Red Forest (`red_smart_terrain_3_2`). Meeting them there also counts for *Among Brothers*.
 - Rabbit's English display name in vanilla 1.5.3 is `Krolik`.
 - Confirm the Wish Granter `.ogg` resolves from `characters_voice\scenario\sarcofag\monolith_call_1` in the local install.
+- Confirm Kormobog's food trade opens and Dazhbog/Lekobog do not offer mechanic or medic services yet.
 
 ## Hospital Slavic god NPC roster
 
@@ -99,6 +105,8 @@ gamedata/
     mod_system_sin_campaign.ltx                 DLTX registration + Sin shield artifact
     mod_game_story_ids_sin_campaign.ltx         DLTX story IDs
     creatures/mod_spawn_sections_sin_campaign.ltx
+    scripts/sin_campaign/*.ltx                  Hub and Chernobog post logic
+    items/trade/trade_sin_campaign_kormobog.ltx
     misc/squad_descr/squad_descr_sin_campaign.ltx
     misc/task/tm_sin_campaign.ltx               Act 1 storyline tasks
     gameplay/dialogs_sin_campaign.xml
@@ -106,7 +114,7 @@ gamedata/
     gameplay/npc_profile_sin_campaign.xml
     gameplay/character_desc_sin_campaign.xml
     text/eng/st_sin_campaign.xml
-    text/rus/st_sin_campaign.xml
+    text/rus/st_sin_campaign.xml                 windows-1251
   scripts/
     sin_campaign_story.script
     sin_campaign_dialogue.script
@@ -148,10 +156,11 @@ The script verifies Lua 5.1 syntax (`luac` when installed, plus Python structura
 Static checks and packaging are not a substitute for an in-game pass. Confirm the following on a disposable profile:
 
 - [ ] A non-Sin start shows no campaign tasks, PDA note, hub NPCs, or Monolith dialog changes.
-- [ ] A new Sin game waits briefly, plays the Wish Granter cue, and writes a **player** PDA note about a voice under the Generators.
-- [ ] *The Beckoning* appears as a storyline task and points toward Chernobog / the Generators lab entrance.
-- [ ] Talking to Chernobog explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*.
-- [ ] Hospital hub NPCs appear at `katacomb_smart_terrain` and stay there without teleport locking.
+- [ ] A new Sin game waits briefly, plays the Wish Granter cue, and writes a **player** PDA note about a voice under the Generators. The PDA header is translated text, not a raw string key.
+- [ ] *The Beckoning* appears as a storyline task and points at campaign Chernobog, including while he is offline.
+- [ ] Talking to campaign Chernobog at the Generators lab entrance explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*.
+- [ ] Hospital hub NPCs appear at their posts, survive local fighting, and stay talkable without teleport locking.
+- [ ] Kormobog can sell food. Dazhbog and Lekobog do not open mechanic or medic services.
 - [ ] Meeting Stribog, Dazhbog, Lekobog, and Kormobog updates the task text and completes Act 1.
 - [ ] After Act 1, Stribog offers the placeholder Act 2 briefing.
 - [ ] As Sin, Charon / Rabbit / Eidolon / Monolith task givers show the extra reverent dialog. As any other faction they do not.

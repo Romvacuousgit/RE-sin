@@ -162,6 +162,10 @@
     <!-- PLACEHOLDER: Astra creative pass -->
     <text>Basic tools will matter later. For now, remember my bench and go meet the others.</text>
   </string>
+  <string id="sin_campaign_dazhbog_tools_gated_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The bench stays closed until the basic tools come in. Come back when that work is ready, brother.</text>
+  </string>
 
   <!-- Lekobog -->
   <string id="sin_campaign_lekobog_name">
@@ -184,6 +188,10 @@
   <string id="sin_campaign_lekobog_intro_1">
     <!-- PLACEHOLDER: Astra creative pass -->
     <text>Medical tools will open more of this station later. Today I only need you to know where the wounded are kept.</text>
+  </string>
+  <string id="sin_campaign_lekobog_tools_gated_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The ward is not fully open yet. Medical tools come later. I can still point you to a bed if you are hurt.</text>
   </string>
 
   <!-- Kormobog -->

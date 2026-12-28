@@ -2,6 +2,8 @@
 <!--
   Sin Campaign character descriptions (v0.1).
   Uses vanilla Anomaly 1.5.3 Sin visuals and icons. No base-file copies.
+  Campaign dialogs are listed here so they exist even if a DXML hook is late.
+  Dazhbog mechanic and Lekobog medic services stay closed until Act 2.
 -->
 <xml>
 
@@ -22,7 +24,9 @@
 wpn_vihr_kobra = 1 \n
 ammo_9x39_pab9 = 3 \n
     </supplies>
+    <start_dialog>sin_campaign_chernobog_act1_intro</start_dialog>
     <actor_dialog>sin_campaign_chernobog_act1_intro</actor_dialog>
+    <actor_dialog>sin_campaign_chernobog_act1_repeat</actor_dialog>
     <actor_dialog>actor_break_dialog</actor_dialog>
   </specific_character>
 
@@ -37,7 +41,6 @@ ammo_9x39_pab9 = 3 \n
     <snd_config>characters_voice\human\greh_1\</snd_config>
     <rank>4500</rank>
     <reputation>-1800</reputation>
-    <money min="50000" max="75000" infinitive="1"/>
     <visual>actors\stalker_greh\stalker_greh_trader</visual>
     <supplies>
 [spawn] \n
@@ -45,10 +48,8 @@ wpn_ak74m_camo = 1 \n
 ammo_5.45x39_ap = 2 \n
     </supplies>
     <actor_dialog>sin_campaign_stribog_act1_intro</actor_dialog>
+    <actor_dialog>sin_campaign_stribog_hub</actor_dialog>
     <actor_dialog>sin_campaign_stribog_act2_briefing</actor_dialog>
-    <actor_dialog>dm_init_trader</actor_dialog>
-    <actor_dialog>dm_ordered_task_dialog</actor_dialog>
-    <actor_dialog>dm_ordered_task_completed_dialog</actor_dialog>
     <actor_dialog>actor_break_dialog</actor_dialog>
   </specific_character>
 
@@ -63,18 +64,15 @@ ammo_5.45x39_ap = 2 \n
     <snd_config>characters_voice\human\greh_1\</snd_config>
     <rank>6300</rank>
     <reputation>-400</reputation>
-    <money min="50000" max="75000" infinitive="1"/>
     <visual>actors\stalker_greh\stalker_greh_tech</visual>
-    <mechanic_mode>1</mechanic_mode>
     <supplies>
 [spawn] \n
 wpn_mp133 = 1 \n
 ammo_12x76_zhekan = 2 \n
     </supplies>
     <actor_dialog>sin_campaign_dazhbog_act1_intro</actor_dialog>
-    <actor_dialog>dm_init_trader</actor_dialog>
-    <actor_dialog>dm_init_mechanic</actor_dialog>
-    <actor_dialog>dm_tech_repair</actor_dialog>
+    <actor_dialog>sin_campaign_dazhbog_hub</actor_dialog>
+    <actor_dialog>sin_campaign_dazhbog_tools_gated</actor_dialog>
     <actor_dialog>actor_break_dialog</actor_dialog>
   </specific_character>
 
@@ -89,15 +87,14 @@ ammo_12x76_zhekan = 2 \n
     <snd_config>characters_voice\human\greh_1\</snd_config>
     <rank>4500</rank>
     <reputation>-800</reputation>
-    <money min="20000" max="40000" infinitive="1"/>
     <visual>actors\stalker_greh\stalker_greh_1a_face_02</visual>
     <supplies>
 [spawn] \n
 medkit = 2 \n
     </supplies>
     <actor_dialog>sin_campaign_lekobog_act1_intro</actor_dialog>
-    <actor_dialog>dm_init_medic</actor_dialog>
-    <actor_dialog>dm_medic_general</actor_dialog>
+    <actor_dialog>sin_campaign_lekobog_hub</actor_dialog>
+    <actor_dialog>sin_campaign_lekobog_tools_gated</actor_dialog>
     <actor_dialog>actor_break_dialog</actor_dialog>
   </specific_character>
 
@@ -116,10 +113,12 @@ medkit = 2 \n
     <visual>actors\stalker_greh\stalker_greh_0c_1</visual>
     <supplies>
 [spawn] \n
-bread = 2 \n
-kolbasa = 1 \n
+bread = 4 \n
+kolbasa = 3 \n
+conserva = 3 \n
     </supplies>
     <actor_dialog>sin_campaign_kormobog_act1_intro</actor_dialog>
+    <actor_dialog>sin_campaign_kormobog_hub</actor_dialog>
     <actor_dialog>dm_init_batender</actor_dialog>
     <actor_dialog>actor_break_dialog</actor_dialog>
   </specific_character>

@@ -250,18 +250,27 @@ local function play_wish_granter_cue()
     end
 end
 
+local function translated(string_id)
+    if game and game.translate_string then
+        return game.translate_string(string_id)
+    end
+    return string_id
+end
+
 local function send_player_pda_note()
     if has_info(INFO.pda_sent) then
         return
     end
     local msg = "sin_campaign_pda_under_generators"
-    local header = "sin_campaign_pda_note_header"
+    -- dynamic_news_helper.send_tip does not translate the header.
+    local header = translated("sin_campaign_pda_note_header")
     local sent = false
     if dynamic_news_helper and dynamic_news_helper.send_tip then
         sent = dynamic_news_helper.send_tip(msg, header, 0, 10, "default", "news")
     end
     if not sent and news_manager and news_manager.send_tip and db.actor then
-        news_manager.send_tip(db.actor, msg, 0, header, 8000)
+        -- news_manager translates news_id; sender must be a tips_icons key.
+        news_manager.send_tip(db.actor, msg, 0, "default", 8000)
         sent = true
     end
     if sent then
@@ -364,16 +373,35 @@ local function smart_id(smart_name)
     return nil
 end
 
+local function alife_id_by_story(story_id)
+    if not story_id then
+        return nil
+    end
+    if get_story_object_id then
+        local npc_id = get_story_object_id(story_id)
+        if type(npc_id) == "number" and alife_object and alife_object(npc_id) then
+            return npc_id
+        end
+    end
+    if get_story_se_object then
+        local se_obj = get_story_se_object(story_id)
+        if se_obj and se_obj.id then
+            return se_obj.id
+        end
+    end
+    return recalled_npc_id(story_id)
+end
+
 local function story_or_profile_id(story_id, profiles)
+    local offline_id = alife_id_by_story(story_id)
+    if offline_id then
+        return offline_id
+    end
     if story_id and get_story_object then
         local obj = get_story_object(story_id)
         if obj and obj.id then
             return obj:id()
         end
-    end
-    local recalled = recalled_npc_id(story_id)
-    if recalled then
-        return recalled
     end
     if type(profiles) == "table" and db.storage then
         for npc_id, stor in pairs(db.storage) do
@@ -395,21 +423,9 @@ local function story_or_profile_id(story_id, profiles)
 end
 
 function find_chernobog_id()
-    local profiles = {
-        "sin_campaign_chernobog",
-        "gen_greh_sabaoth",
-        "kat_greh_sabaoth",
-        "sar_greh_sabaoth",
-    }
-    local npc_id = story_or_profile_id("sin_campaign_chernobog", profiles)
-    if npc_id then
-        return npc_id
-    end
-    npc_id = story_or_profile_id("greh_sabaoth", profiles)
-    if npc_id then
-        return npc_id
-    end
-    return nil
+    -- Act 1 always targets the campaign Chernobog, even if a vanilla
+    -- Chernobog is online with a forced Mortal Sin meet_dialog.
+    return story_or_profile_id("sin_campaign_chernobog", { "sin_campaign_chernobog" })
 end
 
 -- Task functors (registered additively; vanilla task_functor.script is not shipped).
@@ -433,7 +449,7 @@ function functor_beckoning_target(task_id, field, cond_string)
     if lab then
         return lab
     end
-    return smart_id("katacomb_smart_terrain")
+    return nil
 end
 
 function functor_beckoning_status(tsk, task_id)
@@ -471,12 +487,18 @@ end
 
 function functor_hospital_target(task_id, field, cond_string)
     if not has_info(INFO.met_stribog) then
-        local npc_id = story_or_profile_id("sin_campaign_stribog", { "sin_campaign_stribog", "red_greh_trader" })
+        local npc_id = story_or_profile_id("sin_campaign_stribog", { "sin_campaign_stribog" })
+        if not npc_id then
+            npc_id = story_or_profile_id("red_greh_trader", { "red_greh_trader" })
+        end
         if npc_id then
             return npc_id
         end
     elseif not has_info(INFO.met_dazhbog) then
-        local npc_id = story_or_profile_id("sin_campaign_dazhbog", { "sin_campaign_dazhbog", "red_greh_tech" })
+        local npc_id = story_or_profile_id("sin_campaign_dazhbog", { "sin_campaign_dazhbog" })
+        if not npc_id then
+            npc_id = story_or_profile_id("red_greh_tech", { "red_greh_tech" })
+        end
         if npc_id then
             return npc_id
         end

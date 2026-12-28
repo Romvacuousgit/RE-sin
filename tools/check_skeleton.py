@@ -25,6 +25,12 @@ REQUIRED_FILES = [
     GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx",
     GAMEDATA / "configs" / "misc" / "squad_descr" / "squad_descr_sin_campaign.ltx",
     GAMEDATA / "configs" / "creatures" / "mod_spawn_sections_sin_campaign.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_chernobog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_stribog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_dazhbog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_lekobog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_kormobog.ltx",
+    GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx",
     GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml",
     GAMEDATA / "configs" / "gameplay" / "info_sin_campaign.xml",
     GAMEDATA / "configs" / "gameplay" / "npc_profile_sin_campaign.xml",
@@ -79,6 +85,15 @@ ALLOWED_DLTX_SECTIONS = {
     "encyclopedia",
     "texture_desc",
     "story_ids",
+}
+
+# Engine logic/trade section names that cannot carry the campaign prefix.
+ALLOWED_ENGINE_SECTIONS = {
+    "logic",
+    "trader",
+    "trade_generic_buy",
+    "trade_generic_sell",
+    "supplies_1",
 }
 
 LTX_SECTION_RE = re.compile(r"^([!@]{0,2})\[([^\]:]+)\](?::.*)?\s*$")
@@ -281,6 +296,12 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
                         f"{rel}: character id must start with '{PREFIX}': {char_id}",
                     )
 
+    rus_path = GAMEDATA / "configs" / "text" / "rus" / "st_sin_campaign.xml"
+    if rus_path.exists():
+        rus_head = rus_path.read_bytes()[:80].decode("ascii", errors="replace").lower()
+        if "windows-1251" not in rus_head:
+            fail(errors, "RUS st_sin_campaign.xml must declare encoding windows-1251")
+
     if eng_ids and rus_ids:
         missing_rus = sorted(eng_ids - rus_ids)
         missing_eng = sorted(rus_ids - eng_ids)
@@ -329,8 +350,10 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
             "sin_campaign_stribog_act2_briefing",
             "sin_campaign_dazhbog_act1_intro",
             "sin_campaign_dazhbog_hub",
+            "sin_campaign_dazhbog_tools_gated",
             "sin_campaign_lekobog_act1_intro",
             "sin_campaign_lekobog_hub",
+            "sin_campaign_lekobog_tools_gated",
             "sin_campaign_kormobog_act1_intro",
             "sin_campaign_kormobog_hub",
             "sin_campaign_monolith_charon_revered",
@@ -338,6 +361,7 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
             "sin_campaign_monolith_eidolon_revered",
             "sin_campaign_monolith_taskgiver_revered",
             "sin_campaign_act1_delay",
+            "sin_campaign_spawn_retry",
             "sin_campaign_beckoning_title",
             "sin_campaign_beckoning_descr",
             "sin_campaign_beckoning_target",
@@ -398,7 +422,7 @@ def check_ltx_file(path: Path, errors: list[str]) -> None:
                         f"{rel}:{lineno}: DLTX section '{section}' is not an allowed "
                         f"registration target and is not prefixed with '{PREFIX}'",
                     )
-            elif PREFIX not in section:
+            elif PREFIX not in section and section not in ALLOWED_ENGINE_SECTIONS:
                 fail(
                     errors,
                     f"{rel}:{lineno}: section '[{section}]' must include '{PREFIX}'",
@@ -590,6 +614,17 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "modxml_sin_campaign.script must not use wildcard gameplay hooks")
         if "dialog_list:add" not in text and "dialog_list.add" not in text:
             fail(errors, "modxml_sin_campaign.script must add dialogs through the DXML dialog_list API")
+        callback = re.search(
+            r"local function on_specific_character_dialog_list\(profile, dialog_list\)(.*?)\nend",
+            text,
+            re.S,
+        )
+        if callback and "actor_is_sin" in callback.group(1):
+            fail(
+                errors,
+                "modxml_sin_campaign.script must not gate dialog-list attachment on actor_is_sin; "
+                "PreloadAll runs before db.actor exists",
+            )
 
     story = GAMEDATA / "scripts" / "sin_campaign_story.script"
     if story.exists():
@@ -604,6 +639,10 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_story.script must use the vanilla Wish Granter sound path")
         if "dynamic_news_helper" not in text or "news_manager" not in text:
             fail(errors, "sin_campaign_story.script must send a PDA tip with a news_manager fallback")
+        if "game.translate_string" not in text:
+            fail(errors, "sin_campaign_story.script must translate the PDA header before send_tip")
+        if "get_story_object_id" not in text and "get_story_se_object" not in text:
+            fail(errors, "sin_campaign_story.script must resolve offline story objects for quest targets")
 
     hub = GAMEDATA / "scripts" / "sin_campaign_hub.script"
     if hub.exists():
