@@ -1,0 +1,95 @@
+-- Sin Campaign story scaffold (v0.0).
+-- Sin faction gating, namespaced save/load state, and a commented Act 1 stub.
+-- No active quest logic.
+
+local SAVE_KEY = "sin_campaign"
+
+local state = {
+    version = 0,
+}
+
+-- True when the actor is Sin (community greh, or info portion actor_greh).
+function actor_is_sin()
+    if not db or not db.actor then
+        return false
+    end
+
+    local community = nil
+    if get_actor_true_community then
+        community = get_actor_true_community()
+    elseif db.actor.character_community then
+        community = db.actor:character_community()
+    end
+
+    if community == "greh" or community == "actor_greh" then
+        return true
+    end
+
+    if has_alife_info and has_alife_info("actor_greh") then
+        return true
+    end
+
+    return false
+end
+
+function get_state()
+    return state
+end
+
+function save_state(data)
+    -- Persist namespaced campaign state. load_state may run before the actor exists.
+    if type(data) ~= "table" then
+        return
+    end
+    data[SAVE_KEY] = {
+        version = state.version,
+    }
+end
+
+function load_state(data)
+    local saved = nil
+    if type(data) == "table" then
+        saved = data[SAVE_KEY]
+    end
+    if type(saved) ~= "table" then
+        state = { version = 0 }
+        return
+    end
+    state = {
+        version = saved.version or 0,
+    }
+end
+
+-- Act 1 intro stub (not active in v0.0):
+-- Chernobog booming Russian Wish-Granter-style voice cue
+--   string id: sin_campaign_chernobog_voice_cue
+-- Player-written PDA entry pointing under the Generators
+--   string id: sin_campaign_pda_under_generators
+--
+-- local function try_act1_intro()
+--     if not actor_is_sin() then
+--         return
+--     end
+--     -- Play sin_campaign_chernobog_voice_cue, then write the PDA note.
+-- end
+
+local function on_actor_first_update()
+    if not actor_is_sin() then
+        return
+    end
+    -- v0.0: no quest logic.
+end
+
+local function on_actor_update()
+    if not actor_is_sin() then
+        return
+    end
+    -- v0.0: no quest logic. Do not lock NPC positions.
+end
+
+function on_game_start()
+    RegisterScriptCallback("save_state", save_state)
+    RegisterScriptCallback("load_state", load_state)
+    RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
+    RegisterScriptCallback("actor_on_update", on_actor_update)
+end

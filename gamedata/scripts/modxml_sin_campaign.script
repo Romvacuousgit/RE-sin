@@ -1,0 +1,58 @@
+-- Sin Campaign DXML scaffold (v0.0).
+-- Exact filename matching and per-profile dialog list callbacks only.
+-- No wildcard gameplay XML hooks.
+
+local DIALOGS_XML = "gameplay\\dialogs_sin_campaign.xml"
+
+-- Per-profile dialog list hooks. Empty in v0.0; keys are exact profile IDs.
+-- Future profiles (examples, not live):
+--   Chernobog: gen_greh_sabaoth
+--   Stribog / Dazhbog / Lekobog / Kormobog: campaign-owned profile IDs
+local PROFILE_DIALOG_HOOKS = {
+}
+
+local function actor_is_sin()
+    if sin_campaign_story and sin_campaign_story.actor_is_sin then
+        return sin_campaign_story.actor_is_sin()
+    end
+    return false
+end
+
+local function normalize_xml_name(xml_file_name)
+    if not xml_file_name then
+        return ""
+    end
+    return string.lower((string.gsub(xml_file_name, "/", "\\")))
+end
+
+local function on_xml_read_exact(xml_file_name, xml_obj)
+    local name = normalize_xml_name(xml_file_name)
+    -- Exact filename match only.
+    if name ~= DIALOGS_XML then
+        return
+    end
+    -- v0.0: dialogs_sin_campaign.xml is registered through DLTX.
+    -- No XML mutation yet.
+end
+
+local function on_specific_character_dialog_list(profile, dialog_list)
+    if not actor_is_sin() then
+        return
+    end
+    if not profile or not dialog_list then
+        return
+    end
+    local hook = PROFILE_DIALOG_HOOKS[profile]
+    if hook then
+        hook(dialog_list)
+    end
+end
+
+-- DXML core auto-calls this function on modxml_*.script files.
+function on_xml_read()
+    RegisterScriptCallback("on_xml_read", on_xml_read_exact)
+end
+
+function on_game_start()
+    RegisterScriptCallback("on_specific_character_dialog_list", on_specific_character_dialog_list)
+end

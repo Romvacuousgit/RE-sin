@@ -1,0 +1,65 @@
+-- Sin Campaign Hospital hub scaffold (v0.0).
+-- Level-gated to l11_hospital / katacomb_smart_terrain.
+-- No NPC spawning, no position locking, no quest logic.
+
+local HUB_LEVEL = "l11_hospital"
+local HUB_SMART = "katacomb_smart_terrain"
+
+-- Hospital Slavic god roster (commented stubs).
+-- Stribog  — dispersing god; messenger / radio quest giver at the board
+-- Dazhbog  — giving god; mechanic; helped assemble the Generators; Stage 2 basic tools gate
+-- Lekobog  — healing god; medic; Stage 2 medical tools gate
+-- Kormobog — feeding god; chef; no gate quest
+local HUB_NPCS = {
+    -- stribog = { string_id = "sin_campaign_stribog_name" },
+    -- dazhbog = { string_id = "sin_campaign_dazhbog_name" },
+    -- lekobog = { string_id = "sin_campaign_lekobog_name" },
+    -- kormobog = { string_id = "sin_campaign_kormobog_name" },
+}
+
+local function actor_is_sin()
+    if sin_campaign_story and sin_campaign_story.actor_is_sin then
+        return sin_campaign_story.actor_is_sin()
+    end
+    return false
+end
+
+function hub_level_name()
+    return HUB_LEVEL
+end
+
+function hub_smart_terrain()
+    return HUB_SMART
+end
+
+local function on_hospital_level()
+    if not level or not level.name then
+        return false
+    end
+    return level.name() == HUB_LEVEL
+end
+
+local function on_actor_first_update()
+    if not actor_is_sin() then
+        return
+    end
+    if not on_hospital_level() then
+        return
+    end
+    -- v0.0: stubs only. Do not spawn, release, or destroy NPCs.
+end
+
+local function on_actor_update()
+    if not actor_is_sin() then
+        return
+    end
+    if not on_hospital_level() then
+        return
+    end
+    -- v0.0: no hub tick work. Do not lock NPC positions.
+end
+
+function on_game_start()
+    RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
+    RegisterScriptCallback("actor_on_update", on_actor_update)
+end

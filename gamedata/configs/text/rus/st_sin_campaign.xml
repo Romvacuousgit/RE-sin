@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<string_table>
+
+  <!-- Заглушки вступления Чернобога, акт 1 -->
+  <string id="sin_campaign_chernobog_name">
+    <text>Чернобог</text>
+  </string>
+  <string id="sin_campaign_chernobog_voice_cue">
+    <text>Брат. Зона призвала тебя. Спустись в лабораторию под Генераторами. Я жду.</text>
+  </string>
+  <string id="sin_campaign_chernobog_voice_cue_note">
+    <text>Заглушка для гремящего русского голоса в духе Исполнителя Желаний. Звук в v0.0 не поставляется.</text>
+  </string>
+  <string id="sin_campaign_pda_under_generators">
+    <text>Голос, похожий на Исполнителя Желаний, заполнил голову. Чернобог звал меня под Генераторы, в лабораторию внизу. Я записал это, чтобы не забыть.</text>
+  </string>
+  <string id="sin_campaign_act1_intro_title">
+    <text>Зов под Генераторами</text>
+  </string>
+
+  <!-- Госпиталь -->
+  <string id="sin_campaign_hospital_hub_name">
+    <text>Госпиталь</text>
+  </string>
+
+  <!-- Стрибог: бог ветра, вестник / выдача заданий у доски -->
+  <string id="sin_campaign_stribog_name">
+    <text>Стрибог</text>
+  </string>
+  <string id="sin_campaign_stribog_role">
+    <text>Вестник и выдача заданий по рации у доски Госпиталя.</text>
+  </string>
+  <string id="sin_campaign_stribog_descr">
+    <text>Стрибог, бог рассеивающий, несёт весть между братьями и вывешивает работу у доски Госпиталя.</text>
+  </string>
+  <string id="sin_campaign_stribog_greeting">
+    <text>Доска готова, брат, когда будешь готов ты. (Заглушка приветствия.)</text>
+  </string>
+
+  <!-- Дажьбог: бог дающий, механик, собирал Генераторы, врата базовых инструментов этапа 2 -->
+  <string id="sin_campaign_dazhbog_name">
+    <text>Дажьбог</text>
+  </string>
+  <string id="sin_campaign_dazhbog_role">
+    <text>Механик. Врата базовых инструментов этапа 2.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_descr">
+    <text>Дажьбог, бог дающий, содержит снаряжение братьев. Он помогал собирать Генераторы. Базовые инструменты открывают его верстак на этапе 2.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_greeting">
+    <text>Неси то, что нужно починить, брат. (Заглушка приветствия.)</text>
+  </string>
+
+  <!-- Лекобог: бог исцеляющий, медик, врата медицинских инструментов этапа 2 -->
+  <string id="sin_campaign_lekobog_name">
+    <text>Лекобог</text>
+  </string>
+  <string id="sin_campaign_lekobog_role">
+    <text>Медик. Врата медицинских инструментов этапа 2.</text>
+  </string>
+  <string id="sin_campaign_lekobog_descr">
+    <text>Лекобог, бог исцеляющий, ухаживает за ранеными в Госпитале. Медицинские инструменты открывают его пост на этапе 2.</text>
+  </string>
+  <string id="sin_campaign_lekobog_greeting">
+    <text>Садись, если ранен, брат. (Заглушка приветствия.)</text>
+  </string>
+
+  <!-- Кормобог: бог кормящий, повар, без квеста-врат -->
+  <string id="sin_campaign_kormobog_name">
+    <text>Кормобог</text>
+  </string>
+  <string id="sin_campaign_kormobog_role">
+    <text>Повар. Без квеста-врат.</text>
+  </string>
+  <string id="sin_campaign_kormobog_descr">
+    <text>Кормобог, бог кормящий, держит кухню Госпиталя. Он не требует квеста-врат.</text>
+  </string>
+  <string id="sin_campaign_kormobog_greeting">
+    <text>Ешь, пока можно, брат. (Заглушка приветствия.)</text>
+  </string>
+
+</string_table>
