@@ -32,7 +32,7 @@ REQUIRED_FILES = [
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_lekobog.ltx",
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_kormobog.ltx",
     GAMEDATA / "configs" / "scripts" / "katacomb_hospital" / "smart" / "mod_katacomb_smart_terrain_sin_campaign.ltx",
-    GAMEDATA / "configs" / "scripts" / "generators" / "smart" / "mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx",
+    GAMEDATA / "configs" / "scripts" / "generators" / "smart" / "mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx",
     GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx",
     GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml",
     GAMEDATA / "configs" / "gameplay" / "info_sin_campaign.xml",
@@ -44,6 +44,7 @@ REQUIRED_FILES = [
     GAMEDATA / "scripts" / "sin_campaign_dialogue.script",
     GAMEDATA / "scripts" / "modxml_sin_campaign.script",
     GAMEDATA / "scripts" / "sin_campaign_hub.script",
+    GAMEDATA / "scripts" / "sin_campaign_generators.script",
     GAMEDATA / "scripts" / "sin_campaign_shield.script",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield1.ogg",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield2.ogg",
@@ -552,12 +553,27 @@ def check_ltx_files(errors: list[str]) -> None:
 
     generators_jobs = (
         GAMEDATA / "configs" / "scripts" / "generators" / "smart"
-        / "mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx"
+        / "mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx"
     )
     if generators_jobs.exists():
         text = generators_jobs.read_text(encoding="utf-8")
-        if "![exclusive]" not in text or "sin_campaign_chernobog" not in text:
-            fail(errors, "Generators smart DLTX patch must register exclusive job sin_campaign_chernobog")
+        if "@[exclusive]" not in text or "sin_campaign_chernobog" not in text:
+            fail(errors, "Generators smart DLTX patch must register exclusive job sin_campaign_chernobog with @[exclusive]")
+
+    old_lab_patch = (
+        GAMEDATA / "configs" / "scripts" / "generators" / "smart"
+        / "mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx"
+    )
+    if old_lab_patch.exists():
+        fail(errors, "lab-entrance Chernobog DLTX patch must be removed")
+
+    squads = GAMEDATA / "configs" / "misc" / "squad_descr" / "squad_descr_sin_campaign.ltx"
+    if squads.exists():
+        text = squads.read_text(encoding="utf-8")
+        if "gen_undeground_smart_mlr_giant" not in text:
+            fail(errors, "Chernobog squad must target gen_undeground_smart_mlr_giant")
+        if "gen_smart_terrain_lab_entrance" in text:
+            fail(errors, "Chernobog squad must not target the lab-entrance smart")
 
     for logic_name in (
         "sin_campaign_chernobog",
@@ -758,6 +774,20 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_hub.script must pin squads with scripted_target")
         if "actor_on_update" in text:
             fail(errors, "sin_campaign_hub.script must not run hub work on actor_on_update")
+        if "gen_undeground_smart_mlr_giant" not in text:
+            fail(errors, "sin_campaign_hub.script must spawn Chernobog at gen_undeground_smart_mlr_giant")
+
+    generators = GAMEDATA / "scripts" / "sin_campaign_generators.script"
+    if generators.exists():
+        text = generators.read_text(encoding="utf-8")
+        if "on_try_respawn" not in text or "flags.disabled" not in text:
+            fail(errors, "sin_campaign_generators.script must disable Sin-only lair respawns through on_try_respawn")
+        if "remove_squad" not in text:
+            fail(errors, "sin_campaign_generators.script must remove existing underground monster squads")
+        if "zone_field_psychic_strong_mlr1" not in text or "set_enable" not in text:
+            fail(errors, "sin_campaign_generators.script must disable the four named Generators psy fields")
+        if re.search(r"spawn_num\s*=", text):
+            fail(errors, "sin_campaign_generators.script must not override spawn_num")
 
     shield = GAMEDATA / "scripts" / "sin_campaign_shield.script"
     if shield.exists():

@@ -1,9 +1,10 @@
 ; =============================================================================
-; Sin Campaign DLTX patch for gen_smart_terrain_lab_entrance.ltx
-; Adds the campaign Chernobog exclusive job. Does not replace the vanilla file.
+; Sin Campaign DLTX patch for gen_undeground_smart_mlr_giant.ltx
+; Vanilla 1.5.3 has no [exclusive] section on this lair.
+; @[exclusive] creates the section if missing and merges keys if it exists.
+; Requires Modded Exes 2023.01.28 or newer. Does not replace the vanilla file.
 ; Exclusive values are relative to configs/scripts/.
-; ![exclusive] merges keys, so vanilla Generators jobs stay in place.
 ; =============================================================================
 
-![exclusive]
+@[exclusive]
 sin_campaign_chernobog                   = sin_campaign\sin_campaign_chernobog.ltx

@@ -18,7 +18,7 @@ This build is meant to be packaged and shared. It should run on other players' A
 
 **Required**
 - S.T.A.L.K.E.R. Anomaly 1.5.3
-- Community Modded Exes with DLTX and DXML (themrdemonized / xray-monolith lineage)
+- Community Modded Exes with DLTX and DXML (themrdemonized / xray-monolith lineage), **2023.01.28 or newer**. That release added DLTX `@[section]` safe override, which this mod uses to create the underground Chernobog `[exclusive]` section when the vanilla lair has none.
 - Mod Organizer 2, or an equivalent virtual `gamedata` overlay
 
 **Not required**
@@ -49,7 +49,8 @@ Runtime hooks, all additive and gone when the mod is disabled:
 | `on_xml_read` | Exact filename match only; vanilla XML is not mutated |
 | `on_specific_character_dialog_list` | Adds campaign dialog IDs to listed profiles |
 | `save_state` / `load_state` | Stores `mdata.sin_campaign` inside the save |
-| `actor_on_first_update` / `actor_on_update` / `on_game_load` | Sin-only story start, spawn retry, shield recharge |
+| `actor_on_first_update` / `actor_on_update` / `on_game_load` | Sin-only story start, spawn retry, shield recharge, psy-field reapply |
+| `on_try_respawn` | Sin-only disable of the three underground Generators lairs |
 | `actor_on_before_hit` | Reduces bullet damage while the charged shield is on the belt |
 | `ActorMenu_on_item_before_move` | Blocks trading or looting the quest shield |
 | `task_functor` / `task_status_functor` keys | Adds campaign task functors without shipping vanilla task scripts |
@@ -98,7 +99,9 @@ These IDs were checked against [Tosox/STALKER-Anomaly-gamedata tag v1.5.3](https
 | Sin actor community | `greh` / `actor_greh` |
 | Hospital level / smart | `l11_hospital` / `katacomb_smart_terrain` |
 | Generators level / warlab | `l13_generators` / `l13u_warlab` |
-| Chernobog meeting smart | `gen_smart_terrain_lab_entrance` on `l13_generators` |
+| Chernobog meeting smart | `gen_undeground_smart_mlr_giant` on `l13_generators` |
+| Underground lairs cleared for Sin | `gen_undeground_smart_mlr_giant`, `gen_undeground_smart_mlr_burers`, `gen_undeground_smart_mlr_controller` |
+| Generators psy fields disabled for Sin | `zone_field_psychic_strong_mlr1`, `mlr2`, `mlr3`, `mlr4` |
 | Underground warlab | `l13u_warlab` exists, but its door stays locked at a fresh start |
 | Vanilla Chernobog profiles | `kat_greh_sabaoth`, `gen_greh_sabaoth`, `sar_greh_sabaoth` |
 | Vanilla Stribog (Red Forest trader) | `red_greh_trader` |
@@ -113,10 +116,10 @@ These IDs were checked against [Tosox/STALKER-Anomaly-gamedata tag v1.5.3](https
 
 Campaign-owned profiles spawned once through A-Life:
 
-- `sin_campaign_chernobog` at `gen_smart_terrain_lab_entrance`, posted at the vanilla Generators lab-entrance meeting point
+- `sin_campaign_chernobog` at `gen_undeground_smart_mlr_giant`, posted in the underground chamber beneath the Generators
 - `sin_campaign_stribog`, `sin_campaign_dazhbog`, `sin_campaign_lekobog`, `sin_campaign_kormobog` at `katacomb_smart_terrain`, posted by exclusive smart-terrain jobs
 
-`l13u_warlab` is the underground laboratory beneath the Generators, but a fresh Sin start cannot open its codelock without story password progression or a level/script override. Campaign Chernobog therefore stays at the reachable Generators lab entrance. Act 1 always targets this campaign Chernobog, even if a vanilla Chernobog is online with a forced Mortal Sin `meet_dialog`.
+The labyrinth under the Abandoned Substation ends in a chamber under the Generators on `l13_generators`. That chamber is not `l13u_warlab`. Campaign Chernobog waits there. For Sin players only, the three underground mutant lairs stop respawning, existing monster squads on those lairs are removed, and the four named strong psy fields on that floor are disabled. Non-Sin games keep the vanilla or GAMMA mutants and psy fields. Act 1 always targets this campaign Chernobog, even if a vanilla Chernobog is online with a forced Mortal Sin `meet_dialog`.
 
 Vanilla Hospital spawn files still describe Clear Sky / Monolith story NPCs. Lekobog and Kormobog do not exist as named vanilla Hospital NPCs, so v0.1 defines them as campaign profiles.
 
@@ -126,6 +129,8 @@ Vanilla Hospital spawn files still describe Clear Sky / Monolith story NPCs. Lek
 - Campaign Chernobog always spawns, even if a vanilla Chernobog is online.
 - Confirm the Hospital post coordinates are walkable on a stock 1.5.3 Hospital.
 - Confirm `l13u_warlab` remains locked at a fresh Sin start.
+- Confirm the underground route to `gen_undeground_smart_mlr_giant` is walkable, mutants stay gone for Sin, and the four psy fields are inactive for Sin only.
+- Confirm Chernobog stays at the underground post.
 - Vanilla Stribog / Dazhbog remain at Red Forest (`red_smart_terrain_3_2`). Meeting them there also counts for *Among Brothers*.
 - Rabbit's English display name in vanilla 1.5.3 is `Krolik`.
 - Confirm the Wish Granter `.ogg` resolves from `characters_voice\scenario\sarcofag\monolith_call_1` in the local install.
@@ -153,7 +158,7 @@ gamedata/
     creatures/mod_spawn_sections_sin_campaign.ltx
     scripts/sin_campaign/*.ltx                  Exclusive job logic
     scripts/katacomb_hospital/smart/mod_katacomb_smart_terrain_sin_campaign.ltx
-    scripts/generators/smart/mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx
+    scripts/generators/smart/mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx
     items/trade/trade_sin_campaign_kormobog.ltx
     misc/squad_descr/squad_descr_sin_campaign.ltx
     misc/task/tm_sin_campaign.ltx               Act 1 storyline tasks
@@ -167,6 +172,7 @@ gamedata/
     sin_campaign_story.script
     sin_campaign_dialogue.script
     sin_campaign_hub.script
+    sin_campaign_generators.script
     sin_campaign_shield.script
     modxml_sin_campaign.script
   sounds/sin_campaign/                          Break sounds
@@ -210,7 +216,8 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 - [ ] A non-Sin start shows no campaign tasks, PDA note, hub NPCs, or Monolith dialog changes.
 - [ ] A new Sin game waits briefly, plays the Wish Granter cue, and writes a **player** PDA note about a voice under the Generators. The PDA header is translated text, not a raw string key.
 - [ ] *The Beckoning* appears as a storyline task and points at campaign Chernobog, including while he is offline.
-- [ ] Talking to campaign Chernobog at the Generators lab entrance explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*.
+- [ ] Talking to campaign Chernobog in the underground chamber beneath the Generators explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*.
+- [ ] As Sin, the route through the Abandoned Substation labyrinth is free of the three lair mutant squads and the four named psy fields. As any other faction those mutants and fields remain.
 - [ ] With the shield on the belt, bullet hits are reduced and the item condition falls. The shield recharges on the belt without being moved to the backpack. A full drain stops blocking until the condition returns to full. Save/load keeps charge and broken state. The shield cannot be traded.
 - [ ] Hospital hub NPCs appear at their posts, survive local fighting, and stay talkable without teleport locking.
 - [ ] Kormobog can sell food. Dazhbog and Lekobog do not open mechanic or medic services.

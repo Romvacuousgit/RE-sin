@@ -1,12 +1,12 @@
 -- Sin Campaign Hospital hub and Chernobog spawn (v0.1).
 -- Spawns campaign squads once through A-Life.
 -- Pins them with scripted_target. Squad LTX sets always_arrived = true.
--- custom_data posts each NPC. No per-update locking, teleporting, release, or destroy.
+-- Exclusive smart jobs post each NPC. No per-update locking, teleporting, release, or destroy.
 
 local HUB_LEVEL = "l11_hospital"
 local HUB_SMART = "katacomb_smart_terrain"
--- Reachable Generators lab-entrance smart. l13u_warlab is locked at a fresh start.
-local CHERNOBOG_SMART = "gen_smart_terrain_lab_entrance"
+-- Underground chamber beneath the Generators. Not l13u_warlab.
+local CHERNOBOG_SMART = "gen_undeground_smart_mlr_giant"
 
 local HUB_SQUADS = {
     { key = "sin_campaign_stribog", section = "sin_campaign_stribog_squad", smart = HUB_SMART, story = "sin_campaign_stribog" },
@@ -198,6 +198,9 @@ end
 local function on_actor_first_update()
     if not actor_is_sin() then
         return
+    end
+    if sin_campaign_generators and sin_campaign_generators.clear_underground_monsters then
+        sin_campaign_generators.clear_underground_monsters()
     end
     ensure_campaign_spawns()
 end
