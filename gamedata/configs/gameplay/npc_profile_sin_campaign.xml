@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sin Campaign NPC profiles (v0.1).
+  Registered through DLTX. Campaign-owned Hospital hub and Chernobog profiles.
+-->
+<xml>
+  <character id="sin_campaign_chernobog">
+    <class>sin_campaign_chernobog</class>
+    <specific_character>sin_campaign_chernobog</specific_character>
+  </character>
+  <character id="sin_campaign_stribog">
+    <class>sin_campaign_stribog</class>
+    <specific_character>sin_campaign_stribog</specific_character>
+  </character>
+  <character id="sin_campaign_dazhbog">
+    <class>sin_campaign_dazhbog</class>
+    <specific_character>sin_campaign_dazhbog</specific_character>
+  </character>
+  <character id="sin_campaign_lekobog">
+    <class>sin_campaign_lekobog</class>
+    <specific_character>sin_campaign_lekobog</specific_character>
+  </character>
+  <character id="sin_campaign_kormobog">
+    <class>sin_campaign_kormobog</class>
+    <specific_character>sin_campaign_kormobog</specific_character>
+  </character>
+</xml>

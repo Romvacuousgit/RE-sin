@@ -1,59 +1,23 @@
 ; =============================================================================
 ; Sin Campaign — DLTX registration (Anomaly 1.5.3 + Modded Exes)
-; v0.0 clean-slate skeleton. No quest logic.
+; v0.1 Act 1 opening and Hospital hub.
 ;
 ; This file is auto-loaded by Anomaly as a DLTX patch of system.ltx.
 ; It appends campaign files. It does not replace or ship copies of base files.
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
-; Dialogs — register the campaign dialog XML without editing system.ltx
+; Dialogs, profiles, and info portions
 ; -----------------------------------------------------------------------------
 ![dialogs]
 >files                                   = dialogs_sin_campaign
 
-; -----------------------------------------------------------------------------
-; Info portions — reserved for later campaign flags (commented in v0.0)
-; Every live info portion ID must use the sin_campaign prefix.
-; -----------------------------------------------------------------------------
-; ![info_portions]
-; >files                                   = info_sin_campaign
+![profiles]
+>files                                   = npc_profile_sin_campaign
+>specific_characters_files               = character_desc_sin_campaign
 
-; -----------------------------------------------------------------------------
-; Placeholder: Sin faction (community greh / actor_greh)
-; Campaign callbacks return early unless the actor is Sin.
-; Do not override [greh] or ship a copy of game_relations.ltx.
-; -----------------------------------------------------------------------------
-; [sin_campaign_faction_greh]
-; community                                = greh
-; actor_info                               = actor_greh
+![info_portions]
+>files                                   = info_sin_campaign
 
-; -----------------------------------------------------------------------------
-; Placeholder: Hospital hub
-; Level: l11_hospital
-; Smart terrain: katacomb_smart_terrain
-; Do not ship level.ai or level.spawn overrides.
-; -----------------------------------------------------------------------------
-; [sin_campaign_hub_hospital]
-; level                                    = l11_hospital
-; smart_terrain                            = katacomb_smart_terrain
-
-; -----------------------------------------------------------------------------
-; Placeholder: four Hospital service NPCs (Slavic god roster)
-; Profiles and character_desc files are not shipped in v0.0.
-; -----------------------------------------------------------------------------
-; [sin_campaign_npc_stribog]
-; role                                     = messenger
-; note                                     = dispersing god; radio quest giver at the board
-;
-; [sin_campaign_npc_dazhbog]
-; role                                     = mechanic
-; note                                     = giving god; helped assemble the Generators; Stage 2 basic tools gate
-;
-; [sin_campaign_npc_lekobog]
-; role                                     = medic
-; note                                     = healing god; Stage 2 medical tools gate
-;
-; [sin_campaign_npc_kormobog]
-; role                                     = chef
-; note                                     = feeding god; no gate quest
+; The shield item itself lives in configs/items/items/items_sin_campaign.ltx,
+; which Anomaly auto-includes through items_*.ltx.

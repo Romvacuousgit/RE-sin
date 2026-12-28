@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Static checks for the Sin Campaign v0.0 skeleton."""
+"""Static checks for the Sin Campaign mod.
+
+The filename is kept from v0.0 so existing commands still work.
+v0.1 expands the same entry point with Lua 5.1 syntax, string-ID
+cross-references, LTX sanity, and a containment audit.
+"""
 
 from __future__ import annotations
 
@@ -16,34 +21,67 @@ PREFIX = "sin_campaign"
 
 REQUIRED_FILES = [
     GAMEDATA / "configs" / "mod_system_sin_campaign.ltx",
+    GAMEDATA / "configs" / "items" / "items" / "items_sin_campaign.ltx",
+    GAMEDATA / "configs" / "mod_game_story_ids_sin_campaign.ltx",
     GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx",
+    GAMEDATA / "configs" / "misc" / "squad_descr" / "squad_descr_sin_campaign.ltx",
+    GAMEDATA / "configs" / "creatures" / "mod_spawn_sections_sin_campaign.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_chernobog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_stribog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_dazhbog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_lekobog.ltx",
+    GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_kormobog.ltx",
+    GAMEDATA / "configs" / "scripts" / "katacomb_hospital" / "smart" / "mod_katacomb_smart_terrain_sin_campaign.ltx",
+    GAMEDATA / "configs" / "scripts" / "generators" / "smart" / "mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx",
+    GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx",
     GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml",
+    GAMEDATA / "configs" / "gameplay" / "info_sin_campaign.xml",
+    GAMEDATA / "configs" / "gameplay" / "npc_profile_sin_campaign.xml",
+    GAMEDATA / "configs" / "gameplay" / "character_desc_sin_campaign.xml",
     GAMEDATA / "configs" / "text" / "eng" / "st_sin_campaign.xml",
     GAMEDATA / "configs" / "text" / "rus" / "st_sin_campaign.xml",
     GAMEDATA / "scripts" / "sin_campaign_story.script",
     GAMEDATA / "scripts" / "sin_campaign_dialogue.script",
     GAMEDATA / "scripts" / "modxml_sin_campaign.script",
     GAMEDATA / "scripts" / "sin_campaign_hub.script",
+    GAMEDATA / "scripts" / "sin_campaign_generators.script",
+    GAMEDATA / "scripts" / "sin_campaign_shield.script",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield1.ogg",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield2.ogg",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield3.ogg",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield4.ogg",
     GAMEDATA / "textures" / ".gitkeep",
     GAMEDATA / "sounds" / ".gitkeep",
     ROOT / "tools" / "check_skeleton.py",
     ROOT / "tools" / "package_mo2.py",
     ROOT / ".gitignore",
     ROOT / "README.md",
+    ROOT / "AGENTS.md",
 ]
 
-# Base Anomaly filenames that this standalone mod must never ship or override.
 FORBIDDEN_BASENAMES = {
     "system.ltx",
     "dialogs.xml",
     "dialogs_katacomb.xml",
+    "dialogs_pripyat.xml",
+    "dialogs_redforest.xml",
+    "dialogs_lostzone_ms.xml",
     "character_desc_general.xml",
     "character_desc_katacomb.xml",
+    "character_desc_pripyat.xml",
+    "character_desc_red_forest.xml",
+    "character_desc_lostzone_ms.xml",
     "npc_profile.xml",
+    "npc_profile_mlr.xml",
+    "npc_profile_lostzone.xml",
     "task_manager.ltx",
     "game_relations.ltx",
+    "game_story_ids.ltx",
+    "spawn_sections.ltx",
     "axr_main.script",
     "bind_stalker.script",
+    "task_functor.script",
+    "task_status_functor.script",
     "level.ai",
     "level.spawn",
     "alife.ltx",
@@ -56,22 +94,31 @@ ALLOWED_DLTX_SECTIONS = {
     "profiles",
     "encyclopedia",
     "texture_desc",
+    "story_ids",
+    "exclusive",
 }
 
-LTX_SECTION_RE = re.compile(
-    r"^([!@]{0,2})\[([^\]:]+)\](?::.*)?\s*$"
-)
-LTX_ASSIGN_RE = re.compile(
-    r"^([<>!@]{0,2})([A-Za-z0-9_]+)\s*="
-)
+# Engine logic/trade section names that cannot carry the campaign prefix.
+ALLOWED_ENGINE_SECTIONS = {
+    "logic",
+    "trader",
+    "trade_generic_buy",
+    "trade_generic_sell",
+    "supplies_1",
+}
+
+LTX_SECTION_RE = re.compile(r"^([!@]{0,2})\[([^\]:]+)\](?::.*)?\s*$")
+LTX_ASSIGN_RE = re.compile(r"^([<>!@]{0,2})(\$?[A-Za-z0-9_]+)\s*=")
 LTX_BARE_RE = re.compile(r"^[A-Za-z0-9_]+$")
 STRING_ID_RE = re.compile(r'\bid\s*=\s*"([^"]+)"')
-DIALOG_ID_RE = re.compile(r'<dialog\b[^>]*\bid\s*=\s*"([^"]+)"', re.I)
-SAVE_KEY_RE = re.compile(
-    r"""(?:SAVE_KEY|SAVE)\s*=\s*['"]([^'"]+)['"]"""
-)
+SAVE_KEY_RE = re.compile(r"""(?:SAVE_KEY|SAVE)\s*=\s*['"]([^'"]+)['"]""")
 INFO_CALL_RE = re.compile(
     r"""(?:give_info_portion|disable_info_portion|has_alife_info)\(\s*['"]([^'"]+)['"]"""
+)
+INFO_LITERAL_RE = re.compile(r"""['"](sin_campaign_[A-Za-z0-9_]+)['"]""")
+TEXT_TAG_RE = re.compile(r"<text>\s*([A-Za-z0-9_]+)\s*</text>")
+LTX_STRING_FIELD_RE = re.compile(
+    r"^(?:title|descr|description|inv_name|inv_name_short)\s*=\s*([A-Za-z0-9_]+)\s*$"
 )
 
 FORBIDDEN_SCRIPT_PATTERNS = [
@@ -88,11 +135,38 @@ FORBIDDEN_SCRIPT_PATTERNS = [
         re.compile(r"""find\(\s*['"]\*gameplay"""),
         "wildcard gameplay filename matching is forbidden",
     ),
+    (re.compile(r"\bio\.open\b"), "filesystem writes via io.open are forbidden"),
+    (re.compile(r"\bio\.output\b"), "filesystem writes via io.output are forbidden"),
+    (re.compile(r"\bio\.write\b"), "filesystem writes via io.write are forbidden"),
+    (re.compile(r"\bos\.execute\b"), "os.execute is forbidden"),
+    (re.compile(r"\bos\.remove\b"), "os.remove is forbidden"),
+    (re.compile(r"\bos\.rename\b"), "os.rename is forbidden"),
+    (re.compile(r"\bexec_console_cmd\b"), "console commands that change settings are forbidden"),
+    (re.compile(r"\bget_console\b"), "console access is forbidden"),
+    (re.compile(r"user\.ltx"), "user.ltx writes are forbidden"),
+    (re.compile(r"\bgetFS\b"), "filesystem API writes are forbidden"),
+    (re.compile(r"\blfs\."), "filesystem API writes are forbidden"),
+    (re.compile(r"ui_mcm|axr_options"), "MCM / options writes are forbidden"),
+    (re.compile(r"\bset_game_factor\b"), "global gameplay setting writes are forbidden"),
+    (re.compile(r"\bset_eco_factor\b"), "global economy setting writes are forbidden"),
+    (re.compile(r"grok_actor_damage_balancer"), "GAMMA damage-balancer wrapping is forbidden"),
+    (re.compile(r"ui_item\.build_desc_header\s*="), "global tooltip wrapping is forbidden"),
 ]
 
+EXECUTABLE_SUFFIXES = {
+    ".exe",
+    ".dll",
+    ".bat",
+    ".cmd",
+    ".com",
+    ".msi",
+    ".ps1",
+    ".scr",
+    ".sh",
+    ".vbs",
+}
 
-class CheckError(Exception):
-    pass
+ALLOWED_PACKAGE_ROOT_FILES = {"README.md"}
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -102,11 +176,7 @@ def fail(errors: list[str], message: str) -> None:
 def iter_gamedata_files() -> list[Path]:
     if not GAMEDATA.is_dir():
         return []
-    files: list[Path] = []
-    for path in GAMEDATA.rglob("*"):
-        if path.is_file():
-            files.append(path)
-    return files
+    return [path for path in GAMEDATA.rglob("*") if path.is_file()]
 
 
 def check_required_files(errors: list[str]) -> None:
@@ -130,8 +200,8 @@ def check_no_base_overrides(errors: list[str]) -> None:
             fail(errors, f"base-file override is forbidden: gamedata/{rel}")
         if name in {"level.ai", "level.spawn"}:
             fail(errors, f"level override is forbidden: gamedata/{rel}")
-        if "/levels/" in f"/{rel}/" and name in {"level.ai", "level.spawn"}:
-            fail(errors, f"level override is forbidden: gamedata/{rel}")
+        if "/levels/" in f"/{rel}/":
+            fail(errors, f"level folder content is forbidden: gamedata/{rel}")
 
 
 def check_prefix_filenames(errors: list[str]) -> None:
@@ -155,15 +225,70 @@ def parse_xml(path: Path, errors: list[str]) -> ET.Element | None:
         return None
 
 
-def check_xml_files(errors: list[str]) -> None:
+def load_string_ids(path: Path, errors: list[str]) -> set[str]:
+    root = parse_xml(path, errors)
+    ids: set[str] = set()
+    if root is None:
+        return ids
+    rel = path.relative_to(ROOT).as_posix()
+    if root.tag != "string_table":
+        fail(errors, f"{rel}: string table root must be <string_table>")
+        return ids
+    for node in root.findall("string"):
+        string_id = node.get("id")
+        if not string_id or not string_id.startswith(PREFIX):
+            fail(errors, f"{rel}: string id must start with '{PREFIX}': {string_id}")
+            continue
+        if string_id in ids:
+            fail(errors, f"{rel}: duplicate string id: {string_id}")
+        ids.add(string_id)
+        text_node = node.find("text")
+        if text_node is None or text_node.text is None or not text_node.text.strip():
+            fail(errors, f"{rel}: string '{string_id}' has empty text")
+    if not ids:
+        fail(errors, f"{rel}: string table has no entries")
+    return ids
+
+
+def collect_referenced_string_ids() -> set[str]:
+    refs: set[str] = set()
+    for path in iter_gamedata_files():
+        if path.suffix.lower() not in {".xml", ".ltx", ".script"}:
+            continue
+        if path.name.startswith("st_"):
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if path.suffix.lower() == ".xml":
+            for match in TEXT_TAG_RE.finditer(text):
+                refs.add(match.group(1))
+            for match in re.finditer(
+                r"<(?:name|bio)>\s*([A-Za-z0-9_]+)\s*</(?:name|bio)>", text
+            ):
+                refs.add(match.group(1))
+        if path.suffix.lower() == ".ltx":
+            for raw in text.splitlines():
+                line = strip_ltx_comment(raw).strip()
+                field = LTX_STRING_FIELD_RE.match(line)
+                if field:
+                    refs.add(field.group(1))
+        if path.suffix.lower() == ".script":
+            for match in INFO_LITERAL_RE.finditer(text):
+                value = match.group(1)
+                if value.startswith("sin_campaign_"):
+                    refs.add(value)
+    return {item for item in refs if item.startswith(PREFIX) or item.startswith("sin_campaign_")}
+
+
+def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
     xml_files = [
-        path
-        for path in iter_gamedata_files()
-        if path.suffix.lower() == ".xml"
+        path for path in iter_gamedata_files() if path.suffix.lower() == ".xml"
     ]
     if not xml_files:
         fail(errors, "no XML files found under gamedata/")
-        return
+        return set(), set()
+
+    eng_ids: set[str] = set()
+    rus_ids: set[str] = set()
 
     for path in xml_files:
         root = parse_xml(path, errors)
@@ -171,17 +296,11 @@ def check_xml_files(errors: list[str]) -> None:
             continue
         rel = path.relative_to(ROOT).as_posix()
         if path.name.startswith("st_"):
-            if root.tag != "string_table":
-                fail(errors, f"{rel}: string table root must be <string_table>")
-            ids = [node.get("id") for node in root.findall("string")]
-            if not ids:
-                fail(errors, f"{rel}: string table has no entries")
-            for string_id in ids:
-                if not string_id or not string_id.startswith(PREFIX):
-                    fail(
-                        errors,
-                        f"{rel}: string id must start with '{PREFIX}': {string_id}",
-                    )
+            ids = load_string_ids(path, errors)
+            if "text/eng/" in rel.replace("\\", "/"):
+                eng_ids = ids
+            elif "text/rus/" in rel.replace("\\", "/"):
+                rus_ids = ids
         if path.name.startswith("dialogs_"):
             if root.tag != "game_dialogs":
                 fail(errors, f"{rel}: dialogs root must be <game_dialogs>")
@@ -192,6 +311,117 @@ def check_xml_files(errors: list[str]) -> None:
                         errors,
                         f"{rel}: dialog id must start with '{PREFIX}': {dialog_id}",
                     )
+        if path.name.startswith("info_"):
+            if root.tag != "game_information_portions":
+                fail(errors, f"{rel}: info root must be <game_information_portions>")
+            for portion in root.findall("info_portion"):
+                info_id = portion.get("id")
+                if not info_id or not info_id.startswith(PREFIX):
+                    fail(
+                        errors,
+                        f"{rel}: info portion must start with '{PREFIX}': {info_id}",
+                    )
+        if path.name.startswith("npc_profile_"):
+            for character in root.findall("character"):
+                char_id = character.get("id")
+                if not char_id or not char_id.startswith(PREFIX):
+                    fail(
+                        errors,
+                        f"{rel}: profile id must start with '{PREFIX}': {char_id}",
+                    )
+        if path.name.startswith("character_desc_"):
+            for character in root.findall("specific_character"):
+                char_id = character.get("id")
+                if not char_id or not char_id.startswith(PREFIX):
+                    fail(
+                        errors,
+                        f"{rel}: character id must start with '{PREFIX}': {char_id}",
+                    )
+
+    rus_path = GAMEDATA / "configs" / "text" / "rus" / "st_sin_campaign.xml"
+    if rus_path.exists():
+        rus_head = rus_path.read_bytes()[:80].decode("ascii", errors="replace").lower()
+        if "windows-1251" not in rus_head:
+            fail(errors, "RUS st_sin_campaign.xml must declare encoding windows-1251")
+
+    if eng_ids and rus_ids:
+        missing_rus = sorted(eng_ids - rus_ids)
+        missing_eng = sorted(rus_ids - eng_ids)
+        for string_id in missing_rus:
+            fail(errors, f"RUS string table missing id present in ENG: {string_id}")
+        for string_id in missing_eng:
+            fail(errors, f"ENG string table missing id present in RUS: {string_id}")
+
+        refs = collect_referenced_string_ids()
+        # Info portions and task IDs are not string-table keys.
+        non_strings = {
+            "sin_campaign_started",
+            "sin_campaign_monolith_revered",
+            "sin_campaign_act1_beckoning",
+            "sin_campaign_act1_beckoning_started",
+            "sin_campaign_act1_beckoning_done",
+            "sin_campaign_pda_beckoning_sent",
+            "sin_campaign_chernobog_spawned",
+            "sin_campaign_met_chernobog",
+            "sin_campaign_shield_granted",
+            "sin_campaign_act1_hospital",
+            "sin_campaign_act1_hospital_started",
+            "sin_campaign_act1_hospital_done",
+            "sin_campaign_hub_spawned",
+            "sin_campaign_met_stribog",
+            "sin_campaign_met_dazhbog",
+            "sin_campaign_met_lekobog",
+            "sin_campaign_met_kormobog",
+            "sin_campaign_act1_done",
+            "sin_campaign_act2_briefing_unlocked",
+            "sin_campaign_act2_briefing_heard",
+            "sin_campaign_chernobog",
+            "sin_campaign_stribog",
+            "sin_campaign_dazhbog",
+            "sin_campaign_lekobog",
+            "sin_campaign_kormobog",
+            "sin_campaign_chernobog_squad",
+            "sin_campaign_stribog_squad",
+            "sin_campaign_dazhbog_squad",
+            "sin_campaign_lekobog_squad",
+            "sin_campaign_kormobog_squad",
+            "sin_campaign_chernobog_act1_intro",
+            "sin_campaign_chernobog_act1_repeat",
+            "sin_campaign_stribog_act1_intro",
+            "sin_campaign_stribog_hub",
+            "sin_campaign_stribog_act2_briefing",
+            "sin_campaign_dazhbog_act1_intro",
+            "sin_campaign_dazhbog_hub",
+            "sin_campaign_dazhbog_tools_gated",
+            "sin_campaign_lekobog_act1_intro",
+            "sin_campaign_lekobog_hub",
+            "sin_campaign_lekobog_tools_gated",
+            "sin_campaign_kormobog_act1_intro",
+            "sin_campaign_kormobog_hub",
+            "sin_campaign_monolith_charon_revered",
+            "sin_campaign_monolith_rabbit_revered",
+            "sin_campaign_monolith_eidolon_revered",
+            "sin_campaign_monolith_taskgiver_revered",
+            "sin_campaign_act1_delay",
+            "sin_campaign_spawn_retry",
+            "sin_campaign_beckoning_title",
+            "sin_campaign_beckoning_descr",
+            "sin_campaign_beckoning_target",
+            "sin_campaign_beckoning_status",
+            "sin_campaign_hospital_title",
+            "sin_campaign_hospital_descr",
+            "sin_campaign_hospital_target",
+            "sin_campaign_hospital_status",
+        }
+        for string_id in sorted(refs):
+            if string_id in non_strings or string_id.endswith("_"):
+                continue
+            if string_id not in eng_ids:
+                fail(errors, f"ENG string table missing referenced id: {string_id}")
+            if string_id not in rus_ids:
+                fail(errors, f"RUS string table missing referenced id: {string_id}")
+
+    return eng_ids, rus_ids
 
 
 def strip_ltx_comment(line: str) -> str:
@@ -213,13 +443,13 @@ def check_ltx_file(path: Path, errors: list[str]) -> None:
         return
 
     current_section: str | None = None
-    current_is_dltx_patch = False
+    seen_sections: set[str] = set()
 
     for lineno, raw in enumerate(text.splitlines(), start=1):
         line = strip_ltx_comment(raw).strip()
         if not line:
             continue
-        if line.startswith("#include") or line.startswith("#include"):
+        if line.startswith("#include"):
             continue
 
         section_match = LTX_SECTION_RE.match(line)
@@ -234,11 +464,14 @@ def check_ltx_file(path: Path, errors: list[str]) -> None:
                         f"{rel}:{lineno}: DLTX section '{section}' is not an allowed "
                         f"registration target and is not prefixed with '{PREFIX}'",
                     )
-            elif not section.startswith(PREFIX):
+            elif PREFIX not in section and section not in ALLOWED_ENGINE_SECTIONS:
                 fail(
                     errors,
-                    f"{rel}:{lineno}: section '[{section}]' must start with '{PREFIX}'",
+                    f"{rel}:{lineno}: section '[{section}]' must include '{PREFIX}'",
                 )
+            if section in seen_sections and not current_is_dltx_patch:
+                fail(errors, f"{rel}:{lineno}: duplicate LTX section '[{section}]'")
+            seen_sections.add(section)
             continue
 
         if current_section is None:
@@ -253,9 +486,7 @@ def check_ltx_file(path: Path, errors: list[str]) -> None:
 
 def check_ltx_files(errors: list[str]) -> None:
     ltx_files = [
-        path
-        for path in iter_gamedata_files()
-        if path.suffix.lower() == ".ltx"
+        path for path in iter_gamedata_files() if path.suffix.lower() == ".ltx"
     ]
     if not ltx_files:
         fail(errors, "no LTX files found under gamedata/")
@@ -270,6 +501,103 @@ def check_ltx_files(errors: list[str]) -> None:
             fail(errors, "mod_system_sin_campaign.ltx must register dialogs_sin_campaign")
         if "![dialogs]" not in text:
             fail(errors, "mod_system_sin_campaign.ltx must register dialogs via DLTX ![dialogs]")
+        if "![profiles]" not in text:
+            fail(errors, "mod_system_sin_campaign.ltx must register profiles via DLTX ![profiles]")
+        if "info_sin_campaign" not in text:
+            fail(errors, "mod_system_sin_campaign.ltx must register info_sin_campaign")
+        if "[af_sin_campaign_shield]" in text:
+            fail(errors, "mod_system_sin_campaign.ltx must not define the shield item; use items_sin_campaign.ltx")
+
+    items = GAMEDATA / "configs" / "items" / "items" / "items_sin_campaign.ltx"
+    if items.exists():
+        text = items.read_text(encoding="utf-8")
+        if "[af_sin_campaign_shield]" not in text:
+            fail(errors, "items_sin_campaign.ltx must define [af_sin_campaign_shield]")
+        if "quest_item" not in text or "can_trade" not in text:
+            fail(errors, "items_sin_campaign.ltx shield must be a non-tradable quest item")
+        if "use_condition" not in text:
+            fail(errors, "items_sin_campaign.ltx shield must show charge through item condition")
+
+    tasks = GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx"
+    if tasks.exists():
+        text = tasks.read_text(encoding="utf-8")
+        if "[sin_campaign_act1_beckoning]" not in text:
+            fail(errors, "tm_sin_campaign.ltx must define sin_campaign_act1_beckoning")
+        if "[sin_campaign_act1_hospital]" not in text:
+            fail(errors, "tm_sin_campaign.ltx must define sin_campaign_act1_hospital")
+        if "storyline" not in text:
+            fail(errors, "tm_sin_campaign.ltx tasks must set storyline")
+
+    spawn = GAMEDATA / "configs" / "creatures" / "mod_spawn_sections_sin_campaign.ltx"
+    if spawn.exists():
+        text = spawn.read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*custom_data\s*=", text):
+            fail(errors, "mod_spawn_sections_sin_campaign.ltx must not set custom_data on squad NPCs")
+
+    hospital_jobs = (
+        GAMEDATA / "configs" / "scripts" / "katacomb_hospital" / "smart"
+        / "mod_katacomb_smart_terrain_sin_campaign.ltx"
+    )
+    if hospital_jobs.exists():
+        text = hospital_jobs.read_text(encoding="utf-8")
+        if "![exclusive]" not in text:
+            fail(errors, "Hospital smart DLTX patch must add jobs through ![exclusive]")
+        for name in (
+            "sin_campaign_stribog",
+            "sin_campaign_dazhbog",
+            "sin_campaign_lekobog",
+            "sin_campaign_kormobog",
+        ):
+            if f"{name} " not in text and f"{name}=" not in text:
+                fail(errors, f"Hospital smart DLTX patch must register exclusive job {name}")
+
+    generators_jobs = (
+        GAMEDATA / "configs" / "scripts" / "generators" / "smart"
+        / "mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx"
+    )
+    if generators_jobs.exists():
+        text = generators_jobs.read_text(encoding="utf-8")
+        if "@[exclusive]" not in text or "sin_campaign_chernobog" not in text:
+            fail(errors, "Generators smart DLTX patch must register exclusive job sin_campaign_chernobog with @[exclusive]")
+
+    old_lab_patch = (
+        GAMEDATA / "configs" / "scripts" / "generators" / "smart"
+        / "mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx"
+    )
+    if old_lab_patch.exists():
+        fail(errors, "lab-entrance Chernobog DLTX patch must be removed")
+
+    squads = GAMEDATA / "configs" / "misc" / "squad_descr" / "squad_descr_sin_campaign.ltx"
+    if squads.exists():
+        text = squads.read_text(encoding="utf-8")
+        if "gen_undeground_smart_mlr_giant" not in text:
+            fail(errors, "Chernobog squad must target gen_undeground_smart_mlr_giant")
+        if "gen_smart_terrain_lab_entrance" in text:
+            fail(errors, "Chernobog squad must not target the lab-entrance smart")
+
+    for logic_name in (
+        "sin_campaign_chernobog",
+        "sin_campaign_stribog",
+        "sin_campaign_dazhbog",
+        "sin_campaign_lekobog",
+        "sin_campaign_kormobog",
+    ):
+        logic_path = GAMEDATA / "configs" / "scripts" / "sin_campaign" / f"{logic_name}.ltx"
+        if not logic_path.exists():
+            continue
+        text = logic_path.read_text(encoding="utf-8")
+        if f"[logic@{logic_name}]" not in text:
+            fail(errors, f"{logic_name}.ltx must use [logic@{logic_name}] for the exclusive job")
+        if f"check_npc_name({logic_name})" not in text:
+            fail(errors, f"{logic_name}.ltx must gate the exclusive job with check_npc_name")
+        if "prior" not in text:
+            fail(errors, f"{logic_name}.ltx must set exclusive job prior")
+
+    trade = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx"
+    if trade.exists():
+        text = trade.read_text(encoding="utf-8")
+        if "[trade_generic_buy]:barman" not in text or "[trade_generic_sell]:barman" not in text:
+            fail(errors, "trade_sin_campaign_kormobog.ltx must inherit the vanilla :barman preset")
 
 
 def find_luac() -> str | None:
@@ -331,11 +659,22 @@ def basic_lua_check(path: Path, text: str, errors: list[str]) -> None:
         fail(errors, f"{rel}: unbalanced Lua delimiters")
 
 
+def check_lua_structure(path: Path, text: str, errors: list[str]) -> None:
+    rel = path.relative_to(ROOT).as_posix()
+    # Lua 5.1 structural checks that luac -p does not always emphasize.
+    if re.search(r"\bgoto\b", text):
+        fail(errors, f"{rel}: Lua 5.1 does not support goto")
+    if re.search(r"::[A-Za-z_][A-Za-z0-9_]*::", text):
+        fail(errors, f"{rel}: Lua 5.1 does not support labels")
+    opens = len(re.findall(r"\bfunction\b", text))
+    ends = len(re.findall(r"\bend\b", text))
+    if opens > ends:
+        fail(errors, f"{rel}: more 'function' keywords than 'end' keywords")
+
+
 def check_lua_files(errors: list[str]) -> None:
     scripts = [
-        path
-        for path in iter_gamedata_files()
-        if path.suffix.lower() == ".script"
+        path for path in iter_gamedata_files() if path.suffix.lower() == ".script"
     ]
     if not scripts:
         fail(errors, "no .script files found under gamedata/scripts/")
@@ -354,8 +693,8 @@ def check_lua_files(errors: list[str]) -> None:
             if result.returncode != 0:
                 detail = (result.stderr or result.stdout).strip()
                 fail(errors, f"{rel}: Lua syntax error ({detail})")
-        else:
-            basic_lua_check(path, text, errors)
+        basic_lua_check(path, text, errors)
+        check_lua_structure(path, text, errors)
 
         for pattern, message in FORBIDDEN_SCRIPT_PATTERNS:
             if pattern.search(text):
@@ -368,7 +707,6 @@ def check_lua_files(errors: list[str]) -> None:
 
         for match in INFO_CALL_RE.finditer(text):
             info_id = match.group(1)
-            # Vanilla Sin actor flag is allowed as a read-only gate.
             if info_id == "actor_greh":
                 continue
             if not info_id.startswith(PREFIX):
@@ -378,12 +716,15 @@ def check_lua_files(errors: list[str]) -> None:
                 )
 
         if "RegisterScriptCallback" in text and "actor_is_sin" not in text:
-            # save/load-only modules still need a Sin gate helper nearby.
             if path.name != "modxml_sin_campaign.script":
                 fail(
                     errors,
                     f"{rel}: scripts that register callbacks must gate on actor_is_sin",
                 )
+
+        if path.name != "modxml_sin_campaign.script" and "on_game_start" in text:
+            if "actor_is_sin" not in text and path.name != "sin_campaign_dialogue.script":
+                fail(errors, f"{rel}: campaign scripts must gate on actor_is_sin")
 
     dxml = GAMEDATA / "scripts" / "modxml_sin_campaign.script"
     if dxml.exists():
@@ -394,6 +735,134 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "modxml_sin_campaign.script must match dialogs_sin_campaign.xml exactly")
         if re.search(r"gameplay\s*\*", text) or "*gameplay*" in text:
             fail(errors, "modxml_sin_campaign.script must not use wildcard gameplay hooks")
+        if "dialog_list:add" not in text and "dialog_list.add" not in text:
+            fail(errors, "modxml_sin_campaign.script must add dialogs through the DXML dialog_list API")
+        callback = re.search(
+            r"local function on_specific_character_dialog_list\(profile, dialog_list\)(.*?)\nend",
+            text,
+            re.S,
+        )
+        if callback and "actor_is_sin" in callback.group(1):
+            fail(
+                errors,
+                "modxml_sin_campaign.script must not gate dialog-list attachment on actor_is_sin; "
+                "PreloadAll runs before db.actor exists",
+            )
+
+    story = GAMEDATA / "scripts" / "sin_campaign_story.script"
+    if story.exists():
+        text = story.read_text(encoding="utf-8")
+        if "mdata" not in text and "SAVE_KEY" not in text:
+            fail(errors, "sin_campaign_story.script must persist namespaced save state")
+        if "give_task" not in text:
+            fail(errors, "sin_campaign_story.script must guard story task grants")
+        if "sin_campaign_monolith_revered" not in text:
+            fail(errors, "sin_campaign_story.script must grant sin_campaign_monolith_revered")
+        if "monolith_call_1" not in text:
+            fail(errors, "sin_campaign_story.script must use the vanilla Wish Granter sound path")
+        if "dynamic_news_helper" not in text or "news_manager" not in text:
+            fail(errors, "sin_campaign_story.script must send a PDA tip with a news_manager fallback")
+        if "game.translate_string" not in text:
+            fail(errors, "sin_campaign_story.script must translate the PDA header before send_tip")
+        if "get_story_object_id" not in text and "get_story_se_object" not in text:
+            fail(errors, "sin_campaign_story.script must resolve offline story objects for quest targets")
+
+    hub = GAMEDATA / "scripts" / "sin_campaign_hub.script"
+    if hub.exists():
+        text = hub.read_text(encoding="utf-8")
+        if "scripted_target" not in text:
+            fail(errors, "sin_campaign_hub.script must pin squads with scripted_target")
+        if "actor_on_update" in text:
+            fail(errors, "sin_campaign_hub.script must not run hub work on actor_on_update")
+        if "gen_undeground_smart_mlr_giant" not in text:
+            fail(errors, "sin_campaign_hub.script must spawn Chernobog at gen_undeground_smart_mlr_giant")
+
+    generators = GAMEDATA / "scripts" / "sin_campaign_generators.script"
+    if generators.exists():
+        text = generators.read_text(encoding="utf-8")
+        if "on_try_respawn" not in text or "flags.disabled" not in text:
+            fail(errors, "sin_campaign_generators.script must disable Sin-only lair respawns through on_try_respawn")
+        if "remove_squad" not in text:
+            fail(errors, "sin_campaign_generators.script must remove existing underground monster squads")
+        if "zone_field_psychic_strong_mlr1" not in text or "set_enable" not in text:
+            fail(errors, "sin_campaign_generators.script must disable the four named Generators psy fields")
+        if re.search(r"spawn_num\s*=", text):
+            fail(errors, "sin_campaign_generators.script must not override spawn_num")
+
+    shield = GAMEDATA / "scripts" / "sin_campaign_shield.script"
+    if shield.exists():
+        text = shield.read_text(encoding="utf-8")
+        if "actor_on_before_hit" not in text:
+            fail(errors, "sin_campaign_shield.script must intercept damage with actor_on_before_hit")
+        if "af_sin_campaign_shield" not in text:
+            fail(errors, "sin_campaign_shield.script must target af_sin_campaign_shield")
+        if "get_game_factor" not in text:
+            fail(errors, "sin_campaign_shield.script must read difficulty through game_difficulties.get_game_factor")
+        if "0.70" not in text and "0.7" not in text:
+            fail(errors, "sin_campaign_shield.script must absorb about 70% of bullet damage")
+        if "placeholder_hit_visual" not in text or "placeholder_break_visual" not in text:
+            fail(errors, "sin_campaign_shield.script must keep hit and break visuals behind placeholder hooks")
+        if "particles_object" in text:
+            fail(errors, "sin_campaign_shield.script must not ship the old shield particles in v0.1")
+        if "hit.wound" in text:
+            fail(errors, "sin_campaign_shield.script must block bullets with hit.fire_wound only")
+        if "hit.fire_wound" not in text:
+            fail(errors, "sin_campaign_shield.script must intercept hit.fire_wound")
+
+
+def vanilla_gamedata_roots() -> list[Path]:
+    roots: list[Path] = []
+    env_root = Path("/tmp/anomaly-ref/gamedata")
+    if env_root.is_dir():
+        roots.append(env_root)
+    return roots
+
+
+def check_install_containment(errors: list[str]) -> None:
+    """Fail if the mod could alter a player's installation or package unsafe files."""
+    for path in iter_gamedata_files():
+        rel = path.relative_to(GAMEDATA).as_posix()
+        suffix = path.suffix.lower()
+        if suffix in EXECUTABLE_SUFFIXES:
+            fail(errors, f"executable is forbidden in the package: gamedata/{rel}")
+        if path.name.lower() in {"user.ltx", "fsgame.ltx"}:
+            fail(errors, f"install/settings file is forbidden: gamedata/{rel}")
+        if suffix == ".script":
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for pattern, message in FORBIDDEN_SCRIPT_PATTERNS:
+                if pattern.search(text):
+                    fail(errors, f"gamedata/{rel}: {message}")
+
+    vanilla_roots = vanilla_gamedata_roots()
+    if vanilla_roots:
+        for path in iter_gamedata_files():
+            rel = path.relative_to(GAMEDATA).as_posix()
+            if path.name == ".gitkeep":
+                continue
+            for vanilla_root in vanilla_roots:
+                if (vanilla_root / rel).is_file():
+                    fail(
+                        errors,
+                        f"package path overwrites a base Anomaly file: gamedata/{rel}",
+                    )
+
+
+def check_package_members(members: list[str], errors: list[str]) -> None:
+    for name in members:
+        normalized = name.replace("\\", "/").lstrip("/")
+        if not normalized or normalized.endswith("/"):
+            continue
+        suffix = Path(normalized).suffix.lower()
+        if suffix in EXECUTABLE_SUFFIXES:
+            fail(errors, f"package contains an executable: {normalized}")
+            continue
+        if normalized in ALLOWED_PACKAGE_ROOT_FILES:
+            continue
+        if not normalized.startswith("gamedata/"):
+            fail(
+                errors,
+                f"package contains a file outside gamedata/ apart from README: {normalized}",
+            )
 
 
 def check_dxml_and_containment(errors: list[str]) -> None:
@@ -408,6 +877,22 @@ def check_dxml_and_containment(errors: list[str]) -> None:
             fail(errors, f"{rel}: sim:release is forbidden")
         if re.search(r"\bdestroy_object\b", text):
             fail(errors, f"{rel}: destroy_object is forbidden")
+        if "level.ai" in text or "level.spawn" in text:
+            fail(errors, f"{rel}: level.ai / level.spawn references are forbidden")
+
+    story = GAMEDATA / "scripts" / "sin_campaign_story.script"
+    if story.exists():
+        text = story.read_text(encoding="utf-8")
+        update_fn = re.search(
+            r"local function on_actor_update\(\)(.*?)(?:\nlocal function |\nfunction )",
+            text,
+            re.S,
+        )
+        if update_fn:
+            body = update_fn.group(1)
+            for banned in ("set_npc_position", "force_set_position", "set_actor_position"):
+                if banned in body:
+                    fail(errors, f"sin_campaign_story.script: {banned} in actor_on_update is forbidden")
 
 
 def main() -> int:
@@ -422,20 +907,29 @@ def main() -> int:
         check_ltx_files(errors)
         check_lua_files(errors)
         check_dxml_and_containment(errors)
+        check_install_containment(errors)
 
     if errors:
-        print("Sin Campaign skeleton check FAILED:")
+        print("Sin Campaign static check FAILED:")
+        seen: set[str] = set()
         for item in errors:
+            if item in seen:
+                continue
+            seen.add(item)
             print(f"  - {item}")
         return 1
 
     luac = find_luac()
     lua_mode = f"luac ({luac})" if luac else "basic delimiter checks"
-    print("Sin Campaign skeleton check passed.")
-    print(f"  XML well-formedness: ok")
-    print(f"  LTX structure: ok")
-    print(f"  Lua syntax: ok ({lua_mode})")
+    print("Sin Campaign static check passed.")
+    print("  XML well-formedness: ok")
+    print("  ENG/RUS string-ID sync: ok")
+    print("  String-ID cross-reference: ok")
+    print("  LTX structure: ok")
+    print(f"  Lua 5.1 syntax: ok ({lua_mode})")
     print(f"  Prefix '{PREFIX}': ok")
+    print("  Containment audit: ok")
+    print("  Install-safety audit: ok")
     print("  Base-file overrides: none")
     return 0
 

@@ -1,0 +1,175 @@
+-- Sin Campaign Generators underground route (v0.1).
+-- Sin-only: stop mutant respawns at the three underground lairs, remove
+-- monster squads already assigned there, and disable the four named strong
+-- psy fields. Non-Sin playthroughs are unchanged.
+-- Lair respawn counts stay in the smart configs, so GAMMA conditions stay intact.
+
+local GENERATORS_LEVEL = "l13_generators"
+
+local UNDERGROUND_LAIRS = {
+    gen_undeground_smart_mlr_giant = true,
+    gen_undeground_smart_mlr_burers = true,
+    gen_undeground_smart_mlr_controller = true,
+}
+
+local PSY_FIELDS = {
+    "zone_field_psychic_strong_mlr1",
+    "zone_field_psychic_strong_mlr2",
+    "zone_field_psychic_strong_mlr3",
+    "zone_field_psychic_strong_mlr4",
+}
+
+local PSY_REAPPLY_MS = 1000
+local next_psy_check = 0
+
+local function actor_is_sin()
+    if sin_campaign_story and sin_campaign_story.actor_is_sin then
+        return sin_campaign_story.actor_is_sin()
+    end
+    return false
+end
+
+local function actor_ready()
+    return db and db.actor and actor_is_sin()
+end
+
+local function smart_name_of(smart)
+    if not smart then
+        return nil
+    end
+    if smart.name then
+        return smart:name()
+    end
+    return nil
+end
+
+local function on_try_respawn(smart, flags)
+    if not db or not db.actor then
+        return
+    end
+    if not actor_is_sin() or not flags then
+        return
+    end
+    local name = smart_name_of(smart)
+    if name and UNDERGROUND_LAIRS[name] then
+        flags.disabled = true
+    end
+end
+
+local function is_monster_squad(squad)
+    if not squad then
+        return false
+    end
+    local section = squad.section_name and squad:section_name() or nil
+    if type(section) == "string" and string.sub(section, 1, 13) == "sin_campaign_" then
+        return false
+    end
+    if squad.story_id then
+        return false
+    end
+    local player_id = squad.player_id
+    if type(player_id) ~= "string" then
+        return false
+    end
+    return string.sub(player_id, 1, 8) == "monster_"
+end
+
+local function clear_lair_monsters(smart_name)
+    if not SIMBOARD or not SIMBOARD.smarts_by_names or not SIMBOARD.smarts then
+        return
+    end
+    local smart = SIMBOARD.smarts_by_names[smart_name]
+    if not smart or not smart.id then
+        return
+    end
+    local board_smart = SIMBOARD.smarts[smart.id]
+    if not board_smart or type(board_smart.squads) ~= "table" then
+        return
+    end
+
+    local squad_ids = {}
+    for squad_id, _ in pairs(board_smart.squads) do
+        squad_ids[#squad_ids + 1] = squad_id
+    end
+
+    for i = 1, #squad_ids do
+        local squad = alife_object and alife_object(squad_ids[i]) or nil
+        if is_monster_squad(squad) and squad.remove_squad then
+            squad:remove_squad()
+        end
+    end
+end
+
+function clear_underground_monsters()
+    if not actor_ready() then
+        return
+    end
+    for smart_name, _ in pairs(UNDERGROUND_LAIRS) do
+        clear_lair_monsters(smart_name)
+    end
+end
+
+local function disable_psy_field(name)
+    if bind_anomaly_field and bind_anomaly_field.fields_by_names then
+        local binder = bind_anomaly_field.fields_by_names[name]
+        if binder and binder.set_enable then
+            binder:set_enable(false)
+            return
+        end
+    end
+    if db and db.zone_by_name then
+        local zone = db.zone_by_name[name]
+        if zone and zone.disable_anomaly then
+            zone:disable_anomaly()
+        end
+    end
+end
+
+function disable_generators_psy_fields()
+    if not actor_ready() then
+        return
+    end
+    if not level or not level.name or level.name() ~= GENERATORS_LEVEL then
+        return
+    end
+    for i = 1, #PSY_FIELDS do
+        disable_psy_field(PSY_FIELDS[i])
+    end
+end
+
+local function on_actor_first_update()
+    if not actor_ready() then
+        return
+    end
+    next_psy_check = 0
+    clear_underground_monsters()
+    disable_generators_psy_fields()
+end
+
+local function on_actor_update()
+    if not actor_ready() then
+        return
+    end
+    if not level or not level.name or level.name() ~= GENERATORS_LEVEL then
+        return
+    end
+    local now = time_global and time_global() or 0
+    if now < next_psy_check then
+        return
+    end
+    next_psy_check = now + PSY_REAPPLY_MS
+    -- Fields can come online after first update. Anomaly-zone binders can
+    -- also call set_enable(true) on fields they own, so re-apply on a throttle.
+    disable_generators_psy_fields()
+end
+
+local function on_game_load()
+    next_psy_check = 0
+end
+
+function on_game_start()
+    RegisterScriptCallback("on_try_respawn", on_try_respawn)
+    RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
+    RegisterScriptCallback("actor_on_update", on_actor_update)
+    RegisterScriptCallback("on_game_load", on_game_load)
+end

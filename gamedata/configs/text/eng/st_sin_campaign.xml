@@ -1,29 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <string_table>
 
-  <!-- Chernobog Act 1 intro stubs -->
+  <!-- Chernobog Act 1 -->
   <string id="sin_campaign_chernobog_name">
     <text>Chernobog</text>
   </string>
-  <string id="sin_campaign_chernobog_voice_cue">
-    <text>Brother. The Zone has called you. Descend into the laboratory beneath the Generators. I am waiting.</text>
+  <string id="sin_campaign_chernobog_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Chernobog, voice of Sin. He waits under the Generators for those who still remember why the Zone was made.</text>
   </string>
-  <string id="sin_campaign_chernobog_voice_cue_note">
-    <text>Placeholder for a booming Russian Wish-Granter-style voice cue. Audio is not bundled in v0.0.</text>
+  <string id="sin_campaign_chernobog_voice_cue">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Brother. The Zone has called you. Descend beneath the Generators. I am waiting.</text>
+  </string>
+  <string id="sin_campaign_pda_note_header">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>PDA note</text>
   </string>
   <string id="sin_campaign_pda_under_generators">
-    <text>A voice like the Wish Granter filled my head. Chernobog called me under the Generators, into the laboratory below. I wrote it down so I would not forget.</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I heard a booming voice in my head, like the Wish Granter. It called me under the Generators. I wrote this down myself so I would not forget.</text>
   </string>
-  <string id="sin_campaign_act1_intro_title">
-    <text>Called Beneath the Generators</text>
+  <string id="sin_campaign_act1_beckoning_title">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The Beckoning</text>
+  </string>
+  <string id="sin_campaign_act1_beckoning_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>A voice like the Wish Granter called me under the Generators. I should find Chernobog in the laboratory below and hear why Sin was called.</text>
+  </string>
+  <string id="sin_campaign_act1_beckoning_descr_done">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Chernobog told me what Sin truly is. The Hospital brothers are waiting.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>You heard the call, brother. Good. Sit. The others hear noise. We hear the work we started.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Sin are not the Monolith. The C-Consciousness broke the Monolith and taught them to worship. We were the office workers and engineers who built the Zone and the C-Consciousness. We understand this place because we made it.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_2">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>We do not want to flee the Zone. We want to spread it. That is not madness. That is the purpose we wrote into the first machines. The Monolith still feel that truth, so they revere us as part of the structure they kneel to.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_3">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Take this shield. It is a small piece of the old work, tuned to keep a brother standing. Then go to the Hospital. Stribog, Dazhbog, Lekobog, and Kormobog keep the house in order. Meet them. Learn their names again.</text>
+  </string>
+  <string id="sin_campaign_chernobog_act1_4">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Go, brother. The Zone is listening.</text>
+  </string>
+  <string id="sin_campaign_chernobog_repeat_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The Hospital first. The brothers will tell you the rest when Act 1 is done.</text>
+  </string>
+
+  <!-- Shield artifact -->
+  <string id="sin_campaign_af_shield_name">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Sin Shield</text>
+  </string>
+  <string id="sin_campaign_af_shield_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>A rechargeable protective artifact issued by Chernobog. While worn on the belt and charged, it absorbs most bullet damage and then restores its own charge. If the charge is fully spent, it stays silent until it is full again. The item condition shows the remaining charge. Campaign item. Not sold on the open market.</text>
   </string>
 
   <!-- Hospital hub -->
   <string id="sin_campaign_hospital_hub_name">
     <text>Hospital</text>
   </string>
+  <string id="sin_campaign_act1_hospital_title">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Among Brothers</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_descr">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Chernobog sent me to the Hospital. I need to meet Stribog, Dazhbog, Lekobog, and Kormobog.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_descr_progress">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I have met some of the Hospital brothers. Stribog, Dazhbog, Lekobog, and Kormobog still need to be found if I have not spoken with them yet.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_stribog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I still need to meet Stribog at the Hospital board and radio.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_dazhbog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I still need to meet Dazhbog, the mechanic who helped assemble the Generators.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_lekobog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I still need to meet Lekobog, the Hospital medic.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_left_kormobog">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I still need to meet Kormobog in the Hospital kitchen.</text>
+  </string>
+  <string id="sin_campaign_act1_hospital_descr_done">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I have met all four Hospital brothers. Act 1 is finished. Stribog can brief me on what comes next.</text>
+  </string>
 
-  <!-- Stribog: dispersing god, messenger / radio quest giver at the board -->
+  <!-- Stribog -->
   <string id="sin_campaign_stribog_name">
     <text>Stribog</text>
   </string>
@@ -34,10 +116,31 @@
     <text>Stribog, the dispersing god, carries word among the brothers and posts work at the Hospital board.</text>
   </string>
   <string id="sin_campaign_stribog_greeting">
-    <text>The board is ready when you are, brother. (Placeholder greeting.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The board is ready when you are, brother.</text>
+  </string>
+  <string id="sin_campaign_stribog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>You found the board. I am Stribog. I carry messages, keep the radio, and send brothers where the work is.</text>
+  </string>
+  <string id="sin_campaign_stribog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Meet Dazhbog at the bench, Lekobog in the ward, and Kormobog in the kitchen. When all four of us know your face, come back. I will tell you what the campaign asks of Sin.</text>
+  </string>
+  <string id="sin_campaign_stribog_act2_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Act 1 is done. Listen, because the next work is heavier. The primary campaign is Sin's own: Strelok still walks, the labs still hold our papers, the Immortal Sin still wait, and the Generators still decide how far the Zone can go.</text>
+  </string>
+  <string id="sin_campaign_stribog_act2_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>There is a second track as well. Monolith revere us. In a later build we will manage that reverence: keep them useful, keep them from wasting themselves, and keep their worship pointed at the structure we built.</text>
+  </string>
+  <string id="sin_campaign_stribog_act2_2">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>That briefing is a preview. The missions themselves come in the next version. Rest, repair, and stay ready, brother.</text>
   </string>
 
-  <!-- Dazhbog: giving god, mechanic, helped assemble the Generators, Stage 2 basic tools gate -->
+  <!-- Dazhbog -->
   <string id="sin_campaign_dazhbog_name">
     <text>Dazhbog</text>
   </string>
@@ -48,10 +151,23 @@
     <text>Dazhbog, the giving god, keeps the brothers equipped. He helped assemble the Generators. Basic tools are the Stage 2 gate for his bench.</text>
   </string>
   <string id="sin_campaign_dazhbog_greeting">
-    <text>Bring what needs mending, brother. (Placeholder greeting.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Bring what needs mending, brother.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I am Dazhbog. I helped assemble the Generators, and I still keep Sin gear alive. If it sparks, jams, or lies, bring it here.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Basic tools will matter later. For now, remember my bench and go meet the others.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_gated_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The bench stays closed until the basic tools come in. Come back when that work is ready, brother.</text>
   </string>
 
-  <!-- Lekobog: healing god, medic, Stage 2 medical tools gate -->
+  <!-- Lekobog -->
   <string id="sin_campaign_lekobog_name">
     <text>Lekobog</text>
   </string>
@@ -62,10 +178,23 @@
     <text>Lekobog, the healing god, tends the wounded at the Hospital. Medical tools are the Stage 2 gate for his station.</text>
   </string>
   <string id="sin_campaign_lekobog_greeting">
-    <text>Sit if you are hurt, brother. (Placeholder greeting.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Sit if you are hurt, brother.</text>
+  </string>
+  <string id="sin_campaign_lekobog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I am Lekobog. The Hospital is a ward before it is a fortress. If you bleed, come to me before you play hero.</text>
+  </string>
+  <string id="sin_campaign_lekobog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Medical tools will open more of this station later. Today I only need you to know where the wounded are kept.</text>
+  </string>
+  <string id="sin_campaign_lekobog_tools_gated_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The ward is not fully open yet. Medical tools come later. I can still point you to a bed if you are hurt.</text>
   </string>
 
-  <!-- Kormobog: feeding god, chef, no gate quest -->
+  <!-- Kormobog -->
   <string id="sin_campaign_kormobog_name">
     <text>Kormobog</text>
   </string>
@@ -76,7 +205,50 @@
     <text>Kormobog, the feeding god, keeps the Hospital kitchen. He asks for no gate quest.</text>
   </string>
   <string id="sin_campaign_kormobog_greeting">
-    <text>Eat while you can, brother. (Placeholder greeting.)</text>
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Eat while you can, brother.</text>
+  </string>
+  <string id="sin_campaign_kormobog_intro_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I am Kormobog. Hungry brothers make stupid choices. Sit. Eat. The Zone can wait until the bowl is empty.</text>
+  </string>
+  <string id="sin_campaign_kormobog_intro_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>I ask for no gate and no tribute. Just come back alive enough to eat again.</text>
+  </string>
+
+  <!-- Monolith reverent variants -->
+  <string id="sin_campaign_monolith_charon_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>You walk as Sin. The Monolith remembers the makers. Speak, and I will listen as one listens to the structure itself.</text>
+  </string>
+  <string id="sin_campaign_monolith_charon_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The old quests remain. I will not invent new work for you today. Go with the Monolith's regard.</text>
+  </string>
+  <string id="sin_campaign_monolith_rabbit_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Sin. The traders still deal, but we do not forget who laid the first circuits. What do you need from the Palace stores?</text>
+  </string>
+  <string id="sin_campaign_monolith_rabbit_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Same goods, same roads. Only the greeting changes when a maker walks in.</text>
+  </string>
+  <string id="sin_campaign_monolith_eidolon_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>The Scorcher taught us to kneel. Sin taught the Scorcher how to speak. I see you, maker.</text>
+  </string>
+  <string id="sin_campaign_monolith_eidolon_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>My watch does not change. Your presence does. The Monolith stands ready.</text>
+  </string>
+  <string id="sin_campaign_monolith_taskgiver_0">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Brother of Sin. We still keep the same duties, but we offer them with reverence. The Monolith serves the structure you began.</text>
+  </string>
+  <string id="sin_campaign_monolith_taskgiver_1">
+    <!-- PLACEHOLDER: Astra creative pass -->
+    <text>Ask for the usual work if you wish. Nothing new is posted. Only the tone is different.</text>
   </string>
 
 </string_table>

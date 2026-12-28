@@ -1,21 +1,32 @@
 ; =============================================================================
-; Sin Campaign — storyline task placeholder (v0.0)
+; Sin Campaign — storyline tasks (v0.1)
 ;
 ; Anomaly auto-includes configs/misc/task/tm_*.ltx from task_manager.ltx.
-; This file is intentionally empty of live task sections.
-; Future task IDs must use the sin_campaign prefix.
+; Functors are registered additively onto task_functor / task_status_functor.
 ; =============================================================================
 
-; Placeholder: Act 1 intro (Chernobog voice cue + PDA note under the Generators)
-; [sin_campaign_act1_intro]
-; icon                                     = ui_inGame2_PD_Otmecheniy_zonoy
-; storyline                                = true
-; prior                                    = 200
-; title                                    = sin_campaign_act1_intro_title
-; descr                                    = sin_campaign_pda_under_generators
+[sin_campaign_act1_beckoning]
+icon                                     = ui_inGame2_PD_Otmecheniy_zonoy
+storyline                                = true
+prior                                    = 210
+title                                    = sin_campaign_act1_beckoning_title
+title_functor                            = sin_campaign_beckoning_title
+descr                                    = sin_campaign_act1_beckoning_descr
+descr_functor                            = sin_campaign_beckoning_descr
+target                                   = sin_campaign_chernobog
+target_functor                           = sin_campaign_beckoning_target
+status_functor                           = sin_campaign_beckoning_status
+condlist_0                               = {+sin_campaign_act1_beckoning_done} complete
 
-; Placeholder: Hospital hub meetings
-; [sin_campaign_meet_stribog]
-; [sin_campaign_meet_dazhbog]
-; [sin_campaign_meet_lekobog]
-; [sin_campaign_meet_kormobog]
+[sin_campaign_act1_hospital]
+icon                                     = ui_inGame2_PD_Lider
+storyline                                = true
+prior                                    = 209
+title                                    = sin_campaign_act1_hospital_title
+title_functor                            = sin_campaign_hospital_title
+descr                                    = sin_campaign_act1_hospital_descr
+descr_functor                            = sin_campaign_hospital_descr
+target                                   = katacomb_smart_terrain
+target_functor                           = sin_campaign_hospital_target
+status_functor                           = sin_campaign_hospital_status
+condlist_0                               = {+sin_campaign_act1_hospital_done} complete
