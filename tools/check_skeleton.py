@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""Static checks for the Sin Campaign v0.0 skeleton."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GAMEDATA = ROOT / "gamedata"
+PREFIX = "sin_campaign"
+
+REQUIRED_FILES = [
+    GAMEDATA / "configs" / "mod_system_sin_campaign.ltx",
+    GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx",
+    GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml",
+    GAMEDATA / "configs" / "text" / "eng" / "st_sin_campaign.xml",
+    GAMEDATA / "configs" / "text" / "rus" / "st_sin_campaign.xml",
+    GAMEDATA / "scripts" / "sin_campaign_story.script",
+    GAMEDATA / "scripts" / "sin_campaign_dialogue.script",
+    GAMEDATA / "scripts" / "modxml_sin_campaign.script",
+    GAMEDATA / "scripts" / "sin_campaign_hub.script",
+    GAMEDATA / "textures" / ".gitkeep",
+    GAMEDATA / "sounds" / ".gitkeep",
+    ROOT / "tools" / "check_skeleton.py",
+    ROOT / "tools" / "package_mo2.py",
+    ROOT / ".gitignore",
+    ROOT / "README.md",
+]
+
+# Base Anomaly filenames that this standalone mod must never ship or override.
+FORBIDDEN_BASENAMES = {
+    "system.ltx",
+    "dialogs.xml",
+    "dialogs_katacomb.xml",
+    "character_desc_general.xml",
+    "character_desc_katacomb.xml",
+    "npc_profile.xml",
+    "task_manager.ltx",
+    "game_relations.ltx",
+    "axr_main.script",
+    "bind_stalker.script",
+    "level.ai",
+    "level.spawn",
+    "alife.ltx",
+    "gameplay.ltx",
+}
+
+ALLOWED_DLTX_SECTIONS = {
+    "dialogs",
+    "info_portions",
+    "profiles",
+    "encyclopedia",
+    "texture_desc",
+}
+
+LTX_SECTION_RE = re.compile(
+    r"^([!@]{0,2})\[([^\]:]+)\](?::.*)?\s*$"
+)
+LTX_ASSIGN_RE = re.compile(
+    r"^([<>!@]{0,2})([A-Za-z0-9_]+)\s*="
+)
+LTX_BARE_RE = re.compile(r"^[A-Za-z0-9_]+$")
+STRING_ID_RE = re.compile(r'\bid\s*=\s*"([^"]+)"')
+DIALOG_ID_RE = re.compile(r'<dialog\b[^>]*\bid\s*=\s*"([^"]+)"', re.I)
+SAVE_KEY_RE = re.compile(
+    r"""(?:SAVE_KEY|SAVE)\s*=\s*['"]([^'"]+)['"]"""
+)
+INFO_CALL_RE = re.compile(
+    r"""(?:give_info_portion|disable_info_portion|has_alife_info)\(\s*['"]([^'"]+)['"]"""
+)
+
+FORBIDDEN_SCRIPT_PATTERNS = [
+    (re.compile(r"sim:release"), "sim:release is forbidden"),
+    (re.compile(r"\bdestroy_object\b"), "destroy_object is forbidden"),
+    (re.compile(r"set_npc_position"), "NPC position locking is forbidden"),
+    (re.compile(r"force_set_position"), "NPC position locking is forbidden"),
+    (re.compile(r"\*gameplay\*"), "wildcard gameplay DXML hooks are forbidden"),
+    (
+        re.compile(r"""find\(\s*['"]gameplay['"]"""),
+        "wildcard gameplay filename matching is forbidden",
+    ),
+    (
+        re.compile(r"""find\(\s*['"]\*gameplay"""),
+        "wildcard gameplay filename matching is forbidden",
+    ),
+]
+
+
+class CheckError(Exception):
+    pass
+
+
+def fail(errors: list[str], message: str) -> None:
+    errors.append(message)
+
+
+def iter_gamedata_files() -> list[Path]:
+    if not GAMEDATA.is_dir():
+        return []
+    files: list[Path] = []
+    for path in GAMEDATA.rglob("*"):
+        if path.is_file():
+            files.append(path)
+    return files
+
+
+def check_required_files(errors: list[str]) -> None:
+    for path in REQUIRED_FILES:
+        if not path.exists():
+            fail(errors, f"missing required file: {path.relative_to(ROOT)}")
+    zip_path = ROOT / "RE_Sin_1.0.25_MO2.zip"
+    if zip_path.exists():
+        fail(
+            errors,
+            "RE_Sin_1.0.25_MO2.zip must be removed from the working tree "
+            "(git history keeps the archive)",
+        )
+
+
+def check_no_base_overrides(errors: list[str]) -> None:
+    for path in iter_gamedata_files():
+        rel = path.relative_to(GAMEDATA).as_posix()
+        name = path.name
+        if name in FORBIDDEN_BASENAMES:
+            fail(errors, f"base-file override is forbidden: gamedata/{rel}")
+        if name in {"level.ai", "level.spawn"}:
+            fail(errors, f"level override is forbidden: gamedata/{rel}")
+        if "/levels/" in f"/{rel}/" and name in {"level.ai", "level.spawn"}:
+            fail(errors, f"level override is forbidden: gamedata/{rel}")
+
+
+def check_prefix_filenames(errors: list[str]) -> None:
+    for path in iter_gamedata_files():
+        if path.name == ".gitkeep":
+            continue
+        rel = path.relative_to(GAMEDATA).as_posix()
+        if PREFIX not in path.name:
+            fail(
+                errors,
+                f"custom file must include '{PREFIX}' in its name: gamedata/{rel}",
+            )
+
+
+def parse_xml(path: Path, errors: list[str]) -> ET.Element | None:
+    try:
+        tree = ET.parse(path)
+        return tree.getroot()
+    except ET.ParseError as exc:
+        fail(errors, f"XML is not well-formed: {path.relative_to(ROOT)} ({exc})")
+        return None
+
+
+def check_xml_files(errors: list[str]) -> None:
+    xml_files = [
+        path
+        for path in iter_gamedata_files()
+        if path.suffix.lower() == ".xml"
+    ]
+    if not xml_files:
+        fail(errors, "no XML files found under gamedata/")
+        return
+
+    for path in xml_files:
+        root = parse_xml(path, errors)
+        if root is None:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        if path.name.startswith("st_"):
+            if root.tag != "string_table":
+                fail(errors, f"{rel}: string table root must be <string_table>")
+            ids = [node.get("id") for node in root.findall("string")]
+            if not ids:
+                fail(errors, f"{rel}: string table has no entries")
+            for string_id in ids:
+                if not string_id or not string_id.startswith(PREFIX):
+                    fail(
+                        errors,
+                        f"{rel}: string id must start with '{PREFIX}': {string_id}",
+                    )
+        if path.name.startswith("dialogs_"):
+            if root.tag != "game_dialogs":
+                fail(errors, f"{rel}: dialogs root must be <game_dialogs>")
+            for dialog in root.findall("dialog"):
+                dialog_id = dialog.get("id")
+                if not dialog_id or not dialog_id.startswith(PREFIX):
+                    fail(
+                        errors,
+                        f"{rel}: dialog id must start with '{PREFIX}': {dialog_id}",
+                    )
+
+
+def strip_ltx_comment(line: str) -> str:
+    in_quote = False
+    for index, char in enumerate(line):
+        if char == '"':
+            in_quote = not in_quote
+        elif char == ";" and not in_quote:
+            return line[:index]
+    return line
+
+
+def check_ltx_file(path: Path, errors: list[str]) -> None:
+    rel = path.relative_to(ROOT).as_posix()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        fail(errors, f"{rel}: LTX file is not valid UTF-8")
+        return
+
+    current_section: str | None = None
+    current_is_dltx_patch = False
+
+    for lineno, raw in enumerate(text.splitlines(), start=1):
+        line = strip_ltx_comment(raw).strip()
+        if not line:
+            continue
+        if line.startswith("#include") or line.startswith("#include"):
+            continue
+
+        section_match = LTX_SECTION_RE.match(line)
+        if section_match:
+            marks, section = section_match.group(1), section_match.group(2).strip()
+            current_section = section
+            current_is_dltx_patch = marks.startswith("!") or marks.startswith("@")
+            if current_is_dltx_patch:
+                if section not in ALLOWED_DLTX_SECTIONS and not section.startswith(PREFIX):
+                    fail(
+                        errors,
+                        f"{rel}:{lineno}: DLTX section '{section}' is not an allowed "
+                        f"registration target and is not prefixed with '{PREFIX}'",
+                    )
+            elif not section.startswith(PREFIX):
+                fail(
+                    errors,
+                    f"{rel}:{lineno}: section '[{section}]' must start with '{PREFIX}'",
+                )
+            continue
+
+        if current_section is None:
+            fail(errors, f"{rel}:{lineno}: LTX content appears before any section: {line}")
+            continue
+
+        if LTX_ASSIGN_RE.match(line) or LTX_BARE_RE.match(line):
+            continue
+
+        fail(errors, f"{rel}:{lineno}: unrecognized LTX line: {line}")
+
+
+def check_ltx_files(errors: list[str]) -> None:
+    ltx_files = [
+        path
+        for path in iter_gamedata_files()
+        if path.suffix.lower() == ".ltx"
+    ]
+    if not ltx_files:
+        fail(errors, "no LTX files found under gamedata/")
+        return
+    for path in ltx_files:
+        check_ltx_file(path, errors)
+
+    mod_system = GAMEDATA / "configs" / "mod_system_sin_campaign.ltx"
+    if mod_system.exists():
+        text = mod_system.read_text(encoding="utf-8")
+        if "dialogs_sin_campaign" not in text:
+            fail(errors, "mod_system_sin_campaign.ltx must register dialogs_sin_campaign")
+        if "![dialogs]" not in text:
+            fail(errors, "mod_system_sin_campaign.ltx must register dialogs via DLTX ![dialogs]")
+
+
+def find_luac() -> str | None:
+    for name in ("luac", "luac5.1", "luac5.2", "luac5.3"):
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
+def basic_lua_check(path: Path, text: str, errors: list[str]) -> None:
+    rel = path.relative_to(ROOT).as_posix()
+    pairs = {"(": ")", "[": "]", "{": "}"}
+    stack: list[str] = []
+    i = 0
+    in_string: str | None = None
+    while i < len(text):
+        char = text[i]
+        nxt = text[i + 1] if i + 1 < len(text) else ""
+        if in_string:
+            if char == "\\" and in_string != "]]":
+                i += 2
+                continue
+            if in_string == "]]" and text.startswith("]]", i):
+                in_string = None
+                i += 2
+                continue
+            if char == in_string:
+                in_string = None
+            i += 1
+            continue
+        if char == "-" and nxt == "-":
+            if text.startswith("--[[", i):
+                end = text.find("]]", i + 4)
+                i = len(text) if end < 0 else end + 2
+                continue
+            newline = text.find("\n", i)
+            i = len(text) if newline < 0 else newline + 1
+            continue
+        if char in {'"', "'"}:
+            in_string = char
+            i += 1
+            continue
+        if text.startswith("[[", i):
+            in_string = "]]"
+            i += 2
+            continue
+        if char in pairs:
+            stack.append(pairs[char])
+        elif char in pairs.values():
+            if not stack or stack[-1] != char:
+                fail(errors, f"{rel}: unbalanced Lua delimiter '{char}'")
+                return
+            stack.pop()
+        i += 1
+    if in_string:
+        fail(errors, f"{rel}: unterminated Lua string")
+    if stack:
+        fail(errors, f"{rel}: unbalanced Lua delimiters")
+
+
+def check_lua_files(errors: list[str]) -> None:
+    scripts = [
+        path
+        for path in iter_gamedata_files()
+        if path.suffix.lower() == ".script"
+    ]
+    if not scripts:
+        fail(errors, "no .script files found under gamedata/scripts/")
+        return
+
+    luac = find_luac()
+    for path in scripts:
+        rel = path.relative_to(ROOT).as_posix()
+        text = path.read_text(encoding="utf-8")
+        if luac:
+            result = subprocess.run(
+                [luac, "-p", str(path)],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode != 0:
+                detail = (result.stderr or result.stdout).strip()
+                fail(errors, f"{rel}: Lua syntax error ({detail})")
+        else:
+            basic_lua_check(path, text, errors)
+
+        for pattern, message in FORBIDDEN_SCRIPT_PATTERNS:
+            if pattern.search(text):
+                fail(errors, f"{rel}: {message}")
+
+        for match in SAVE_KEY_RE.finditer(text):
+            key = match.group(1)
+            if not key.startswith(PREFIX):
+                fail(errors, f"{rel}: save key must start with '{PREFIX}': {key}")
+
+        for match in INFO_CALL_RE.finditer(text):
+            info_id = match.group(1)
+            # Vanilla Sin actor flag is allowed as a read-only gate.
+            if info_id == "actor_greh":
+                continue
+            if not info_id.startswith(PREFIX):
+                fail(
+                    errors,
+                    f"{rel}: info portion must start with '{PREFIX}': {info_id}",
+                )
+
+        if "RegisterScriptCallback" in text and "actor_is_sin" not in text:
+            # save/load-only modules still need a Sin gate helper nearby.
+            if path.name != "modxml_sin_campaign.script":
+                fail(
+                    errors,
+                    f"{rel}: scripts that register callbacks must gate on actor_is_sin",
+                )
+
+    dxml = GAMEDATA / "scripts" / "modxml_sin_campaign.script"
+    if dxml.exists():
+        text = dxml.read_text(encoding="utf-8")
+        if "on_specific_character_dialog_list" not in text:
+            fail(errors, "modxml_sin_campaign.script must use per-profile dialog list callbacks")
+        if "dialogs_sin_campaign.xml" not in text:
+            fail(errors, "modxml_sin_campaign.script must match dialogs_sin_campaign.xml exactly")
+        if re.search(r"gameplay\s*\*", text) or "*gameplay*" in text:
+            fail(errors, "modxml_sin_campaign.script must not use wildcard gameplay hooks")
+
+
+def check_dxml_and_containment(errors: list[str]) -> None:
+    for path in iter_gamedata_files():
+        if path.suffix.lower() not in {".script", ".ltx", ".xml"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        rel = path.relative_to(ROOT).as_posix()
+        if "*gameplay*" in text:
+            fail(errors, f"{rel}: wildcard *gameplay* hooks are forbidden")
+        if re.search(r"sim:release", text):
+            fail(errors, f"{rel}: sim:release is forbidden")
+        if re.search(r"\bdestroy_object\b", text):
+            fail(errors, f"{rel}: destroy_object is forbidden")
+
+
+def main() -> int:
+    errors: list[str] = []
+    check_required_files(errors)
+    if not GAMEDATA.is_dir():
+        fail(errors, "missing gamedata/ directory")
+    else:
+        check_no_base_overrides(errors)
+        check_prefix_filenames(errors)
+        check_xml_files(errors)
+        check_ltx_files(errors)
+        check_lua_files(errors)
+        check_dxml_and_containment(errors)
+
+    if errors:
+        print("Sin Campaign skeleton check FAILED:")
+        for item in errors:
+            print(f"  - {item}")
+        return 1
+
+    luac = find_luac()
+    lua_mode = f"luac ({luac})" if luac else "basic delimiter checks"
+    print("Sin Campaign skeleton check passed.")
+    print(f"  XML well-formedness: ok")
+    print(f"  LTX structure: ok")
+    print(f"  Lua syntax: ok ({lua_mode})")
+    print(f"  Prefix '{PREFIX}': ok")
+    print("  Base-file overrides: none")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sin Campaign dialog scaffold (v0.0).
+  Registered through DLTX in mod_system_sin_campaign.ltx.
+  Live dialog IDs, when added, must use the sin_campaign prefix.
+  No quest dialogs are active in this skeleton.
+-->
+<game_dialogs>
+
+  <!--
+    Chernobog Act 1 intro (commented stub).
+    Future dialog: booming Russian Wish-Granter-style voice cue, then a
+    player-written PDA entry pointing under the Generators.
+
+    <dialog id="sin_campaign_chernobog_act1_intro">
+      <precondition>sin_campaign_dialogue.can_chernobog_act1</precondition>
+      <phrase_list>
+        <phrase id="0">
+          <text>sin_campaign_chernobog_voice_cue</text>
+          <action>sin_campaign_dialogue.act1_intro_stub</action>
+        </phrase>
+      </phrase_list>
+    </dialog>
+  -->
+
+  <!--
+    Stribog — the dispersing god. Messenger / radio quest giver at the board.
+    Hospital hub: l11_hospital / katacomb_smart_terrain.
+
+    <dialog id="sin_campaign_stribog_hub">
+      <precondition>sin_campaign_dialogue.can_stribog</precondition>
+      <phrase_list>
+        <phrase id="0">
+          <text>sin_campaign_stribog_greeting</text>
+        </phrase>
+      </phrase_list>
+    </dialog>
+  -->
+
+  <!--
+    Dazhbog — the giving god. Mechanic. Canonically helped assemble the
+    Generators. Stage 2 basic tools gate.
+
+    <dialog id="sin_campaign_dazhbog_hub">
+      <precondition>sin_campaign_dialogue.can_dazhbog</precondition>
+      <phrase_list>
+        <phrase id="0">
+          <text>sin_campaign_dazhbog_greeting</text>
+        </phrase>
+      </phrase_list>
+    </dialog>
+  -->
+
+  <!--
+    Lekobog — the healing god. Medic. Stage 2 medical tools gate.
+
+    <dialog id="sin_campaign_lekobog_hub">
+      <precondition>sin_campaign_dialogue.can_lekobog</precondition>
+      <phrase_list>
+        <phrase id="0">
+          <text>sin_campaign_lekobog_greeting</text>
+        </phrase>
+      </phrase_list>
+    </dialog>
+  -->
+
+  <!--
+    Kormobog — the feeding god. Chef. No gate quest.
+
+    <dialog id="sin_campaign_kormobog_hub">
+      <precondition>sin_campaign_dialogue.can_kormobog</precondition>
+      <phrase_list>
+        <phrase id="0">
+          <text>sin_campaign_kormobog_greeting</text>
+        </phrase>
+      </phrase_list>
+    </dialog>
+  -->
+
+</game_dialogs>

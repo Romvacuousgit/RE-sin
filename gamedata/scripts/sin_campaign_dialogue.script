@@ -1,0 +1,63 @@
+-- Sin Campaign dialog precondition/action stubs (v0.0).
+-- Future dialogs call into this module. No active quest logic.
+
+local function actor_is_sin()
+    if sin_campaign_story and sin_campaign_story.actor_is_sin then
+        return sin_campaign_story.actor_is_sin()
+    end
+    return false
+end
+
+-- Shared gate for every future dialog precondition.
+function actor_ready()
+    return actor_is_sin()
+end
+
+function precondition_stub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    -- v0.0: dialogs stay inactive.
+    return false
+end
+
+function action_stub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return
+    end
+    -- v0.0: no dialog actions.
+end
+
+-- Chernobog Act 1 intro (commented stub).
+-- function can_chernobog_act1(first_speaker, second_speaker)
+--     if not actor_is_sin() then
+--         return false
+--     end
+--     return false
+-- end
+--
+-- function act1_intro_stub(first_speaker, second_speaker)
+--     if not actor_is_sin() then
+--         return
+--     end
+--     -- Voice cue + PDA note are owned by sin_campaign_story.
+-- end
+
+-- Hospital hub NPC stubs (commented).
+-- function can_stribog(first_speaker, second_speaker)
+--     return actor_is_sin() and false
+-- end
+-- function can_dazhbog(first_speaker, second_speaker)
+--     return actor_is_sin() and false
+-- end
+-- function can_lekobog(first_speaker, second_speaker)
+--     return actor_is_sin() and false
+-- end
+-- function can_kormobog(first_speaker, second_speaker)
+--     return actor_is_sin() and false
+-- end
+
+function on_game_start()
+    -- Dialog functions are invoked by the engine from XML, not from callbacks.
+    -- Keep this hook so later campaign dialogs can register gated listeners.
+end

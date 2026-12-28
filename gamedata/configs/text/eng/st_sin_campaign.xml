@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<string_table>
+
+  <!-- Chernobog Act 1 intro stubs -->
+  <string id="sin_campaign_chernobog_name">
+    <text>Chernobog</text>
+  </string>
+  <string id="sin_campaign_chernobog_voice_cue">
+    <text>Brother. The Zone has called you. Descend into the laboratory beneath the Generators. I am waiting.</text>
+  </string>
+  <string id="sin_campaign_chernobog_voice_cue_note">
+    <text>Placeholder for a booming Russian Wish-Granter-style voice cue. Audio is not bundled in v0.0.</text>
+  </string>
+  <string id="sin_campaign_pda_under_generators">
+    <text>A voice like the Wish Granter filled my head. Chernobog called me under the Generators, into the laboratory below. I wrote it down so I would not forget.</text>
+  </string>
+  <string id="sin_campaign_act1_intro_title">
+    <text>Called Beneath the Generators</text>
+  </string>
+
+  <!-- Hospital hub -->
+  <string id="sin_campaign_hospital_hub_name">
+    <text>Hospital</text>
+  </string>
+
+  <!-- Stribog: dispersing god, messenger / radio quest giver at the board -->
+  <string id="sin_campaign_stribog_name">
+    <text>Stribog</text>
+  </string>
+  <string id="sin_campaign_stribog_role">
+    <text>Messenger and radio quest giver at the Hospital board.</text>
+  </string>
+  <string id="sin_campaign_stribog_descr">
+    <text>Stribog, the dispersing god, carries word among the brothers and posts work at the Hospital board.</text>
+  </string>
+  <string id="sin_campaign_stribog_greeting">
+    <text>The board is ready when you are, brother. (Placeholder greeting.)</text>
+  </string>
+
+  <!-- Dazhbog: giving god, mechanic, helped assemble the Generators, Stage 2 basic tools gate -->
+  <string id="sin_campaign_dazhbog_name">
+    <text>Dazhbog</text>
+  </string>
+  <string id="sin_campaign_dazhbog_role">
+    <text>Mechanic. Stage 2 basic tools gate.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_descr">
+    <text>Dazhbog, the giving god, keeps the brothers equipped. He helped assemble the Generators. Basic tools are the Stage 2 gate for his bench.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_greeting">
+    <text>Bring what needs mending, brother. (Placeholder greeting.)</text>
+  </string>
+
+  <!-- Lekobog: healing god, medic, Stage 2 medical tools gate -->
+  <string id="sin_campaign_lekobog_name">
+    <text>Lekobog</text>
+  </string>
+  <string id="sin_campaign_lekobog_role">
+    <text>Medic. Stage 2 medical tools gate.</text>
+  </string>
+  <string id="sin_campaign_lekobog_descr">
+    <text>Lekobog, the healing god, tends the wounded at the Hospital. Medical tools are the Stage 2 gate for his station.</text>
+  </string>
+  <string id="sin_campaign_lekobog_greeting">
+    <text>Sit if you are hurt, brother. (Placeholder greeting.)</text>
+  </string>
+
+  <!-- Kormobog: feeding god, chef, no gate quest -->
+  <string id="sin_campaign_kormobog_name">
+    <text>Kormobog</text>
+  </string>
+  <string id="sin_campaign_kormobog_role">
+    <text>Chef. No gate quest.</text>
+  </string>
+  <string id="sin_campaign_kormobog_descr">
+    <text>Kormobog, the feeding god, keeps the Hospital kitchen. He asks for no gate quest.</text>
+  </string>
+  <string id="sin_campaign_kormobog_greeting">
+    <text>Eat while you can, brother. (Placeholder greeting.)</text>
+  </string>
+
+</string_table>
