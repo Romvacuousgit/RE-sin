@@ -57,19 +57,30 @@ local function on_try_respawn(smart, flags)
 end
 
 local function is_monster_squad(squad)
-    if not squad then
+    if not squad or type(squad) == "boolean" then
         return false
     end
-    local section = squad.section_name and squad:section_name() or nil
+    local section = nil
+    local ok, name = pcall(function()
+        return squad:section_name()
+    end)
+    if ok then
+        section = name
+    end
     if type(section) == "string" and string.sub(section, 1, 13) == "sin_campaign_" then
         return false
     end
-    if squad.story_id then
+    -- cse_alife_online_offline_group has m_story_id, not story_id.
+    -- get_object_story_id(squad.id) is the Anomaly 1.5.3 lookup.
+    if get_object_story_id and type(squad.id) == "number" and get_object_story_id(squad.id) then
         return false
     end
     local player_id = squad.player_id
     if type(player_id) ~= "string" then
         return false
+    end
+    if is_squad_monster and is_squad_monster[player_id] then
+        return true
     end
     return string.sub(player_id, 1, 8) == "monster_"
 end

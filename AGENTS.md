@@ -23,3 +23,5 @@ If a requested behavior needs an invasive global change, skip that part and expl
 ## Packaging
 
 `python3 tools/check_skeleton.py` must pass. `python3 tools/package_mo2.py` runs that containment check and refuses to write a zip if it fails.
+
+`SIMBOARD.squads` and `SIMBOARD.smarts[id].squads` map squad id to `true`. Resolve the squad with `alife_object(squad_id)` before reading fields. The packaging check rejects treating those map values as squad objects. `tools/test_runtime_harness.lua` exercises startup callbacks against that shape. The harness is not in-game proof.

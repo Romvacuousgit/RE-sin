@@ -46,7 +46,6 @@ Runtime hooks, all additive and gone when the mod is disabled:
 | DLTX `mod_game_story_ids_sin_campaign.ltx` | Appends story IDs `64110`–`64119` |
 | DLTX `mod_spawn_sections_sin_campaign.ltx` | Adds campaign NPC spawn sections |
 | `items_sin_campaign.ltx`, `squad_descr_sin_campaign.ltx`, `tm_sin_campaign.ltx` | Auto-included new item, squad, and task files |
-| `on_xml_read` | Exact filename match only; vanilla XML is not mutated |
 | `on_specific_character_dialog_list` | Adds campaign dialog IDs to listed profiles |
 | `save_state` / `load_state` | Stores `mdata.sin_campaign` inside the save |
 | `actor_on_first_update` / `actor_on_update` / `on_game_load` | Sin-only story start, spawn retry, shield recharge, psy-field reapply |

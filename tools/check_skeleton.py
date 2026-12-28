@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TOOLS = Path(__file__).resolve().parent
 GAMEDATA = ROOT / "gamedata"
 PREFIX = "sin_campaign"
 
@@ -731,8 +732,12 @@ def check_lua_files(errors: list[str]) -> None:
         text = dxml.read_text(encoding="utf-8")
         if "on_specific_character_dialog_list" not in text:
             fail(errors, "modxml_sin_campaign.script must use per-profile dialog list callbacks")
-        if "dialogs_sin_campaign.xml" not in text:
-            fail(errors, "modxml_sin_campaign.script must match dialogs_sin_campaign.xml exactly")
+        if re.search(r"function\s+on_xml_read\b", text) or "EXACT_XML" in text or "on_xml_read_exact" in text:
+            fail(errors, "modxml_sin_campaign.script must not register the unused on_xml_read handler")
+        if re.search(r'RegisterScriptCallback\(\s*"on_xml_read"', text):
+            fail(errors, "modxml_sin_campaign.script must not register the unused on_xml_read handler")
+        if "function on_game_start" not in text:
+            fail(errors, "modxml_sin_campaign.script must register dialog callbacks from on_game_start")
         if re.search(r"gameplay\s*\*", text) or "*gameplay*" in text:
             fail(errors, "modxml_sin_campaign.script must not use wildcard gameplay hooks")
         if "dialog_list:add" not in text and "dialog_list.add" not in text:
@@ -865,6 +870,60 @@ def check_package_members(members: list[str], errors: list[str]) -> None:
             )
 
 
+SIMBOARD_SQUADS_PAIR_RE = re.compile(
+    r"for\s+(\w+)\s*,\s*(\w+)\s+in\s+pairs\(\s*SIMBOARD\.squads\s*\)"
+)
+
+
+def check_runtime_shapes(errors: list[str]) -> None:
+    """Catch SIMBOARD id->true maps being treated as squad objects."""
+    for path in iter_gamedata_files():
+        if path.suffix.lower() != ".script":
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        rel = path.relative_to(ROOT).as_posix()
+        for match in SIMBOARD_SQUADS_PAIR_RE.finditer(text):
+            value_name = match.group(2)
+            if value_name == "_":
+                continue
+            fail(
+                errors,
+                f"{rel}: SIMBOARD.squads maps id -> true; do not use the pairs value "
+                f"'{value_name}' as a squad. Resolve with alife_object(squad_id).",
+            )
+        if re.search(r"section_name_of\(\s*squad\s*\)", text) and "SIMBOARD.squads" in text:
+            fail(
+                errors,
+                f"{rel}: section_name_of must not receive a SIMBOARD.squads value",
+            )
+        if re.search(r"\bsquad\.story_id\b", text):
+            fail(
+                errors,
+                f"{rel}: squad.story_id is not an Anomaly squad field; use get_object_story_id(squad.id)",
+            )
+
+
+def run_runtime_harness(errors: list[str]) -> None:
+    harness = TOOLS / "test_runtime_harness.lua"
+    if not harness.is_file():
+        fail(errors, "missing tools/test_runtime_harness.lua")
+        return
+    lua = shutil.which("lua5.1") or shutil.which("lua")
+    if not lua:
+        fail(errors, "lua5.1 is required to run the runtime shape harness")
+        return
+    result = subprocess.run(
+        [lua, str(harness)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = (result.stdout + result.stderr).strip() or "harness failed"
+        fail(errors, f"runtime harness failed: {detail}")
+
+
 def check_dxml_and_containment(errors: list[str]) -> None:
     for path in iter_gamedata_files():
         if path.suffix.lower() not in {".script", ".ltx", ".xml"}:
@@ -907,7 +966,10 @@ def main() -> int:
         check_ltx_files(errors)
         check_lua_files(errors)
         check_dxml_and_containment(errors)
+        check_runtime_shapes(errors)
         check_install_containment(errors)
+        if not errors:
+            run_runtime_harness(errors)
 
     if errors:
         print("Sin Campaign static check FAILED:")

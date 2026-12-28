@@ -38,13 +38,29 @@ function chernobog_smart_terrain()
 end
 
 local function section_name_of(se_obj)
-    if not se_obj then
+    -- SIMBOARD.squads and smart.squads store id -> true, not the server object.
+    -- A boolean must never be indexed. Resolve with alife_object first.
+    if se_obj == nil or type(se_obj) == "boolean" or type(se_obj) == "number" then
         return nil
     end
-    if se_obj.section_name then
+    local ok, name = pcall(function()
         return se_obj:section_name()
+    end)
+    if ok and type(name) == "string" then
+        return name
     end
     return nil
+end
+
+local function squad_of_section(se_obj, section)
+    if not section or section_name_of(se_obj) ~= section then
+        return nil
+    end
+    -- Squads expose squad_members. A remembered NPC id must not be treated as a squad.
+    if se_obj.squad_members == nil then
+        return nil
+    end
+    return se_obj
 end
 
 local function first_member_id(squad)
@@ -67,17 +83,23 @@ local function find_squad_by_section(section)
     end
     if sin_campaign_story and sin_campaign_story.recalled_npc_id then
         local stored = sin_campaign_story.recalled_npc_id(section)
-        if stored then
+        if type(stored) == "number" then
             local se_obj = alife_object and alife_object(stored) or nil
-            if se_obj then
-                return se_obj
+            local squad = squad_of_section(se_obj, section)
+            if squad then
+                return squad
             end
         end
     end
     if SIMBOARD and SIMBOARD.squads then
-        for squad_id, squad in pairs(SIMBOARD.squads) do
-            if type(squad_id) == "number" and section_name_of(squad) == section then
-                return squad
+        -- Anomaly 1.5.3 and GAMMA sim_squad_scripted:on_register set squads[id] = true.
+        for squad_id, _ in pairs(SIMBOARD.squads) do
+            if type(squad_id) == "number" then
+                local se_squad = alife_object and alife_object(squad_id) or nil
+                local squad = squad_of_section(se_squad, section)
+                if squad then
+                    return squad
+                end
             end
         end
     end
