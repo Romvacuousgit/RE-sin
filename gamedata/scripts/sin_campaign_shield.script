@@ -120,7 +120,7 @@ local function is_bullet_hit(s_hit)
     if not s_hit or not s_hit.type or not hit then
         return false
     end
-    return s_hit.type == hit.fire_wound or s_hit.type == hit.wound
+    return s_hit.type == hit.fire_wound
 end
 
 -- PLACEHOLDER: shield visuals.

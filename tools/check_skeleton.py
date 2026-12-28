@@ -31,6 +31,8 @@ REQUIRED_FILES = [
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_dazhbog.ltx",
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_lekobog.ltx",
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_kormobog.ltx",
+    GAMEDATA / "configs" / "scripts" / "katacomb_hospital" / "smart" / "mod_katacomb_smart_terrain_sin_campaign.ltx",
+    GAMEDATA / "configs" / "scripts" / "generators" / "smart" / "mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx",
     GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx",
     GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml",
     GAMEDATA / "configs" / "gameplay" / "info_sin_campaign.xml",
@@ -92,6 +94,7 @@ ALLOWED_DLTX_SECTIONS = {
     "encyclopedia",
     "texture_desc",
     "story_ids",
+    "exclusive",
 }
 
 # Engine logic/trade section names that cannot carry the campaign prefix.
@@ -524,6 +527,62 @@ def check_ltx_files(errors: list[str]) -> None:
         if "storyline" not in text:
             fail(errors, "tm_sin_campaign.ltx tasks must set storyline")
 
+    spawn = GAMEDATA / "configs" / "creatures" / "mod_spawn_sections_sin_campaign.ltx"
+    if spawn.exists():
+        text = spawn.read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*custom_data\s*=", text):
+            fail(errors, "mod_spawn_sections_sin_campaign.ltx must not set custom_data on squad NPCs")
+
+    hospital_jobs = (
+        GAMEDATA / "configs" / "scripts" / "katacomb_hospital" / "smart"
+        / "mod_katacomb_smart_terrain_sin_campaign.ltx"
+    )
+    if hospital_jobs.exists():
+        text = hospital_jobs.read_text(encoding="utf-8")
+        if "![exclusive]" not in text:
+            fail(errors, "Hospital smart DLTX patch must add jobs through ![exclusive]")
+        for name in (
+            "sin_campaign_stribog",
+            "sin_campaign_dazhbog",
+            "sin_campaign_lekobog",
+            "sin_campaign_kormobog",
+        ):
+            if f"{name} " not in text and f"{name}=" not in text:
+                fail(errors, f"Hospital smart DLTX patch must register exclusive job {name}")
+
+    generators_jobs = (
+        GAMEDATA / "configs" / "scripts" / "generators" / "smart"
+        / "mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx"
+    )
+    if generators_jobs.exists():
+        text = generators_jobs.read_text(encoding="utf-8")
+        if "![exclusive]" not in text or "sin_campaign_chernobog" not in text:
+            fail(errors, "Generators smart DLTX patch must register exclusive job sin_campaign_chernobog")
+
+    for logic_name in (
+        "sin_campaign_chernobog",
+        "sin_campaign_stribog",
+        "sin_campaign_dazhbog",
+        "sin_campaign_lekobog",
+        "sin_campaign_kormobog",
+    ):
+        logic_path = GAMEDATA / "configs" / "scripts" / "sin_campaign" / f"{logic_name}.ltx"
+        if not logic_path.exists():
+            continue
+        text = logic_path.read_text(encoding="utf-8")
+        if f"[logic@{logic_name}]" not in text:
+            fail(errors, f"{logic_name}.ltx must use [logic@{logic_name}] for the exclusive job")
+        if f"check_npc_name({logic_name})" not in text:
+            fail(errors, f"{logic_name}.ltx must gate the exclusive job with check_npc_name")
+        if "prior" not in text:
+            fail(errors, f"{logic_name}.ltx must set exclusive job prior")
+
+    trade = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx"
+    if trade.exists():
+        text = trade.read_text(encoding="utf-8")
+        if "[trade_generic_buy]:barman" not in text or "[trade_generic_sell]:barman" not in text:
+            fail(errors, "trade_sin_campaign_kormobog.ltx must inherit the vanilla :barman preset")
+
 
 def find_luac() -> str | None:
     for name in ("luac", "luac5.1", "luac5.2", "luac5.3"):
@@ -715,6 +774,10 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_shield.script must keep hit and break visuals behind placeholder hooks")
         if "particles_object" in text:
             fail(errors, "sin_campaign_shield.script must not ship the old shield particles in v0.1")
+        if "hit.wound" in text:
+            fail(errors, "sin_campaign_shield.script must block bullets with hit.fire_wound only")
+        if "hit.fire_wound" not in text:
+            fail(errors, "sin_campaign_shield.script must intercept hit.fire_wound")
 
 
 def vanilla_gamedata_roots() -> list[Path]:

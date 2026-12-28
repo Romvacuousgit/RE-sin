@@ -114,7 +114,7 @@ These IDs were checked against [Tosox/STALKER-Anomaly-gamedata tag v1.5.3](https
 Campaign-owned profiles spawned once through A-Life:
 
 - `sin_campaign_chernobog` at `gen_smart_terrain_lab_entrance`, posted at the vanilla Generators lab-entrance meeting point
-- `sin_campaign_stribog`, `sin_campaign_dazhbog`, `sin_campaign_lekobog`, `sin_campaign_kormobog` at `katacomb_smart_terrain`, posted by `custom_data` logic
+- `sin_campaign_stribog`, `sin_campaign_dazhbog`, `sin_campaign_lekobog`, `sin_campaign_kormobog` at `katacomb_smart_terrain`, posted by exclusive smart-terrain jobs
 
 `l13u_warlab` is the underground laboratory beneath the Generators, but a fresh Sin start cannot open its codelock without story password progression or a level/script override. Campaign Chernobog therefore stays at the reachable Generators lab entrance. Act 1 always targets this campaign Chernobog, even if a vanilla Chernobog is online with a forced Mortal Sin `meet_dialog`.
 
@@ -151,7 +151,9 @@ gamedata/
     items/items/items_sin_campaign.ltx          Rechargeable Sin shield item
     mod_game_story_ids_sin_campaign.ltx         DLTX story IDs
     creatures/mod_spawn_sections_sin_campaign.ltx
-    scripts/sin_campaign/*.ltx                  Hub and Chernobog post logic
+    scripts/sin_campaign/*.ltx                  Exclusive job logic
+    scripts/katacomb_hospital/smart/mod_katacomb_smart_terrain_sin_campaign.ltx
+    scripts/generators/smart/mod_gen_smart_terrain_lab_entrance_sin_campaign.ltx
     items/trade/trade_sin_campaign_kormobog.ltx
     misc/squad_descr/squad_descr_sin_campaign.ltx
     misc/task/tm_sin_campaign.ltx               Act 1 storyline tasks
@@ -232,7 +234,7 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 
 The shield starts fully charged when Chernobog grants it. It recharges while the actor owns it, including while it stays on the belt. Partial drain keeps blocking. A full drain sets the broken state, and blocking returns only at full charge.
 
-Damage is intercepted with the Modded Exes callback `actor_on_before_hit(s_hit, bone_id, flags)`. The handler checks Sin, belt, charge, and bullet hit types (`hit.fire_wound` or `hit.wound`), then lowers `s_hit.power`. It does not wrap GAMMA damage scripts or vanilla artefact code.
+Damage is intercepted with the Modded Exes callback `actor_on_before_hit(s_hit, bone_id, flags)`. The handler checks Sin, belt, charge, and bullet hits (`hit.fire_wound` only), then lowers `s_hit.power`. `hit.wound` is left alone because it also covers melee and mutant claws. It does not wrap GAMMA damage scripts or vanilla artefact code.
 
 Shield visuals are a marked placeholder in v0.1. Hit and break feedback go through `placeholder_hit_visual` and `placeholder_break_visual`, which currently do nothing. A later pass should make bullets clearly hit a physical shield in front of the player. The old RE:Sin / ZTC particles are not shipped.
 

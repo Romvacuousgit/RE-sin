@@ -52,14 +52,11 @@ local function first_member_id(squad)
         return nil
     end
     if squad.squad_members then
-        for member_id in squad:squad_members() do
-            if type(member_id) == "number" then
-                return member_id
+        for member in squad:squad_members() do
+            if member and type(member.id) == "number" then
+                return member.id
             end
         end
-    end
-    if type(squad.id) == "number" then
-        return squad.id
     end
     return nil
 end

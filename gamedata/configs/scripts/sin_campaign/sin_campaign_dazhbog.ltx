@@ -1,7 +1,9 @@
-; Dazhbog post at the Hospital bench. Mechanic service stays gated in v0.1.
+; Dazhbog exclusive job at the Hospital bench. Mechanic service stays gated in v0.1.
 
-[logic]
+[logic@sin_campaign_dazhbog]
 active                                   = beh@sin_campaign_dazhbog
+suitable                                 = {=check_npc_name(sin_campaign_dazhbog)} true
+prior                                    = 200
 can_select_weapon                        = false
 dont_keep_items                          = true
 level_spot                               = mechanic

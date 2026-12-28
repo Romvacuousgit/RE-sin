@@ -1,6 +1,9 @@
 ; =============================================================================
 ; Sin Campaign Kormobog food trade (v0.1)
 ; Chef service is ungated. Food only. Does not replace trade_generic_barman.ltx.
+; Buy/sell sections inherit the vanilla :barman preset. In trade_parameters,
+; an item listed with no value is disabled, so an empty section would trade
+; everything. The barman preset disables non-food categories.
 ; =============================================================================
 
 #include "presets\trade_discounts.ltx"
@@ -15,12 +18,12 @@ buy_item_exponent                        = 2.25
 sell_item_exponent                       = 0.75
 discounts                                = discount_barman
 
-[trade_generic_buy]
+[trade_generic_buy]:barman
 bread                                    = 0.4, 0.6
 kolbasa                                  = 0.4, 0.6
 conserva                                 = 0.4, 0.6
 
-[trade_generic_sell]
+[trade_generic_sell]:barman
 
 [supplies_1]
 bread                                    = 8, 1
