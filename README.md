@@ -171,6 +171,7 @@ gamedata/
 tools/
   check_skeleton.py
   package_mo2.py
+AGENTS.md
 ```
 
 ## Install (MO2, disposable test profile)
@@ -195,9 +196,10 @@ From the repository root:
 
 ```bash
 python3 tools/check_skeleton.py
+python3 tools/package_mo2.py
 ```
 
-The script verifies Lua 5.1 syntax (`luac` when installed, plus Python structural checks), XML well-formedness, ENG/RUS string-ID sync and cross-references, LTX section sanity, `sin_campaign` prefixing, and the containment audit.
+The script verifies Lua 5.1 syntax (`luac` when installed, plus Python structural checks), XML well-formedness, ENG/RUS string-ID sync and cross-references, LTX section sanity, `sin_campaign` prefixing, and the containment audit. Packaging runs the same check and refuses to write a zip if a script writes files, runs console commands, changes `user.ltx` / MCM / global settings, ships executables, leaves `gamedata/` except for the README, or overwrites a base Anomaly file.
 
 ## v0.1 in-game verification checklist
 

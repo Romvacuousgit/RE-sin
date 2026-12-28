@@ -53,6 +53,7 @@ REQUIRED_FILES = [
     ROOT / "tools" / "package_mo2.py",
     ROOT / ".gitignore",
     ROOT / "README.md",
+    ROOT / "AGENTS.md",
 ]
 
 FORBIDDEN_BASENAMES = {
@@ -131,13 +132,37 @@ FORBIDDEN_SCRIPT_PATTERNS = [
         "wildcard gameplay filename matching is forbidden",
     ),
     (re.compile(r"\bio\.open\b"), "filesystem writes via io.open are forbidden"),
+    (re.compile(r"\bio\.output\b"), "filesystem writes via io.output are forbidden"),
+    (re.compile(r"\bio\.write\b"), "filesystem writes via io.write are forbidden"),
+    (re.compile(r"\bos\.execute\b"), "os.execute is forbidden"),
+    (re.compile(r"\bos\.remove\b"), "os.remove is forbidden"),
+    (re.compile(r"\bos\.rename\b"), "os.rename is forbidden"),
     (re.compile(r"\bexec_console_cmd\b"), "console commands that change settings are forbidden"),
+    (re.compile(r"\bget_console\b"), "console access is forbidden"),
     (re.compile(r"user\.ltx"), "user.ltx writes are forbidden"),
     (re.compile(r"\bgetFS\b"), "filesystem API writes are forbidden"),
+    (re.compile(r"\blfs\."), "filesystem API writes are forbidden"),
     (re.compile(r"ui_mcm|axr_options"), "MCM / options writes are forbidden"),
+    (re.compile(r"\bset_game_factor\b"), "global gameplay setting writes are forbidden"),
+    (re.compile(r"\bset_eco_factor\b"), "global economy setting writes are forbidden"),
     (re.compile(r"grok_actor_damage_balancer"), "GAMMA damage-balancer wrapping is forbidden"),
     (re.compile(r"ui_item\.build_desc_header\s*="), "global tooltip wrapping is forbidden"),
 ]
+
+EXECUTABLE_SUFFIXES = {
+    ".exe",
+    ".dll",
+    ".bat",
+    ".cmd",
+    ".com",
+    ".msi",
+    ".ps1",
+    ".scr",
+    ".sh",
+    ".vbs",
+}
+
+ALLOWED_PACKAGE_ROOT_FILES = {"README.md"}
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -692,6 +717,61 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_shield.script must not ship the old shield particles in v0.1")
 
 
+def vanilla_gamedata_roots() -> list[Path]:
+    roots: list[Path] = []
+    env_root = Path("/tmp/anomaly-ref/gamedata")
+    if env_root.is_dir():
+        roots.append(env_root)
+    return roots
+
+
+def check_install_containment(errors: list[str]) -> None:
+    """Fail if the mod could alter a player's installation or package unsafe files."""
+    for path in iter_gamedata_files():
+        rel = path.relative_to(GAMEDATA).as_posix()
+        suffix = path.suffix.lower()
+        if suffix in EXECUTABLE_SUFFIXES:
+            fail(errors, f"executable is forbidden in the package: gamedata/{rel}")
+        if path.name.lower() in {"user.ltx", "fsgame.ltx"}:
+            fail(errors, f"install/settings file is forbidden: gamedata/{rel}")
+        if suffix == ".script":
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for pattern, message in FORBIDDEN_SCRIPT_PATTERNS:
+                if pattern.search(text):
+                    fail(errors, f"gamedata/{rel}: {message}")
+
+    vanilla_roots = vanilla_gamedata_roots()
+    if vanilla_roots:
+        for path in iter_gamedata_files():
+            rel = path.relative_to(GAMEDATA).as_posix()
+            if path.name == ".gitkeep":
+                continue
+            for vanilla_root in vanilla_roots:
+                if (vanilla_root / rel).is_file():
+                    fail(
+                        errors,
+                        f"package path overwrites a base Anomaly file: gamedata/{rel}",
+                    )
+
+
+def check_package_members(members: list[str], errors: list[str]) -> None:
+    for name in members:
+        normalized = name.replace("\\", "/").lstrip("/")
+        if not normalized or normalized.endswith("/"):
+            continue
+        suffix = Path(normalized).suffix.lower()
+        if suffix in EXECUTABLE_SUFFIXES:
+            fail(errors, f"package contains an executable: {normalized}")
+            continue
+        if normalized in ALLOWED_PACKAGE_ROOT_FILES:
+            continue
+        if not normalized.startswith("gamedata/"):
+            fail(
+                errors,
+                f"package contains a file outside gamedata/ apart from README: {normalized}",
+            )
+
+
 def check_dxml_and_containment(errors: list[str]) -> None:
     for path in iter_gamedata_files():
         if path.suffix.lower() not in {".script", ".ltx", ".xml"}:
@@ -734,10 +814,15 @@ def main() -> int:
         check_ltx_files(errors)
         check_lua_files(errors)
         check_dxml_and_containment(errors)
+        check_install_containment(errors)
 
     if errors:
         print("Sin Campaign static check FAILED:")
+        seen: set[str] = set()
         for item in errors:
+            if item in seen:
+                continue
+            seen.add(item)
             print(f"  - {item}")
         return 1
 
@@ -751,6 +836,7 @@ def main() -> int:
     print(f"  Lua 5.1 syntax: ok ({lua_mode})")
     print(f"  Prefix '{PREFIX}': ok")
     print("  Containment audit: ok")
+    print("  Install-safety audit: ok")
     print("  Base-file overrides: none")
     return 0
 
