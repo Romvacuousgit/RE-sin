@@ -167,8 +167,7 @@ gamedata/
     sin_campaign_hub.script
     sin_campaign_shield.script
     modxml_sin_campaign.script
-  particles/sin_campaign_shield/                Optional hit particles
-  sounds/sin_campaign/                          Optional break sounds
+  sounds/sin_campaign/                          Break sounds
 tools/
   check_skeleton.py
   package_mo2.py
@@ -233,7 +232,9 @@ The shield starts fully charged when Chernobog grants it. It recharges while the
 
 Damage is intercepted with the Modded Exes callback `actor_on_before_hit(s_hit, bone_id, flags)`. The handler checks Sin, belt, charge, and bullet hit types (`hit.fire_wound` or `hit.wound`), then lowers `s_hit.power`. It does not wrap GAMMA damage scripts or vanilla artefact code.
 
-Hit particles and break sounds were copied from the RE:Sin / ZTC Cicatrix assets and renamed under the `sin_campaign` prefix. They use vanilla Anomaly particle textures (`pfx\pfx_sparks`, `pfx\pfx_dist8`, `pfx\pfx_anomaly_2`). Credit and permissions for those RE:Sin / ZTC effects must be checked before any public release.
+Shield visuals are a marked placeholder in v0.1. Hit and break feedback go through `placeholder_hit_visual` and `placeholder_break_visual`, which currently do nothing. A later pass should make bullets clearly hit a physical shield in front of the player. The old RE:Sin / ZTC particles are not shipped.
+
+The break sounds were copied from those same RE:Sin / ZTC assets and renamed under the `sin_campaign` prefix. Credit and permissions for those sounds must be checked before any public release.
 
 ## Version
 

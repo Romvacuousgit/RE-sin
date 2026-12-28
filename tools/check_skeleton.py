@@ -43,9 +43,6 @@ REQUIRED_FILES = [
     GAMEDATA / "scripts" / "modxml_sin_campaign.script",
     GAMEDATA / "scripts" / "sin_campaign_hub.script",
     GAMEDATA / "scripts" / "sin_campaign_shield.script",
-    GAMEDATA / "particles" / "sin_campaign_shield" / "sin_campaign_shield_sparks.pe",
-    GAMEDATA / "particles" / "sin_campaign_shield" / "sin_campaign_shield_distort.pe",
-    GAMEDATA / "particles" / "sin_campaign_shield" / "sin_campaign_shield_shimmer.pe",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield1.ogg",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield2.ogg",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield3.ogg",
@@ -689,6 +686,10 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_shield.script must read difficulty through game_difficulties.get_game_factor")
         if "0.70" not in text and "0.7" not in text:
             fail(errors, "sin_campaign_shield.script must absorb about 70% of bullet damage")
+        if "placeholder_hit_visual" not in text or "placeholder_break_visual" not in text:
+            fail(errors, "sin_campaign_shield.script must keep hit and break visuals behind placeholder hooks")
+        if "particles_object" in text:
+            fail(errors, "sin_campaign_shield.script must not ship the old shield particles in v0.1")
 
 
 def check_dxml_and_containment(errors: list[str]) -> None:

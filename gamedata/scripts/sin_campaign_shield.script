@@ -13,13 +13,6 @@ local DRAIN_PER_POWER = 0.216
 local DRAIN_MULTIPLIER = { 1.0, 1.25, 1.5, 1.75 }
 local RECHARGE_SECONDS = { 300, 420, 540, 660 }
 local CONDITION_FLOOR = 0.01
-local VFX_COOLDOWN_MS = 150
-
-local PARTICLES = {
-    "sin_campaign_shield\\sin_campaign_shield_sparks",
-    "sin_campaign_shield\\sin_campaign_shield_distort",
-    "sin_campaign_shield\\sin_campaign_shield_shimmer",
-}
 
 local shield = {
     granted = false,
@@ -29,8 +22,6 @@ local shield = {
 
 local last_update = 0
 local next_sync = 0
-local last_vfx = -1000
-local effects = {}
 local broken_sound = nil
 
 local function actor_is_sin()
@@ -132,28 +123,15 @@ local function is_bullet_hit(s_hit)
     return s_hit.type == hit.fire_wound or s_hit.type == hit.wound
 end
 
-local function play_hit_effects()
-    local now = time_global and time_global() or 0
-    if now - last_vfx < VFX_COOLDOWN_MS then
-        return
-    end
-    last_vfx = now
-    if not particles_object or not device or not vector then
-        return
-    end
-    local ok_cam, cam = pcall(device)
-    if not ok_cam or not cam or not cam.cam_pos or not cam.cam_dir then
-        return
-    end
-    local eye, direction = cam.cam_pos, cam.cam_dir
-    local pos = vector():set(eye.x + direction.x, eye.y + direction.y - 0.15, eye.z + direction.z)
-    for i = 1, #PARTICLES do
-        local ok, particle = pcall(particles_object, PARTICLES[i])
-        if ok and particle and particle.play_at_pos then
-            particle:play_at_pos(pos)
-            effects[#effects + 1] = { object = particle, expires = now + 2000 }
-        end
-    end
+-- PLACEHOLDER: shield visuals.
+-- A later pass should make bullets clearly hit a physical shield in front of the player.
+-- v0.1 leaves these hooks empty so that finished effect can be swapped in later.
+local function placeholder_hit_visual(bone_id)
+    return
+end
+
+local function placeholder_break_visual()
+    return
 end
 
 local function play_break_sound()
@@ -167,6 +145,15 @@ local function play_break_sound()
         broken_sound:play(db.actor, 0, sound_object.s2d)
         broken_sound.volume = 1.0
     end
+end
+
+local function on_shield_hit(bone_id)
+    placeholder_hit_visual(bone_id)
+end
+
+local function on_shield_break()
+    placeholder_break_visual()
+    play_break_sound()
 end
 
 function export_state()
@@ -195,8 +182,6 @@ function import_state(saved, granted_fallback)
     end
     last_update = 0
     next_sync = 0
-    last_vfx = -1000
-    effects = {}
     broken_sound = nil
 end
 
@@ -225,11 +210,11 @@ local function actor_on_before_hit(s_hit, bone_id, flags)
     local drain = math.min(1, incoming * DRAIN_PER_POWER * DRAIN_MULTIPLIER[difficulty_index()])
     shield.charge = clamp_charge(shield.charge - drain)
     s_hit.power = incoming * (1 - ABSORB_FRACTION)
-    play_hit_effects()
+    on_shield_hit(bone_id)
     if shield.charge <= 0 then
         shield.charge = 0
         shield.broken = true
-        play_break_sound()
+        on_shield_break()
     end
     sync_condition()
 end
@@ -249,12 +234,6 @@ local function actor_on_update()
         end
     end
     last_update = now
-
-    for i = #effects, 1, -1 do
-        if now >= effects[i].expires then
-            table.remove(effects, i)
-        end
-    end
 
     if not actor_is_sin() or not shield.granted then
         return
