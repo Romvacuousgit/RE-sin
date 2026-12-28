@@ -65,7 +65,7 @@
   </string>
   <string id="sin_campaign_af_shield_descr">
     <!-- PLACEHOLDER: Astra creative pass -->
-    <text>A compact protective artifact issued by Chernobog. It dulls incoming harm and eases the Zone's wear on a Sin brother. Campaign item. Not sold on the open market.</text>
+    <text>A rechargeable protective artifact issued by Chernobog. While worn on the belt and charged, it absorbs most bullet damage and then restores its own charge. If the charge is fully spent, it stays silent until it is full again. The item condition shows the remaining charge. Campaign item. Not sold on the open market.</text>
   </string>
 
   <!-- Hospital hub -->

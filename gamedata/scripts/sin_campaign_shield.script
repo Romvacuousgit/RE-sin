@@ -1,0 +1,301 @@
+-- Sin Campaign rechargeable shield (v0.1).
+-- Contained Cicatrix-style belt shield for Anomaly 1.5.3 + Modded Exes.
+-- Damage is intercepted with the community actor_on_before_hit callback.
+-- No GAMMA/ZTC modules, tooltip wrappers, or shared-script replacements.
+
+local SECTION = "af_sin_campaign_shield"
+
+-- Easy-to-tune starting values from the RE:Sin Cicatrix reference.
+-- Drain uses incoming bullet power * DRAIN_PER_POWER * difficulty multiplier.
+-- Recharge uses active elapsed seconds while the actor owns the item.
+local ABSORB_FRACTION = 0.70
+local DRAIN_PER_POWER = 0.216
+local DRAIN_MULTIPLIER = { 1.0, 1.25, 1.5, 1.75 }
+local RECHARGE_SECONDS = { 300, 420, 540, 660 }
+local CONDITION_FLOOR = 0.01
+local VFX_COOLDOWN_MS = 150
+
+local PARTICLES = {
+    "sin_campaign_shield\\sin_campaign_shield_sparks",
+    "sin_campaign_shield\\sin_campaign_shield_distort",
+    "sin_campaign_shield\\sin_campaign_shield_shimmer",
+}
+
+local shield = {
+    granted = false,
+    charge = 1,
+    broken = false,
+}
+
+local last_update = 0
+local next_sync = 0
+local last_vfx = -1000
+local effects = {}
+local broken_sound = nil
+
+local function actor_is_sin()
+    if sin_campaign_story and sin_campaign_story.actor_is_sin then
+        return sin_campaign_story.actor_is_sin()
+    end
+    return false
+end
+
+local function actor_valid()
+    return db and db.actor and db.actor.alive and db.actor:alive()
+end
+
+local function clamp_charge(value)
+    local charge = tonumber(value) or 0
+    if charge < 0 then
+        return 0
+    end
+    if charge > 1 then
+        return 1
+    end
+    return charge
+end
+
+-- Anomaly 1.5.3 exposes gameplay difficulty through these two APIs.
+-- If either is missing, fall back to the Easy timing.
+local function difficulty_index()
+    local n = nil
+    if game_difficulties and game_difficulties.get_game_factor then
+        local ok, value = pcall(game_difficulties.get_game_factor, "type")
+        if ok then
+            n = tonumber(value)
+        end
+    end
+    if not n and alife_storage_manager and alife_storage_manager.get_state then
+        local ok, data = pcall(alife_storage_manager.get_state)
+        local settings = ok and data and data.diff_game or nil
+        if type(settings) == "table" then
+            n = tonumber(settings.type)
+        end
+    end
+    n = math.floor(n or 1)
+    if n < 1 then
+        n = 1
+    end
+    if n > 4 then
+        n = 4
+    end
+    return n
+end
+
+local function is_shield_item(item)
+    return item and item.section and item:section() == SECTION
+end
+
+local function owned_item()
+    if not actor_valid() then
+        return nil
+    end
+    local found = nil
+    local function collect(_, item)
+        if is_shield_item(item) then
+            found = item
+        end
+    end
+    if db.actor.iterate_belt then
+        db.actor:iterate_belt(collect, db.actor)
+    end
+    if not found and db.actor.iterate_inventory then
+        db.actor:iterate_inventory(collect, db.actor)
+    end
+    return found
+end
+
+local function on_belt()
+    if not actor_valid() or not db.actor.iterate_belt then
+        return false
+    end
+    local found = false
+    db.actor:iterate_belt(function(_, item)
+        if is_shield_item(item) then
+            found = true
+        end
+    end, db.actor)
+    return found
+end
+
+local function sync_condition()
+    local item = owned_item()
+    if item and item.set_condition then
+        item:set_condition(math.max(CONDITION_FLOOR, shield.charge))
+    end
+end
+
+local function is_bullet_hit(s_hit)
+    if not s_hit or not s_hit.type or not hit then
+        return false
+    end
+    return s_hit.type == hit.fire_wound or s_hit.type == hit.wound
+end
+
+local function play_hit_effects()
+    local now = time_global and time_global() or 0
+    if now - last_vfx < VFX_COOLDOWN_MS then
+        return
+    end
+    last_vfx = now
+    if not particles_object or not device or not vector then
+        return
+    end
+    local ok_cam, cam = pcall(device)
+    if not ok_cam or not cam or not cam.cam_pos or not cam.cam_dir then
+        return
+    end
+    local eye, direction = cam.cam_pos, cam.cam_dir
+    local pos = vector():set(eye.x + direction.x, eye.y + direction.y - 0.15, eye.z + direction.z)
+    for i = 1, #PARTICLES do
+        local ok, particle = pcall(particles_object, PARTICLES[i])
+        if ok and particle and particle.play_at_pos then
+            particle:play_at_pos(pos)
+            effects[#effects + 1] = { object = particle, expires = now + 2000 }
+        end
+    end
+end
+
+local function play_break_sound()
+    if not sound_object or not actor_valid() then
+        return
+    end
+    local index = math.random(1, 4)
+    local ok, snd = pcall(sound_object, "sin_campaign\\sin_campaign_broken_shield" .. index)
+    if ok and snd then
+        broken_sound = snd
+        broken_sound:play(db.actor, 0, sound_object.s2d)
+        broken_sound.volume = 1.0
+    end
+end
+
+function export_state()
+    return {
+        granted = shield.granted and true or false,
+        charge = clamp_charge(shield.charge),
+        broken = shield.broken and true or false,
+    }
+end
+
+function import_state(saved, granted_fallback)
+    local data = type(saved) == "table" and saved or {}
+    shield.granted = data.granted == true or granted_fallback == true
+    if data.charge ~= nil then
+        shield.charge = clamp_charge(data.charge)
+    elseif shield.granted then
+        -- Older v0.1 saves granted a passive shield with no charge field.
+        shield.charge = 1
+    else
+        shield.charge = 1
+    end
+    shield.broken = data.broken == true
+    if shield.charge >= 1 then
+        shield.charge = 1
+        shield.broken = false
+    end
+    last_update = 0
+    next_sync = 0
+    last_vfx = -1000
+    effects = {}
+    broken_sound = nil
+end
+
+function on_granted()
+    shield.granted = true
+    shield.charge = 1
+    shield.broken = false
+    sync_condition()
+end
+
+local function actor_on_before_hit(s_hit, bone_id, flags)
+    if not actor_is_sin() or not shield.granted then
+        return
+    end
+    if shield.broken or shield.charge <= 0 then
+        return
+    end
+    if not on_belt() then
+        return
+    end
+    if not is_bullet_hit(s_hit) or not s_hit.power or s_hit.power <= 0 then
+        return
+    end
+
+    local incoming = s_hit.power
+    local drain = math.min(1, incoming * DRAIN_PER_POWER * DRAIN_MULTIPLIER[difficulty_index()])
+    shield.charge = clamp_charge(shield.charge - drain)
+    s_hit.power = incoming * (1 - ABSORB_FRACTION)
+    play_hit_effects()
+    if shield.charge <= 0 then
+        shield.charge = 0
+        shield.broken = true
+        play_break_sound()
+    end
+    sync_condition()
+end
+
+local function actor_on_update()
+    if not actor_valid() then
+        return
+    end
+    local now = time_global and time_global() or 0
+    local delta = 0
+    if last_update > 0 then
+        delta = (now - last_update) / 1000
+        if delta < 0 then
+            delta = 0
+        elseif delta > 2 then
+            delta = 2
+        end
+    end
+    last_update = now
+
+    for i = #effects, 1, -1 do
+        if now >= effects[i].expires then
+            table.remove(effects, i)
+        end
+    end
+
+    if not actor_is_sin() or not shield.granted then
+        return
+    end
+
+    local item = owned_item()
+    if item and shield.charge < 1 and delta > 0 then
+        -- Recharge while the item stays in the actor inventory, including the belt.
+        -- The player does not have to move it into the backpack.
+        shield.charge = clamp_charge(shield.charge + delta / RECHARGE_SECONDS[difficulty_index()])
+        if shield.charge >= 1 then
+            shield.charge = 1
+            shield.broken = false
+        end
+    end
+
+    if now >= next_sync then
+        next_sync = now + 250
+        sync_condition()
+    end
+end
+
+local function actor_on_first_update()
+    last_update = time_global and time_global() or 0
+    if actor_is_sin() and shield.granted then
+        sync_condition()
+    end
+end
+
+local function before_move(flags, npc_id, item, mode)
+    if not is_shield_item(item) or not flags then
+        return
+    end
+    if mode == "loot" or mode == "trade" then
+        flags.ret_value = false
+    end
+end
+
+function on_game_start()
+    RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)
+    RegisterScriptCallback("actor_on_update", actor_on_update)
+    RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+    RegisterScriptCallback("ActorMenu_on_item_before_move", before_move)
+end

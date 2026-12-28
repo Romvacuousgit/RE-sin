@@ -12,6 +12,48 @@ It does **not** require GAMMA, Re:Done, or Expanded & Fixed Maps. It is written 
 
 Install the packaged zip through Mod Organizer 2. The archive contains `gamedata/` at the root.
 
+## Requirements, load order, and conflicts
+
+This build is meant to be packaged and shared. It should run on other players' Anomaly installs, not only one machine.
+
+**Required**
+- S.T.A.L.K.E.R. Anomaly 1.5.3
+- Community Modded Exes with DLTX and DXML (themrdemonized / xray-monolith lineage)
+- Mod Organizer 2, or an equivalent virtual `gamedata` overlay
+
+**Not required**
+- GAMMA, Re:Done, Expanded & Fixed Maps, ZTC, or any other addon
+
+**Load order**
+- Enable this mod after the base Anomaly `gamedata`.
+- It only adds prefixed files and DLTX/DXML registrations. It does not replace vanilla files, so it can sit above or below most other additive addons.
+- If another addon also appends the same `![dialogs]`, `![profiles]`, `![info_portions]`, or `![story_ids]` lists, both appends should survive. Confirm the other addon does not occupy story IDs `64110`–`64119`.
+
+**Known conflicts and interactions**
+- Any addon that ships a file with the same relative path as one of this mod's files will hide one of them in MO2. Keep this mod's filenames unique.
+- `actor_on_before_hit` is shared. GAMMA Actor Damage Balancer and similar addons also scale `s_hit.power` on that callback. The shield still reduces bullet damage, but the final number depends on callback order. This mod does not wrap or replace those addons.
+- Removing the mod from a save that already spawned campaign NPCs or granted `af_sin_campaign_shield` can leave that save referencing missing custom objects. Test on a throwaway save. Uninstalling the mod does not edit the game installation; leftover references live only in saves that used the mod.
+
+## Hooks and uninstall safety
+
+The mod does not write `user.ltx`, MCM, console settings, or any file outside its own package. It does not wrap native modules. Removing the MO2 mod removes its files. Nothing it does should keep the installation broken after uninstall.
+
+Runtime hooks, all additive and gone when the mod is disabled:
+
+| Hook | Purpose |
+| --- | --- |
+| DLTX `mod_system_sin_campaign.ltx` | Appends campaign dialog, profile, and info-portion files |
+| DLTX `mod_game_story_ids_sin_campaign.ltx` | Appends story IDs `64110`–`64119` |
+| DLTX `mod_spawn_sections_sin_campaign.ltx` | Adds campaign NPC spawn sections |
+| `items_sin_campaign.ltx`, `squad_descr_sin_campaign.ltx`, `tm_sin_campaign.ltx` | Auto-included new item, squad, and task files |
+| `on_xml_read` | Exact filename match only; vanilla XML is not mutated |
+| `on_specific_character_dialog_list` | Adds campaign dialog IDs to listed profiles |
+| `save_state` / `load_state` | Stores `mdata.sin_campaign` inside the save |
+| `actor_on_first_update` / `actor_on_update` / `on_game_load` | Sin-only story start, spawn retry, shield recharge |
+| `actor_on_before_hit` | Reduces bullet damage while the charged shield is on the belt |
+| `ActorMenu_on_item_before_move` | Blocks trading or looting the quest shield |
+| `task_functor` / `task_status_functor` keys | Adds campaign task functors without shipping vanilla task scripts |
+
 ## Core lore (locked)
 
 Sin (`greh` / `actor_greh`) are **not** brainwashed by the C-Consciousness. Monolith are.
@@ -24,7 +66,8 @@ Sin are the pre-Zone office workers and engineers who created the Zone and the C
 2. **Sin–Monolith reverence hook.** Playing as Sin grants `sin_campaign_monolith_revered`. Charon, Rabbit, Eidolon, and standard Monolith task givers receive extra reverent dialog branches. Vanilla quests and maps stay the same. Non-Sin dialog paths stay untouched.
 3. **Act 1 — Mission 1: The Beckoning.** A new or existing Sin save that has not started Act 1 hears a Wish-Granter-style cue, writes a personal PDA note, and is sent to Chernobog under the Generators.
 4. **Act 1 — Mission 2: Among Brothers.** The player meets Stribog, Dazhbog, Lekobog, and Kormobog at the Hospital hub. After all four meetings, Act 1 ends and Stribog unlocks a placeholder Act 2 briefing.
-5. **Static checks, packaging, and docs.** ENG/RUS string tables stay in sync. `tools/check_skeleton.py` remains the static-check entry point.
+5. **Rechargeable Sin shield.** Chernobog still grants `af_sin_campaign_shield`. While it is on the belt and charged, it absorbs about 70% of bullet damage. Charge drains as it absorbs, then recharges on its own. A full drain breaks the shield until it is fully charged again. The item is a non-tradable quest item, and its condition shows the remaining charge.
+6. **Static checks, packaging, and docs.** ENG/RUS string tables stay in sync. `tools/check_skeleton.py` remains the static-check entry point.
 
 Placeholder dialogue and journal strings are marked `<!-- PLACEHOLDER: Astra creative pass -->` so the writer can replace the text without touching IDs.
 
@@ -43,6 +86,8 @@ The old archive `RE_Sin_1.0.25_MO2.zip` is preserved in git history on `main`. I
 - No `level.ai` or `level.spawn` overrides.
 - No `sim:release`, `destroy_object`, or per-update NPC position locking.
 - Script callbacks return early unless the actor is Sin (`greh` / `actor_greh`).
+- No writes to `user.ltx`, MCM, console settings, or the filesystem.
+- No wrapping or replacement of shared game scripts.
 
 ## Verified Anomaly 1.5.3 IDs
 
@@ -102,7 +147,8 @@ Hospital hub: `l11_hospital` / `katacomb_smart_terrain`.
 ```
 gamedata/
   configs/
-    mod_system_sin_campaign.ltx                 DLTX registration + Sin shield artifact
+    mod_system_sin_campaign.ltx                 DLTX registration
+    items/items/items_sin_campaign.ltx          Rechargeable Sin shield item
     mod_game_story_ids_sin_campaign.ltx         DLTX story IDs
     creatures/mod_spawn_sections_sin_campaign.ltx
     scripts/sin_campaign/*.ltx                  Hub and Chernobog post logic
@@ -119,7 +165,10 @@ gamedata/
     sin_campaign_story.script
     sin_campaign_dialogue.script
     sin_campaign_hub.script
+    sin_campaign_shield.script
     modxml_sin_campaign.script
+  particles/sin_campaign_shield/                Optional hit particles
+  sounds/sin_campaign/                          Optional break sounds
 tools/
   check_skeleton.py
   package_mo2.py
@@ -159,6 +208,7 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 - [ ] A new Sin game waits briefly, plays the Wish Granter cue, and writes a **player** PDA note about a voice under the Generators. The PDA header is translated text, not a raw string key.
 - [ ] *The Beckoning* appears as a storyline task and points at campaign Chernobog, including while he is offline.
 - [ ] Talking to campaign Chernobog at the Generators lab entrance explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*.
+- [ ] With the shield on the belt, bullet hits are reduced and the item condition falls. The shield recharges on the belt without being moved to the backpack. A full drain stops blocking until the condition returns to full. Save/load keeps charge and broken state. The shield cannot be traded.
 - [ ] Hospital hub NPCs appear at their posts, survive local fighting, and stay talkable without teleport locking.
 - [ ] Kormobog can sell food. Dazhbog and Lekobog do not open mechanic or medic services.
 - [ ] Meeting Stribog, Dazhbog, Lekobog, and Kormobog updates the task text and completes Act 1.
@@ -167,6 +217,24 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 - [ ] Save, quit, and reload mid-Act 1: tasks, info portions, shield, and met flags persist and do not duplicate.
 - [ ] Existing Sin saves that already started Act 1 do not replay the opening cue.
 
+## Shield tuning
+
+`sin_campaign_shield.script` keeps the RE:Sin Cicatrix timing as named constants:
+
+| Setting | Value |
+| --- | --- |
+| Bullet absorption | 70% (`s_hit.power` becomes 30% of incoming) |
+| Drain | incoming power × `0.216` × difficulty multiplier |
+| Drain multipliers | Easy 1.00, Medium 1.25, Hard 1.50, fourth setting 1.75 |
+| Full recharge | 300 / 420 / 540 / 660 seconds of active time |
+| Difficulty APIs | `game_difficulties.get_game_factor("type")`, with `alife_storage_manager.get_state().diff_game.type` as fallback. Both exist in Anomaly 1.5.3. If neither is available, Easy timing is used. |
+
+The shield starts fully charged when Chernobog grants it. It recharges while the actor owns it, including while it stays on the belt. Partial drain keeps blocking. A full drain sets the broken state, and blocking returns only at full charge.
+
+Damage is intercepted with the Modded Exes callback `actor_on_before_hit(s_hit, bone_id, flags)`. The handler checks Sin, belt, charge, and bullet hit types (`hit.fire_wound` or `hit.wound`), then lowers `s_hit.power`. It does not wrap GAMMA damage scripts or vanilla artefact code.
+
+Hit particles and break sounds were copied from the RE:Sin / ZTC Cicatrix assets and renamed under the `sin_campaign` prefix. They use vanilla Anomaly particle textures (`pfx\pfx_sparks`, `pfx\pfx_dist8`, `pfx\pfx_anomaly_2`). Credit and permissions for those RE:Sin / ZTC effects must be checked before any public release.
+
 ## Version
 
-v0.1 — Sin-only Act 1 opening, Monolith reverence hook, Hospital hub, static checks, and MO2 packaging.
+v0.1 — Sin-only Act 1 opening, Monolith reverence hook, Hospital hub, rechargeable shield, static checks, and MO2 packaging.

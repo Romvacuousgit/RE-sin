@@ -19,46 +19,5 @@
 ![info_portions]
 >files                                   = info_sin_campaign
 
-; -----------------------------------------------------------------------------
-; Sin shield artifact — self-contained section, inherits af_base.
-; No global damage or tooltip patches.
-; -----------------------------------------------------------------------------
-[af_sin_campaign_shield]:af_base
-$spawn                                   = "artefacts\sin_campaign_shield"
-kind                                     = i_arty
-class                                    = ARTEFACT
-visual                                   = dynamics\artefacts\af_medusa.ogf
-description                              = sin_campaign_af_shield_descr
-inv_name                                 = sin_campaign_af_shield_name
-inv_name_short                           = sin_campaign_af_shield_name
-inv_weight                               = 1.15
-inv_grid_x                               = 20
-inv_grid_y                               = 70
-cost                                     = 18500
-jump_height                              = .4
-particles                                = artefact\af_gravi_idle
-det_show_particles                       = artefact\af_gravi_show
-det_hide_particles                       = artefact\af_gravi_hide
-af_rank                                  = 1
-lights_enabled                           = true
-trail_light_color                        = 0.45, 0.15, 0.12
-trail_light_range                        = 1.6
-hit_absorbation_sect                     = af_sin_campaign_shield_absorbation
-health_restore_speed                     = 0.00004
-radiation_restore_speed                  = -0.0008
-bleeding_restore_speed                   = 0.0004
-power_restore_speed                      = 0.0002
-additional_inventory_weight              = 2
-additional_inventory_weight2             = 2
-tier                                     = 2
-
-[af_sin_campaign_shield_absorbation]:af_base_absorbation
-burn_immunity                            = 0.012
-strike_immunity                          = 0.012
-shock_immunity                           = 0.012
-wound_immunity                           = 0.012
-radiation_immunity                       = 0.012
-telepatic_immunity                       = 0.012
-chemical_burn_immunity                   = 0.012
-explosion_immunity                       = 0.012
-fire_wound_immunity                      = 0.012
+; The shield item itself lives in configs/items/items/items_sin_campaign.ltx,
+; which Anomaly auto-includes through items_*.ltx.

@@ -142,6 +142,7 @@ function save_state(data)
         hospital_given = state.hospital_given and true or false,
         shield_granted = state.shield_granted and true or false,
         npc_ids = copy_npc_ids(state.npc_ids),
+        shield = sin_campaign_shield and sin_campaign_shield.export_state and sin_campaign_shield.export_state() or nil,
     }
 end
 
@@ -150,6 +151,9 @@ function load_state(data)
     local saved = m_data and m_data[SAVE_KEY] or nil
     if type(saved) ~= "table" then
         state = default_state()
+        if sin_campaign_shield and sin_campaign_shield.import_state then
+            sin_campaign_shield.import_state(nil, false)
+        end
         return
     end
     state = {
@@ -160,6 +164,9 @@ function load_state(data)
         shield_granted = saved.shield_granted and true or false,
         npc_ids = copy_npc_ids(saved.npc_ids),
     }
+    if sin_campaign_shield and sin_campaign_shield.import_state then
+        sin_campaign_shield.import_state(saved.shield, state.shield_granted)
+    end
 end
 
 function remember_npc_id(key, npc_id)
@@ -298,6 +305,9 @@ function grant_shield()
         alife_create_item("af_sin_campaign_shield", db.actor)
         state.shield_granted = true
         give_info(INFO.shield)
+        if sin_campaign_shield and sin_campaign_shield.on_granted then
+            sin_campaign_shield.on_granted()
+        end
     end
 end
 
@@ -553,6 +563,12 @@ local function restore_progress_from_info()
     end
     if has_info(INFO.shield) then
         state.shield_granted = true
+        if sin_campaign_shield and sin_campaign_shield.import_state then
+            local exported = sin_campaign_shield.export_state and sin_campaign_shield.export_state() or nil
+            if not exported or not exported.granted then
+                sin_campaign_shield.import_state(exported, true)
+            end
+        end
     end
 end
 

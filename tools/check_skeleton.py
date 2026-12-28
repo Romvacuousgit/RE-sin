@@ -21,6 +21,7 @@ PREFIX = "sin_campaign"
 
 REQUIRED_FILES = [
     GAMEDATA / "configs" / "mod_system_sin_campaign.ltx",
+    GAMEDATA / "configs" / "items" / "items" / "items_sin_campaign.ltx",
     GAMEDATA / "configs" / "mod_game_story_ids_sin_campaign.ltx",
     GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx",
     GAMEDATA / "configs" / "misc" / "squad_descr" / "squad_descr_sin_campaign.ltx",
@@ -41,6 +42,14 @@ REQUIRED_FILES = [
     GAMEDATA / "scripts" / "sin_campaign_dialogue.script",
     GAMEDATA / "scripts" / "modxml_sin_campaign.script",
     GAMEDATA / "scripts" / "sin_campaign_hub.script",
+    GAMEDATA / "scripts" / "sin_campaign_shield.script",
+    GAMEDATA / "particles" / "sin_campaign_shield" / "sin_campaign_shield_sparks.pe",
+    GAMEDATA / "particles" / "sin_campaign_shield" / "sin_campaign_shield_distort.pe",
+    GAMEDATA / "particles" / "sin_campaign_shield" / "sin_campaign_shield_shimmer.pe",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield1.ogg",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield2.ogg",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield3.ogg",
+    GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield4.ogg",
     GAMEDATA / "textures" / ".gitkeep",
     GAMEDATA / "sounds" / ".gitkeep",
     ROOT / "tools" / "check_skeleton.py",
@@ -124,6 +133,13 @@ FORBIDDEN_SCRIPT_PATTERNS = [
         re.compile(r"""find\(\s*['"]\*gameplay"""),
         "wildcard gameplay filename matching is forbidden",
     ),
+    (re.compile(r"\bio\.open\b"), "filesystem writes via io.open are forbidden"),
+    (re.compile(r"\bexec_console_cmd\b"), "console commands that change settings are forbidden"),
+    (re.compile(r"user\.ltx"), "user.ltx writes are forbidden"),
+    (re.compile(r"\bgetFS\b"), "filesystem API writes are forbidden"),
+    (re.compile(r"ui_mcm|axr_options"), "MCM / options writes are forbidden"),
+    (re.compile(r"grok_actor_damage_balancer"), "GAMMA damage-balancer wrapping is forbidden"),
+    (re.compile(r"ui_item\.build_desc_header\s*="), "global tooltip wrapping is forbidden"),
 ]
 
 
@@ -463,8 +479,18 @@ def check_ltx_files(errors: list[str]) -> None:
             fail(errors, "mod_system_sin_campaign.ltx must register profiles via DLTX ![profiles]")
         if "info_sin_campaign" not in text:
             fail(errors, "mod_system_sin_campaign.ltx must register info_sin_campaign")
+        if "[af_sin_campaign_shield]" in text:
+            fail(errors, "mod_system_sin_campaign.ltx must not define the shield item; use items_sin_campaign.ltx")
+
+    items = GAMEDATA / "configs" / "items" / "items" / "items_sin_campaign.ltx"
+    if items.exists():
+        text = items.read_text(encoding="utf-8")
         if "[af_sin_campaign_shield]" not in text:
-            fail(errors, "mod_system_sin_campaign.ltx must define [af_sin_campaign_shield]")
+            fail(errors, "items_sin_campaign.ltx must define [af_sin_campaign_shield]")
+        if "quest_item" not in text or "can_trade" not in text:
+            fail(errors, "items_sin_campaign.ltx shield must be a non-tradable quest item")
+        if "use_condition" not in text:
+            fail(errors, "items_sin_campaign.ltx shield must show charge through item condition")
 
     tasks = GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx"
     if tasks.exists():
@@ -651,6 +677,18 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_hub.script must pin squads with scripted_target")
         if "actor_on_update" in text:
             fail(errors, "sin_campaign_hub.script must not run hub work on actor_on_update")
+
+    shield = GAMEDATA / "scripts" / "sin_campaign_shield.script"
+    if shield.exists():
+        text = shield.read_text(encoding="utf-8")
+        if "actor_on_before_hit" not in text:
+            fail(errors, "sin_campaign_shield.script must intercept damage with actor_on_before_hit")
+        if "af_sin_campaign_shield" not in text:
+            fail(errors, "sin_campaign_shield.script must target af_sin_campaign_shield")
+        if "get_game_factor" not in text:
+            fail(errors, "sin_campaign_shield.script must read difficulty through game_difficulties.get_game_factor")
+        if "0.70" not in text and "0.7" not in text:
+            fail(errors, "sin_campaign_shield.script must absorb about 70% of bullet damage")
 
 
 def check_dxml_and_containment(errors: list[str]) -> None:
