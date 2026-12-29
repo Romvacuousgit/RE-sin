@@ -227,8 +227,8 @@ if not load_script("modxml_sin_campaign.script") then
     os.exit(1)
 end
 
-if not modxml_sin_campaign or not modxml_sin_campaign.on_xml_read then
-    fail("modxml_sin_campaign must define on_xml_read for the brother map spot")
+if modxml_sin_campaign and modxml_sin_campaign.on_xml_read then
+    fail("modxml_sin_campaign still defines on_xml_read")
 end
 
 local ok, err = pcall(function()
@@ -301,16 +301,15 @@ local dialog_list = {
         dialogs[#dialogs + 1] = id
     end,
 }
--- Campaign dialog lists are hardcoded on character_desc. Monolith hooks remain.
-fire("on_specific_character_dialog_list", "lider_monolith_haron", dialog_list)
+fire("on_specific_character_dialog_list", "sin_campaign_chernobog", dialog_list)
 local saw_intro = false
 for i = 1, #dialogs do
-    if dialogs[i] == "sin_campaign_monolith_charon_revered" then
+    if dialogs[i] == "sin_campaign_chernobog_act1_intro" then
         saw_intro = true
     end
 end
 if not saw_intro then
-    fail("on_game_start did not attach the Monolith reverent dialog")
+    fail("on_game_start did not attach campaign dialogs")
 end
 
 local vanilla_dialogs = { "actor_break_dialog" }

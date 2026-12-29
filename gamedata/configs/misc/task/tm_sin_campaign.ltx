@@ -1,25 +1,32 @@
 ; =============================================================================
 ; Sin Campaign — storyline tasks (v0.1)
-; Original RE:Sin 1.0.66 Beckoning / Among Brothers definitions.
+;
 ; Anomaly auto-includes configs/misc/task/tm_*.ltx from task_manager.ltx.
+; Functors are registered additively onto task_functor / task_status_functor.
 ; =============================================================================
 
-[sin_campaign_beckoning]
-icon                                     = ui_inGame2_Laboratoriya_X8
+[sin_campaign_act1_beckoning]
+icon                                     = ui_inGame2_PD_Otmecheniy_zonoy
 storyline                                = true
-prior                                    = 200
-title                                    = sc_beckon_title
-descr                                    = sc_beckon_received
-descr_functor                            = sin_campaign_description
-target_functor                           = sin_campaign_entrance
-status_functor                           = sin_campaign_beckoning
+prior                                    = 210
+title                                    = sin_campaign_act1_beckoning_title
+title_functor                            = sin_campaign_beckoning_title
+descr                                    = sin_campaign_act1_beckoning_descr
+descr_functor                            = sin_campaign_beckoning_descr
+target                                   = sin_campaign_chernobog
+target_functor                           = sin_campaign_beckoning_target
+status_functor                           = sin_campaign_beckoning_status
+condlist_0                               = {+sin_campaign_act1_beckoning_done} complete
 
-[sin_campaign_brothers]
-icon                                     = ui_inGame2_PD_Diplomat
+[sin_campaign_act1_hospital]
+icon                                     = ui_inGame2_PD_Lider
 storyline                                = true
-prior                                    = 195
-title                                    = sc_brothers_title
-descr                                    = sc_brothers_received
-descr_functor                            = sin_campaign_description
-target_functor                           = sin_campaign_brothers
-status_functor                           = sin_campaign_brothers
+prior                                    = 209
+title                                    = sin_campaign_act1_hospital_title
+title_functor                            = sin_campaign_hospital_title
+descr                                    = sin_campaign_act1_hospital_descr
+descr_functor                            = sin_campaign_hospital_descr
+target                                   = katacomb_smart_terrain
+target_functor                           = sin_campaign_hospital_target
+status_functor                           = sin_campaign_hospital_status
+condlist_0                               = {+sin_campaign_act1_hospital_done} complete

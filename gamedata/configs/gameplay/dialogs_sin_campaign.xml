@@ -1,321 +1,210 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Original RE:Sin 1.0.66 dialogue trees, registered through DLTX.
-  Function names are remapped onto sin_campaign_dialogue. Wording and tree
-  structure are unchanged. The disabled recruit dialog is omitted.
+  Sin Campaign dialogs (v0.1).
+  Registered through DLTX. Live dialog IDs use the sin_campaign prefix.
+  Placeholder lines are marked for Astra's creative pass.
 -->
 <game_dialogs>
-<dialog id="sin_cicatrix_chern_start">
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_c1</text>
-        <script_text>sin_campaign_dialogue.chern_start_text</script_text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_initiation">
-    <precondition>sin_campaign_dialogue.can_receive</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_c1_a</text>
-        <next>10</next>
-      </phrase>
-      <phrase id="10">
-        <text>sc_c2</text>
-        <next>11</next>
-        <next>13</next>
-        <next>18</next>
-      </phrase>
-      <phrase id="11">
-        <text>sc_c2_a</text>
-        <next>12</next>
-      </phrase>
-      <phrase id="12">
-        <text>sc_c2_demand_npc</text>
-        <next>13</next>
-        <next>18</next>
-      </phrase>
-      <phrase id="13">
-        <text>sc_c2_b</text>
-        <next>14</next>
-      </phrase>
-      <phrase id="14">
-        <text>sc_c3_and_c4</text>
-        <action>sin_campaign_dialogue.receive</action>
-        <next>21</next>
-        <next>23</next>
-      </phrase>
-      <phrase id="18">
-        <text>sc_c2_c</text>
-        <next>19</next>
-      </phrase>
-      <phrase id="19">
-        <text>sc_c2_later_npc</text>
-      </phrase>
-      <phrase id="21">
-        <text>sc_c4_a</text>
-        <next>22</next>
-      </phrase>
-      <phrase id="22">
-        <text>sc_c4_where_npc</text>
-        <next>23</next>
-      </phrase>
-      <phrase id="23">
-        <text>sc_c4_b</text>
-        <next>24</next>
-      </phrase>
-      <phrase id="24">
-        <text>sc_c4_go_npc</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_chern_question">
-    <precondition>sin_campaign_dialogue.can_receive</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_c1_b</text>
-        <next>10</next>
-      </phrase>
-      <phrase id="10">
-        <text>sc_c2</text>
-        <next>11</next>
-        <next>13</next>
-        <next>18</next>
-      </phrase>
-      <phrase id="11">
-        <text>sc_c2_a</text>
-        <next>12</next>
-      </phrase>
-      <phrase id="12">
-        <text>sc_c2_demand_npc</text>
-        <next>13</next>
-        <next>18</next>
-      </phrase>
-      <phrase id="13">
-        <text>sc_c2_b</text>
-        <next>14</next>
-      </phrase>
-      <phrase id="14">
-        <text>sc_c3_and_c4</text>
-        <action>sin_campaign_dialogue.receive</action>
-        <next>21</next>
-        <next>23</next>
-      </phrase>
-      <phrase id="18">
-        <text>sc_c2_c</text>
-        <next>19</next>
-      </phrase>
-      <phrase id="19">
-        <text>sc_c2_later_npc</text>
-      </phrase>
-      <phrase id="21">
-        <text>sc_c4_a</text>
-        <next>22</next>
-      </phrase>
-      <phrase id="22">
-        <text>sc_c4_where_npc</text>
-        <next>23</next>
-      </phrase>
-      <phrase id="23">
-        <text>sc_c4_b</text>
-        <next>24</next>
-      </phrase>
-      <phrase id="24">
-        <text>sc_c4_go_npc</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_chern_later">
-    <precondition>sin_campaign_dialogue.can_receive</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_c1_c</text>
-        <next>1</next>
-      </phrase>
-      <phrase id="1">
-        <text>sc_c1_later_npc</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_stribog_start">
-    <phrase_list>
-      <phrase id="0">
-        <text>red_greh_trader_start_dialog_0</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_stribog_meeting">
-    <precondition>sin_campaign_dialogue.first_stribog</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_s1_a</text>
-        <next>1</next>
-      </phrase>
-      <phrase id="1">
-        <text>sc_s2</text>
-        <action>sin_campaign_dialogue.met_stribog</action>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_dazhbog_start">
-    <phrase_list>
-      <phrase id="0">
-        <text>red_greh_tech_start_dialog_0</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_dazhbog_meeting">
-    <precondition>sin_campaign_dialogue.first_dazhbog</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_d1_a</text>
-        <next>1</next>
-      </phrase>
-      <phrase id="1">
-        <text>sc_d2</text>
-        <action>sin_campaign_dialogue.met_dazhbog</action>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_stribog_intro">
-    <precondition>sin_campaign_dialogue.can_stribog</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_s2_a</text>
-        <next>103</next>
-      </phrase>
-      <phrase id="103">
-        <text>sc_s3_local</text>
-        <next>104</next>
-        <next>106</next>
-      </phrase>
-      <phrase id="104">
-        <text>sc_s3_a</text>
-        <action>sin_campaign_dialogue.prepare_stribog_work</action>
-        <next>1000</next>
-      </phrase>
-      <phrase id="106">
-        <text>sc_s3_c</text>
-        <action>dialogs.break_dialog</action>
-      </phrase>
-      <phrase id="1000">
-        <text>st_no_available_task</text>
-        <script_text>sin_campaign_dialogue.work_offer</script_text>
-        <next>1001</next>
-        <next>1003</next>
-        <next>1005</next>
-      </phrase>
-      <phrase id="1001">
-        <text>st_drx_sl_accept_task</text>
-        <precondition>dialogs.not_task_is_fetch_task</precondition>
-        <action>sin_campaign_dialogue.accept_offer</action>
-        <next>1002</next>
-        <precondition>sin_campaign_dialogue.offer_available</precondition>
-      </phrase>
-      <phrase id="1002">
-        <text>st_drx_sl_task_accepted</text>
-      </phrase>
-      <phrase id="1003">
-        <text>st_drx_sl_accept_task</text>
-        <precondition>dialogs.task_is_fetch_task</precondition>
-        <next>1004</next>
-        <precondition>sin_campaign_dialogue.offer_available</precondition>
-      </phrase>
-      <phrase id="1004">
-        <text>st_no_available_task</text>
-        <script_text>dialogs.drx_sl_text_fetch_task</script_text>
-        <action>sin_campaign_dialogue.accept_offer</action>
-      </phrase>
-      <phrase id="1005">
-        <text>dm_universal_actor_exit</text>
-        <action>sin_campaign_dialogue.decline_work</action>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_dazhbog_intro">
-    <precondition>sin_campaign_dialogue.can_dazhbog</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_d2_a</text>
-        <next>204</next>
-      </phrase>
-      <phrase id="204">
-        <text>red_greh_tech_st_1</text>
-        <next>207</next>
-      </phrase>
-      <phrase id="207">
-        <text>sc_d3_c</text>
-        <action>dialogs.break_dialog</action>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_dazhbog_work">
-    <precondition>sin_campaign_dialogue.can_dazhbog</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <text>sc_d_assignment</text>
-        <action>sin_campaign_dialogue.prepare_dazhbog_work</action>
-        <next>1400</next>
-      </phrase>
-      <phrase id="1400">
-        <text>st_no_available_task</text>
-        <script_text>sin_campaign_dialogue.work_offer</script_text>
-        <next>1401</next>
-        <next>1403</next>
-        <next>1405</next>
-      </phrase>
-      <phrase id="1401">
-        <text>st_drx_sl_accept_task</text>
-        <precondition>dialogs.not_task_is_fetch_task</precondition>
-        <action>sin_campaign_dialogue.accept_offer</action>
-        <next>1402</next>
-        <precondition>sin_campaign_dialogue.offer_available</precondition>
-      </phrase>
-      <phrase id="1402">
-        <text>st_drx_sl_task_accepted</text>
-      </phrase>
-      <phrase id="1403">
-        <text>st_drx_sl_accept_task</text>
-        <precondition>dialogs.task_is_fetch_task</precondition>
-        <next>1404</next>
-        <precondition>sin_campaign_dialogue.offer_available</precondition>
-      </phrase>
-      <phrase id="1404">
-        <text>st_no_available_task</text>
-        <script_text>dialogs.drx_sl_text_fetch_task</script_text>
-        <action>sin_campaign_dialogue.accept_offer</action>
-      </phrase>
-      <phrase id="1405">
-        <text>dm_universal_actor_exit</text>
-        <action>sin_campaign_dialogue.decline_work</action>
-      </phrase>
-    </phrase_list>
-  </dialog>
-  <dialog id="sin_cicatrix_dazhbog_tools">
-    <precondition>sin_campaign_dialogue.can_dazhbog</precondition>
-    <init_func>sin_campaign_dialogue.init_tools</init_func>
-  </dialog>
 
-  <dialog id="re_sin_hub_greeting">
+  <!-- Chernobog Act 1 initiation -->
+  <dialog id="sin_campaign_chernobog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_chernobog_act1</precondition>
     <phrase_list>
       <phrase id="0">
-        <text>re_sin_hub_hello</text>
-        <script_text>sin_campaign_dialogue.greeting</script_text>
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_1</text>
+        <next>2</next>
+      </phrase>
+      <phrase id="2">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_2</text>
+        <next>3</next>
+      </phrase>
+      <phrase id="3">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_3</text>
+        <next>4</next>
+      </phrase>
+      <phrase id="4">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_act1_4</text>
+        <action>sin_campaign_dialogue.complete_chernobog_act1</action>
       </phrase>
     </phrase_list>
   </dialog>
 
-  <!-- Monolith reverent variants stay registered. They do nothing unless
-       sin_campaign_monolith_revered is granted. The original Act 1 flow does
-       not grant that info portion. -->
+  <dialog id="sin_campaign_chernobog_act1_repeat">
+    <precondition>sin_campaign_dialogue.can_chernobog_repeat</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_chernobog_repeat_0</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <!-- Hospital brothers -->
+  <dialog id="sin_campaign_stribog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_stribog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_stribog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_stribog_hub">
+    <precondition>sin_campaign_dialogue.can_stribog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_stribog_act2_briefing">
+    <precondition>sin_campaign_dialogue.can_stribog_act2_briefing</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_act2_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_act2_1</text>
+        <next>2</next>
+      </phrase>
+      <phrase id="2">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_stribog_act2_2</text>
+        <action>sin_campaign_dialogue.hear_act2_briefing</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_dazhbog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_dazhbog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_dazhbog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_dazhbog_hub">
+    <precondition>sin_campaign_dialogue.can_dazhbog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_dazhbog_tools_gated">
+    <precondition>sin_campaign_dialogue.can_dazhbog_tools_gated</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_dazhbog_tools_gated_0</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_lekobog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_lekobog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_lekobog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_lekobog_hub">
+    <precondition>sin_campaign_dialogue.can_lekobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_lekobog_tools_gated">
+    <precondition>sin_campaign_dialogue.can_lekobog_tools_gated</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_lekobog_tools_gated_0</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_kormobog_act1_intro">
+    <precondition>sin_campaign_dialogue.can_kormobog_intro</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_kormobog_intro_0</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_kormobog_intro_1</text>
+        <action>sin_campaign_dialogue.meet_kormobog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <dialog id="sin_campaign_kormobog_hub">
+    <precondition>sin_campaign_dialogue.can_kormobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
+        <text>sin_campaign_kormobog_greeting</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <!-- Monolith reverent variants. Added only through per-profile DXML hooks. -->
   <dialog id="sin_campaign_monolith_charon_revered">
     <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_charon_0</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_charon_1</text>
       </phrase>
     </phrase_list>
@@ -325,10 +214,12 @@
     <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_rabbit_0</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_rabbit_1</text>
       </phrase>
     </phrase_list>
@@ -338,10 +229,12 @@
     <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_eidolon_0</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_eidolon_1</text>
       </phrase>
     </phrase_list>
@@ -351,10 +244,12 @@
     <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_taskgiver_0</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
+        <!-- PLACEHOLDER: Astra creative pass -->
         <text>sin_campaign_monolith_taskgiver_1</text>
       </phrase>
     </phrase_list>
