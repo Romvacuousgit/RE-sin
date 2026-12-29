@@ -1,32 +1,41 @@
 -- Sin Campaign hub trade, loans, PDA sale, and mechanic-tutorial detection.
--- Reads installed trader configs through the virtual file system.
--- Derived configs are hub-only. Shared trader INI objects are not mutated.
-
-local SAVE_KEY = "sin_campaign_trade"
+-- Installed trader configs are read through the virtual file system.
+-- Derived configs stay hub-only. Shared trader INI objects are not mutated.
+--
+-- trade_manager keeps its config cache private and discounts read that cache
+-- directly. Hub NPCs therefore use a gated adapter: vanilla NPCs still call
+-- the original trade_manager functions, and only sin_campaign trade files
+-- are served from the derived ini.
 
 local HUB = {
     dazhbog = {
         profile = "sin_campaign_dazhbog",
         cfg = "items\\trade\\trade_sin_campaign_sidorovich.ltx",
+        source = "items\\trade\\trade_stalker_sidorovich.ltx",
         kind = "dazhbog",
     },
     lekobog = {
         profile = "sin_campaign_lekobog",
         cfg = "items\\trade\\trade_sin_campaign_trade_generic_medic.ltx",
+        source = "items\\trade\\trade_generic_medic.ltx",
         kind = "medic",
     },
     kormobog = {
         profile = "sin_campaign_kormobog",
         cfg = "items\\trade\\trade_sin_campaign_kormobog.ltx",
+        source = "items\\trade\\trade_generic_barman.ltx",
         kind = "barman",
     },
 }
 
 local derived = {}
+local derived_text = {}
 local debt = 0
 local last_pda_speech = ""
 local mechanic_tutorial = false
 local mechanic_tutorial_known = false
+local adapter_installed = false
+local original_trade = {}
 
 local function actor_is_sin()
     if sin_campaign_story and sin_campaign_story.actor_is_sin then
@@ -46,32 +55,24 @@ local function load_ini(path)
     if not path then
         return nil
     end
-    if trade_manager and trade_manager.get_trade_cfg then
-        local cached = trade_manager.get_trade_cfg(path)
-        if cached then
-            return cached
-        end
-    end
+    -- Read the installed file. Do not use trade_manager.get_trade_cfg here:
+    -- that cache holds whatever was loaded for a trader, including our stubs.
     if ini_file then
-        local ok, ini = pcall(ini_file, path)
-        if ok and ini then
-            return ini
-        end
+        return ini_file(path)
     end
     return nil
 end
 
+-- Anomaly 1.5.3 CScriptIniFile::r_line returns result, key, value.
 local function section_lines(ini, section)
     local lines = {}
     if not ini or not section or not ini.section_exist or not ini:section_exist(section) then
         return lines
     end
-    local count = ini.line_count and ini:line_count(section) or 0
+    local count = ini:line_count(section)
     for i = 0, count - 1 do
-        local ok, key, value = pcall(function()
-            return ini:r_line(section, i, "", "")
-        end)
-        if ok and key and key ~= "" then
+        local result, key, value = ini:r_line(section, i, "", "")
+        if result and key and key ~= "" then
             lines[#lines + 1] = { key = key, value = value }
         end
     end
@@ -84,25 +85,21 @@ local function rewrite_goodwill(value)
     end
     value = string.gsub(value, "actor_goodwill_ge%(stalker:", "actor_goodwill_ge(greh:")
     value = string.gsub(value, "actor_goodwill_ge%(monolith:", "actor_goodwill_ge(greh:")
+    value = string.gsub(value, "drugkit_task_done%(%)", "sin_campaign_lekobog_drugkit_ready()")
     return value
 end
 
 local function item_kind(section)
-    if not section or section == "" then
-        return "other"
+    if not section or section == "" or not system_ini then
+        return "other", nil
     end
-    if system_ini then
-        local ini = system_ini()
-        if ini and ini.section_exist and ini:section_exist(section) then
-            local kind = ini.r_string_ex and ini:r_string_ex(section, "kind") or nil
-            local class = ini.r_string_ex and ini:r_string_ex(section, "class") or nil
-            if kind then
-                return kind, class
-            end
-            return class or "other", class
-        end
+    local ini = system_ini()
+    if ini and ini:section_exist(section) then
+        local kind = ini:r_string_ex(section, "kind")
+        local class = ini:r_string_ex(section, "class")
+        return kind or class or "other", class
     end
-    return "other"
+    return "other", nil
 end
 
 local TOBACCO = {
@@ -112,8 +109,6 @@ local TOBACCO = {
     cigar = true,
     cigars = true,
     tobacco = true,
-    joint = true,
-    marijuana = true,
 }
 
 local function is_tobacco(section)
@@ -121,6 +116,9 @@ local function is_tobacco(section)
         return true
     end
     if string.find(section, "cigar", 1, true) or string.find(section, "tobacco", 1, true) then
+        return true
+    end
+    if string.find(section, "cigarette", 1, true) then
         return true
     end
     return false
@@ -137,12 +135,6 @@ local function is_food_drink_or_medical(section)
     if kind == "i_medical" or kind == "i_drug" then
         return true
     end
-    local prefixes = { "bread", "kolbasa", "conserva", "vodka", "beer", "energy_drink", "mineral_water", "medkit", "bandage", "antirad", "drug_" }
-    for i = 1, #prefixes do
-        if string.sub(section, 1, #prefixes[i]) == prefixes[i] then
-            return true
-        end
-    end
     return false
 end
 
@@ -155,26 +147,19 @@ local function is_food_or_drink(section)
 end
 
 local function is_body_armor(section)
-    local kind, class = item_kind(section)
+    local _, class = item_kind(section)
     if class == "EQU_STLK" or class == "E_STLK" then
         return true
     end
-    if string.find(section, "_outfit", 1, true) then
-        return true
-    end
-    return false
+    return string.find(section, "_outfit", 1, true) ~= nil
 end
 
 local function is_loner_armor(section)
     return is_body_armor(section) and not string.find(section, "greh", 1, true)
 end
 
-local function append_section(lines, name, parent, entries)
-    if parent and parent ~= "" then
-        lines[#lines + 1] = "[" .. name .. "]:" .. parent
-    else
-        lines[#lines + 1] = "[" .. name .. "]"
-    end
+local function append_section(lines, name, entries)
+    lines[#lines + 1] = "[" .. name .. "]"
     for i = 1, #entries do
         local entry = entries[i]
         if entry.value and entry.value ~= "" then
@@ -186,22 +171,41 @@ local function append_section(lines, name, parent, entries)
     lines[#lines + 1] = ""
 end
 
+local function copy_named_section(source, name, lines)
+    if not source or not source:section_exist(name) then
+        return
+    end
+    append_section(lines, name, section_lines(source, name))
+end
+
 local function copy_trader_header(source, lines)
     local trader = section_lines(source, "trader")
     lines[#lines + 1] = "[trader]"
+    local discount = nil
     for i = 1, #trader do
         local key = trader[i].key
         local value = rewrite_goodwill(trader[i].value or "")
+        if key == "discounts" then
+            discount = value
+        end
         lines[#lines + 1] = key .. " = " .. value
     end
     lines[#lines + 1] = ""
+    -- Discount sections live in included presets. Copy the resolved section
+    -- so create_ini_file does not need to re-resolve #include.
+    if discount and discount ~= "" then
+        local picked = discount
+        if string.find(discount, ",", 1, true) then
+            picked = string.match(discount, "([%w_]+)%s*$") or discount
+        end
+        copy_named_section(source, picked, lines)
+    end
 end
 
 local function filter_entries(entries, keep_fn)
     local out = {}
     for i = 1, #entries do
-        local key = entries[i].key
-        if keep_fn(key, entries[i].value) then
+        if keep_fn(entries[i].key, entries[i].value) then
             out[#out + 1] = entries[i]
         end
     end
@@ -212,20 +216,16 @@ local function merge_entries(primary, extra)
     local seen = {}
     local out = {}
     for i = 1, #primary do
-        seen[primary[i].key] = true
-        out[#out + 1] = primary[i]
+        seen[primary[i].key] = #out + 1
+        out[#out + 1] = { key = primary[i].key, value = primary[i].value }
     end
     for i = 1, #extra do
-        if not seen[extra[i].key] then
-            seen[extra[i].key] = true
-            out[#out + 1] = extra[i]
+        local index = seen[extra[i].key]
+        if not index then
+            seen[extra[i].key] = #out + 1
+            out[#out + 1] = { key = extra[i].key, value = extra[i].value }
         elseif extra[i].value == nil or extra[i].value == "" then
-            -- Disabled entries stay disabled.
-            for j = 1, #out do
-                if out[j].key == extra[i].key then
-                    out[j].value = extra[i].value
-                end
-            end
+            out[index].value = extra[i].value
         end
     end
     return out
@@ -239,17 +239,36 @@ local function sin_armor_for_tier(tier)
     for s = 1, #sources do
         local ini = sources[s]
         if ini then
-            local section = "supplies_" .. tostring(tier)
-            local lines = section_lines(ini, section)
+            local lines = section_lines(ini, "supplies_" .. tostring(tier))
             for i = 1, #lines do
                 local key = lines[i].key
                 if string.find(key, "greh_", 1, true) and is_body_armor(key) then
-                    found[#found + 1] = lines[i]
+                    found[#found + 1] = { key = key, value = lines[i].value }
                 end
             end
         end
     end
     return found
+end
+
+local function mechanic_tier()
+    if has_alife_info and has_alife_info("sin_campaign_dazhbog_upgrade_tier_3") then
+        return 4
+    end
+    if has_alife_info and has_alife_info("sin_campaign_dazhbog_upgrade_tier_2") then
+        return 3
+    end
+    if has_alife_info and has_alife_info("sin_campaign_dazhbog_upgrade_tier_1") then
+        return 2
+    end
+    return 1
+end
+
+local function make_ini(text)
+    if not text or text == "" or not create_ini_file then
+        return nil
+    end
+    return create_ini_file(text)
 end
 
 local function build_dazhbog()
@@ -260,29 +279,42 @@ local function build_dazhbog()
     end
     local lines = {}
     copy_trader_header(sid, lines)
-    -- Mechanic supplies stay on their own tool tiers, appended after goodwill stock.
-    local supplies_line = nil
-    for i = 1, #lines do
-        if string.sub(lines[i], 1, 13) == "buy_supplies" then
-            supplies_line = i
-        end
-    end
     local buy = filter_entries(section_lines(sid, "trade_generic_buy"), function(key)
         return is_tobacco(key) or not is_food_drink_or_medical(key)
     end)
     local sell = filter_entries(section_lines(sid, "trade_generic_sell"), function(key)
+        if is_loner_armor(key) then
+            return false
+        end
         return is_tobacco(key) or not is_food_drink_or_medical(key)
     end)
+    local sold_armor = false
+    local sid_sell = section_lines(sid, "trade_generic_sell")
+    for i = 1, #sid_sell do
+        if is_body_armor(sid_sell[i].key) then
+            sold_armor = true
+        end
+    end
+    if sold_armor then
+        sell = merge_entries(sell, sin_armor_for_tier(1))
+    end
     if mech then
         buy = merge_entries(buy, section_lines(mech, "trade_generic_buy"))
         sell = merge_entries(sell, section_lines(mech, "trade_generic_sell"))
     end
-    append_section(lines, "trade_generic_buy", nil, buy)
-    append_section(lines, "trade_generic_sell", nil, sell)
+    append_section(lines, "trade_generic_buy", buy)
+    append_section(lines, "trade_generic_sell", sell)
 
-    for tier = 1, 5 do
+    local tier_count = 1
+    for tier = 1, 8 do
+        if sid:section_exist("supplies_" .. tier) then
+            tier_count = tier
+        end
+    end
+    for tier = 1, tier_count do
         local section = "supplies_" .. tier
-        local entries = filter_entries(section_lines(sid, section), function(key)
+        local original = section_lines(sid, section)
+        local entries = filter_entries(original, function(key)
             if is_tobacco(key) then
                 return true
             end
@@ -295,78 +327,48 @@ local function build_dazhbog()
             return true
         end)
         local had_armor = false
-        local original = section_lines(sid, section)
         for i = 1, #original do
             if is_body_armor(original[i].key) then
                 had_armor = true
             end
         end
+        -- Replace Loner armor only where the installed Sidorovich sells armor.
         if had_armor then
-            local armor = sin_armor_for_tier(math.min(tier, 4))
-            entries = merge_entries(entries, armor)
+            entries = merge_entries(entries, sin_armor_for_tier(math.min(tier, 4)))
         end
         if mech then
-            local mech_tier = 1
-            if has_alife_info and has_alife_info("sin_campaign_dazhbog_upgrade_tier_3") then
-                mech_tier = 4
-            elseif has_alife_info and has_alife_info("sin_campaign_dazhbog_upgrade_tier_2") then
-                mech_tier = 3
-            elseif has_alife_info and has_alife_info("sin_campaign_dazhbog_upgrade_tier_1") then
-                mech_tier = 2
+            local mech_section = "supplies_" .. mechanic_tier()
+            if mech:section_exist(mech_section) then
+                entries = merge_entries(entries, section_lines(mech, mech_section))
             end
-            entries = merge_entries(entries, section_lines(mech, "supplies_" .. mech_tier))
         end
-        append_section(lines, section, nil, entries)
+        append_section(lines, section, entries)
     end
-    if supplies_line then
-        -- Keep the installed goodwill condlist, already rewritten to greh.
-    end
-    local text = table.concat(lines, "\n")
-    if create_ini_file then
-        local ok, ini = pcall(create_ini_file, text)
-        if ok then
-            return ini
-        end
-    end
-    return nil
+    return table.concat(lines, "\n")
 end
 
-local function build_filtered(path, keep_fn, remap_supplies)
+local function build_filtered(path, keep_fn)
     local source = load_ini(path)
     if not source then
         return nil
     end
     local lines = {}
     copy_trader_header(source, lines)
-    if remap_supplies then
-        for i = 1, #lines do
-            lines[i] = string.gsub(lines[i], "drugkit_task_done%(%)", "sin_campaign_lekobog_drugkit_ready()")
-        end
-    end
-    append_section(lines, "trade_generic_buy", nil, filter_entries(section_lines(source, "trade_generic_buy"), keep_fn))
-    append_section(lines, "trade_generic_sell", nil, filter_entries(section_lines(source, "trade_generic_sell"), keep_fn))
-    for tier = 1, 6 do
+    append_section(lines, "trade_generic_buy", filter_entries(section_lines(source, "trade_generic_buy"), keep_fn))
+    append_section(lines, "trade_generic_sell", filter_entries(section_lines(source, "trade_generic_sell"), keep_fn))
+    for tier = 1, 8 do
         local section = "supplies_" .. tier
-        if source.section_exist and source:section_exist(section) then
-            append_section(lines, section, nil, filter_entries(section_lines(source, section), keep_fn))
+        if source:section_exist(section) then
+            append_section(lines, section, filter_entries(section_lines(source, section), keep_fn))
         end
     end
-    local text = table.concat(lines, "\n")
-    if create_ini_file then
-        local ok, ini = pcall(create_ini_file, text)
-        if ok then
-            return ini
-        end
-    end
-    return nil
+    return table.concat(lines, "\n")
 end
 
 function sin_campaign_lekobog_drugkit_ready()
-    return has_alife_info and has_alife_info("sin_campaign_lekobog_drugkit_done")
+    return has_alife_info and has_alife_info("sin_campaign_lekobog_drugkit_done") or false
 end
 
--- xr_conditions style functor used by the derived medic supplies condlist.
--- The condlist parser looks up xr_conditions first; register a hub-only name.
 local function register_cond()
     if xr_conditions then
         xr_conditions.sin_campaign_lekobog_drugkit_ready = function()
@@ -376,13 +378,188 @@ local function register_cond()
 end
 
 local function rebuild()
-    derived.dazhbog = build_dazhbog()
-    derived.lekobog = build_filtered("items\\trade\\trade_generic_medic.ltx", function(key)
+    derived_text.dazhbog = build_dazhbog()
+    derived_text.lekobog = build_filtered("items\\trade\\trade_generic_medic.ltx", function()
         return true
-    end, true)
-    derived.kormobog = build_filtered("items\\trade\\trade_generic_barman.ltx", function(key)
-        return is_food_or_drink(key) or key == "bread" or key == "kolbasa" or key == "conserva"
-    end, false)
+    end)
+    derived_text.kormobog = build_filtered("items\\trade\\trade_generic_barman.ltx", function(key)
+        return is_food_or_drink(key)
+    end)
+    derived.dazhbog = make_ini(derived_text.dazhbog)
+    derived.lekobog = make_ini(derived_text.lekobog)
+    derived.kormobog = make_ini(derived_text.kormobog)
+end
+
+local function kind_for_cfg(cfg)
+    if not cfg then
+        return nil
+    end
+    for kind, hub in pairs(HUB) do
+        if hub.cfg == cfg then
+            return kind
+        end
+    end
+    return nil
+end
+
+local function kind_for_npc(npc)
+    if not npc or not npc.profile_name then
+        return nil
+    end
+    local profile = npc:profile_name()
+    for kind, hub in pairs(HUB) do
+        if hub.profile == profile then
+            return kind
+        end
+    end
+    return nil
+end
+
+local function hub_config(kind)
+    if not derived[kind] then
+        rebuild()
+    end
+    return derived[kind]
+end
+
+local function listed_for_trade(kind, section)
+    local ini = hub_config(kind)
+    if not ini or not section then
+        return false
+    end
+    if ini:section_exist("trade_generic_buy") and ini:line_exist("trade_generic_buy", section) then
+        return true
+    end
+    for tier = 1, 8 do
+        local supplies = "supplies_" .. tier
+        if ini:section_exist(supplies) and ini:line_exist(supplies, section) then
+            return true
+        end
+    end
+    return false
+end
+
+local function keep_stock(kind, section)
+    if kind == "kormobog" then
+        return is_food_or_drink(section)
+    end
+    if kind == "dazhbog" then
+        if is_tobacco(section) then
+            return true
+        end
+        if is_food_drink_or_medical(section) then
+            return false
+        end
+        if is_loner_armor(section) then
+            return false
+        end
+    end
+    return true
+end
+
+-- Drop restocked items the derived shop must not sell. Player-sold items that
+-- the shop is allowed to buy stay. Items the shop never sells and the player
+-- did not just trade are left alone only when they match the keep rule.
+local function filter_npc_stock(npc, kind)
+    if not npc or not npc.iterate_inventory then
+        return
+    end
+    local remove = {}
+    npc:iterate_inventory(function(_, item)
+        local section = item:section()
+        if not keep_stock(kind, section) and not listed_for_trade(kind, section) then
+            remove[#remove + 1] = item
+        end
+    end, npc)
+    for i = 1, #remove do
+        if alife_release_id then
+            alife_release_id(remove[i]:id())
+        end
+    end
+end
+
+local function apply_derived(npc, kind, restock)
+    local ini = hub_config(kind)
+    if not npc or not ini then
+        return
+    end
+    if trade_manager and trade_manager.setup_buy_sell_conditions and npc.id then
+        trade_manager.setup_buy_sell_conditions(npc, npc:id(), ini)
+    else
+        npc:buy_condition(ini, "trade_generic_buy")
+        npc:sell_condition(ini, "trade_generic_sell")
+    end
+    if restock and npc.buy_supplies then
+        local supplies = ini:r_string_ex("trader", "buy_supplies")
+        local section = "supplies_1"
+        if supplies and xr_logic and xr_logic.parse_condlist and db.actor then
+            local condlist = xr_logic.parse_condlist(npc, "trader", "buy_supplies", supplies)
+            local picked = xr_logic.pick_section_from_condlist(db.actor, npc, condlist)
+            if picked and picked ~= "" then
+                section = picked
+            end
+        end
+        if ini:section_exist(section) then
+            npc:buy_supplies(ini, section)
+        end
+    end
+    filter_npc_stock(npc, kind)
+    if axr_trade_manager and axr_trade_manager.trader_on_restock then
+        -- GAMMA hook, if the installed scripts expose it. Hub filenames keep
+        -- the Sidorovich / medic / barman classification in the stub names.
+    end
+end
+
+local function install_adapter()
+    if adapter_installed or not trade_manager then
+        return
+    end
+    original_trade.trade_init = trade_manager.trade_init
+    original_trade.update = trade_manager.update
+    original_trade.get_buy_discount = trade_manager.get_buy_discount
+    original_trade.get_sell_discount = trade_manager.get_sell_discount
+
+    trade_manager.trade_init = function(npc, cfg)
+        original_trade.trade_init(npc, cfg)
+    end
+
+    trade_manager.update = function(npc, force_refresh)
+        local kind = kind_for_npc(npc)
+        if not kind or not actor_is_sin() then
+            return original_trade.update(npc, force_refresh)
+        end
+        local id = npc:id()
+        local before = trade_manager.get_trade_profile and trade_manager.get_trade_profile(id, "resupply_time") or nil
+        original_trade.update(npc, force_refresh)
+        local after = trade_manager.get_trade_profile and trade_manager.get_trade_profile(id, "resupply_time") or nil
+        local restocked = force_refresh or before ~= after
+        apply_derived(npc, kind, restocked)
+    end
+
+    local function discount(npc_id, field, original)
+        local profile = trade_manager.get_trade_profile and trade_manager.get_trade_profile(npc_id) or nil
+        local kind = profile and kind_for_cfg(profile.cfg_ltx) or nil
+        local ini = kind and hub_config(kind) or nil
+        if not ini then
+            return original(npc_id)
+        end
+        local condlist = ini:r_string_to_condlist("trader", "discounts")
+        local sect = condlist and xr_logic.pick_section_from_condlist(db.actor, nil, condlist)
+        if not sect or sect == "" then
+            return 1
+        end
+        local factor = ini:r_float_ex(sect, field) or 1
+        local eco = game_difficulties and game_difficulties.get_eco_factor and game_difficulties.get_eco_factor(field) or 1
+        return factor * eco
+    end
+
+    trade_manager.get_buy_discount = function(npc_id)
+        return discount(npc_id, "buy", original_trade.get_buy_discount)
+    end
+    trade_manager.get_sell_discount = function(npc_id)
+        return discount(npc_id, "sell", original_trade.get_sell_discount)
+    end
+    adapter_installed = true
 end
 
 local function npc_by_profile(profile)
@@ -392,72 +569,51 @@ local function npc_by_profile(profile)
     for npc_id, _ in pairs(db.storage) do
         if type(npc_id) == "number" then
             local npc = level.object_by_id and level.object_by_id(npc_id) or nil
-            if npc and npc.profile_name then
-                local ok, name = pcall(function() return npc:profile_name() end)
-                if ok and name == profile then
-                    return npc
-                end
+            if npc and npc.profile_name and npc:profile_name() == profile then
+                return npc
             end
         end
     end
     return nil
 end
 
-local function apply_to_npc(kind)
-    local hub = HUB[kind]
-    local ini = derived[kind]
-    local npc = hub and npc_by_profile(hub.profile) or nil
-    if not npc or not ini then
-        return false
+local function ensure_hub_traders()
+    if not actor_is_sin() or not db.actor or not trade_manager then
+        return
     end
-    if trade_manager and trade_manager.trade_init then
-        trade_manager.trade_init(npc, hub.cfg)
-    end
-    if npc.buy_condition then
-        npc:buy_condition(ini, "trade_generic_buy")
-    end
-    if npc.sell_condition then
-        npc:sell_condition(ini, "trade_generic_sell")
-    end
-    local supplies = "supplies_1"
-    if kind == "dazhbog" then
-        local goodwill = sin_goodwill()
-        local sid = load_ini("items\\trade\\trade_stalker_sidorovich.ltx")
-        local cond = sid and sid.r_string_ex and sid:r_string_ex("trader", "buy_supplies") or ""
-        cond = rewrite_goodwill(cond or "")
-        -- Pick the highest matching installed threshold.
-        local chosen = "supplies_1"
-        for tier = 5, 2, -1 do
-            local token = "supplies_" .. tier
-            local threshold = string.match(cond, "greh:(%d+)[^%d]*" .. token)
-            if threshold and goodwill >= tonumber(threshold) then
-                chosen = token
-                break
-            end
+    install_adapter()
+    register_cond()
+    rebuild()
+    for _, hub in pairs(HUB) do
+        local npc = npc_by_profile(hub.profile)
+        if npc then
+            -- trade_init returns immediately when db.actor is missing, so an
+            -- NPC that came online before the actor must be registered now.
+            trade_manager.trade_init(npc, hub.cfg)
+            trade_manager.update(npc)
         end
-        supplies = chosen
-    elseif kind == "lekobog" and sin_campaign_lekobog_drugkit_ready() then
-        supplies = "supplies_2"
     end
-    if npc.buy_supplies and ini.section_exist and ini:section_exist(supplies) then
-        npc:buy_supplies(ini, supplies)
-    end
-    return true
 end
 
 function refresh_hub_trade()
+    -- Progression unlocks rebuild the derived config. Restock timing stays
+    -- with trade_manager; this only reapplies conditions and filters stock.
     if not actor_is_sin() then
         return
     end
+    install_adapter()
     register_cond()
     rebuild()
-    apply_to_npc("dazhbog")
-    apply_to_npc("lekobog")
-    apply_to_npc("kormobog")
+    for kind, hub in pairs(HUB) do
+        local npc = npc_by_profile(hub.profile)
+        if npc then
+            apply_derived(npc, kind, false)
+        end
+    end
 end
 
 function open_trade(kind, first_speaker, second_speaker)
-    refresh_hub_trade()
+    -- use_callback already ran trade_manager.update. Do not restock here.
     if dialogs and dialogs.npc_is_trader then
         dialogs.npc_is_trader(first_speaker, second_speaker)
     end
@@ -467,21 +623,34 @@ function installed_mechanic_uses_tutorial()
     return mechanic_tutorial_known and mechanic_tutorial
 end
 
-function note_mechanic_dialog_xml(xml_text)
-    if type(xml_text) ~= "string" then
+function note_mechanic_dialog(xml_file_name, xml_obj)
+    if type(xml_file_name) ~= "string" or not xml_obj or not xml_obj.query then
         return
     end
-    local start = string.find(xml_text, 'dialog id="dm_init_mechanic"', 1, true)
-    if not start then
+    local normalized = string.gsub(xml_file_name, "/", "\\")
+    if not string.find(normalized, "dialogs", 1, true) then
         return
     end
-    local stop = string.find(xml_text, "</dialog>", start, true) or #xml_text
-    local block = string.sub(xml_text, start, stop)
-    mechanic_tutorial = string.find(block, "mechanic_explanation", 1, true) ~= nil
+    local dialogs_found = xml_obj:query("dialog[id=dm_init_mechanic]")
+    if not dialogs_found or #dialogs_found == 0 then
+        return
+    end
+    local hits = xml_obj:query("dialog[id=dm_init_mechanic] phrase text")
+    local found = false
+    if hits then
+        for i = 1, #hits do
+            local text = xml_obj.getText and xml_obj:getText(hits[i]) or nil
+            if text and string.find(text, "mechanic_explanation", 1, true) then
+                found = true
+            end
+        end
+    end
+    mechanic_tutorial = found
     mechanic_tutorial_known = true
 end
 
 function pda_unlock_price()
+    -- Installed ui_pda_npc_tab charges 500 RU per encrypted PDA.
     return 500
 end
 
@@ -489,12 +658,9 @@ function sin_goodwill()
     if not db.actor then
         return 0
     end
-    -- Vanilla Anomaly 1.5.3: xr_conditions.actor_goodwill_ge uses this call.
     if relation_registry and relation_registry.community_goodwill and AC_ID then
-        local ok, value = pcall(relation_registry.community_goodwill, "greh", AC_ID)
-        if ok and tonumber(value) then
-            return tonumber(value)
-        end
+        local value = relation_registry.community_goodwill("greh", AC_ID)
+        return tonumber(value) or 0
     end
     return 0
 end
@@ -561,41 +727,27 @@ function sell_pdas(first_speaker, second_speaker)
         return
     end
     local remarks = {}
-    local total = 0
-    local cost_per_typ = { common = 1, uncommon = 2, rare = 3 }
-    local cost_per_state = { junk = 1, info = 1.5, encrypted = 2 }
-    local to_sell = {}
     db.actor:iterate_inventory(function(_, item)
         local section = item:section()
         if section == "itm_pda_common" or section == "itm_pda_uncommon" or section == "itm_pda_rare" then
-            to_sell[#to_sell + 1] = item
+            local state = pda_state(item)
+            if state == "encrypted" then
+                remarks[#remarks + 1] = translated("sin_campaign_flow_186")
+            elseif state == "info" then
+                remarks[#remarks + 1] = translated("sin_campaign_flow_185")
+            else
+                remarks[#remarks + 1] = translated("sin_campaign_flow_184")
+            end
         end
     end, db.actor)
-    local npc = dialogs and dialogs.who_is_npc and dialogs.who_is_npc(first_speaker, second_speaker) or second_speaker
-    for i = 1, #to_sell do
-        local item = to_sell[i]
-        local section = item:section()
-        local typ = string.match(section, "itm_pda_(%l+)") or "common"
-        local state = pda_state(item)
-        local mul = (cost_per_typ[typ] or 1) * (cost_per_state[state] or 1)
-        total = total + (mul * math.random(350, 900))
-        if state == "encrypted" then
-            remarks[#remarks + 1] = translated("sin_campaign_flow_186")
-        elseif state == "info" then
-            remarks[#remarks + 1] = translated("sin_campaign_flow_185")
-        else
-            remarks[#remarks + 1] = translated("sin_campaign_flow_184")
-        end
-        if npc and db.actor.transfer_item then
-            db.actor:transfer_item(item, npc)
-        end
-    end
-    total = math.ceil(total / 50) * 50
-    if total > 0 and db.actor.give_money then
-        db.actor:give_money(total)
+    -- Installed broker sale: prices, story gating, transfers, achievements.
+    local payment_text = ""
+    if dialogs and dialogs.text_trade_npc_pda then
+        payment_text = dialogs.text_trade_npc_pda(first_speaker, second_speaker) or ""
     end
     local closing = translated("sin_campaign_flow_187")
-    closing = string.gsub(closing, "%[payment amount%]", tostring(total) .. " RU")
+    local amount = string.match(payment_text, "(%d[%d%s]*)") or "0"
+    closing = string.gsub(closing, "%[payment amount%]", amount .. " RU")
     remarks[#remarks + 1] = closing
     last_pda_speech = table.concat(remarks, "\n")
 end
@@ -619,13 +771,16 @@ function import_state(saved)
 end
 
 local function on_actor_first_update()
-    if not actor_is_sin() then
-        return
-    end
-    refresh_hub_trade()
+    ensure_hub_traders()
+end
+
+local function on_load_state()
+    ensure_hub_traders()
 end
 
 function on_game_start()
     RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
+    RegisterScriptCallback("load_state", on_load_state)
     register_cond()
+    install_adapter()
 end

@@ -7,8 +7,8 @@
 -- dialog preconditions, which run later when the actor is present.
 --
 -- axr_main calls on_game_start for every *.script that defines it.
--- dxml_core gathers modxml_*.script only to call on_xml_read. This file does
--- not define on_xml_read, so DXML does not gather it. Dialog attachment still
+-- dxml_core gathers modxml_*.script and calls on_xml_read() with no arguments
+-- so the script can register its on_xml_read callback. Dialog attachment still
 -- registers from on_game_start.
 --
 -- Act 1 dialogs attach only to campaign profiles. Vanilla and Re:Done
@@ -23,17 +23,11 @@
 -- Standard Monolith task givers: sim_default_monolith_*
 local PROFILE_DIALOGS = {
     sin_campaign_chernobog = {
-        "sin_campaign_chernobog_greet_ready",
-        "sin_campaign_chernobog_greet_shield",
-        "sin_campaign_chernobog_greet_service",
-        "sin_campaign_chernobog_greet_done",
-        "sin_campaign_chernobog_greet_open",
         "sin_campaign_chernobog_service",
         "sin_campaign_chernobog_gift",
         "sin_campaign_chernobog_not_ready",
     },
     sin_campaign_stribog = {
-        "sin_campaign_stribog_greet",
         "sin_campaign_stribog_intro",
         "sin_campaign_stribog_serve",
         "sin_campaign_stribog_radio",
@@ -43,7 +37,6 @@ local PROFILE_DIALOGS = {
         "sin_campaign_stribog_farewell",
     },
     sin_campaign_dazhbog = {
-        "sin_campaign_dazhbog_greet",
         "sin_campaign_dazhbog_intro",
         "sin_campaign_dazhbog_generators",
         "sin_campaign_dazhbog_work",
@@ -58,8 +51,6 @@ local PROFILE_DIALOGS = {
         "sin_campaign_dazhbog_farewell",
     },
     sin_campaign_lekobog = {
-        "sin_campaign_lekobog_greet_first",
-        "sin_campaign_lekobog_greet",
         "sin_campaign_lekobog_trade",
         "sin_campaign_lekobog_treat",
         "sin_campaign_lekobog_work",
@@ -68,8 +59,6 @@ local PROFILE_DIALOGS = {
         "sin_campaign_lekobog_farewell",
     },
     sin_campaign_kormobog = {
-        "sin_campaign_kormobog_greet_first",
-        "sin_campaign_kormobog_greet",
         "sin_campaign_kormobog_trade",
         "sin_campaign_kormobog_info",
         "sin_campaign_kormobog_routes",
@@ -154,14 +143,16 @@ local function on_specific_character_dialog_list(profile, dialog_list)
     end
 end
 
-function on_xml_read(xml_file, xml_text)
-    -- Exact dialogs.xml only. Read the installed mechanic dialog; do not rewrite it.
-    if xml_file == "dialogs.xml" and type(xml_text) == "string" then
-        if sin_campaign_trade and sin_campaign_trade.note_mechanic_dialog_xml then
-            sin_campaign_trade.note_mechanic_dialog_xml(xml_text)
-        end
+local function on_xml_read(xml_file_name, xml_obj)
+    -- Read-only. dxml_core passes the filename and the parsed xml object.
+    if sin_campaign_trade and sin_campaign_trade.note_mechanic_dialog then
+        sin_campaign_trade.note_mechanic_dialog(xml_file_name, xml_obj)
     end
-    return xml_text
+end
+
+-- dxml_core calls modxml_*.script on_xml_read() with no arguments to register.
+function on_xml_read()
+    RegisterScriptCallback("on_xml_read", on_xml_read)
 end
 
 function on_game_start()

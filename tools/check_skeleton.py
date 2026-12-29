@@ -452,6 +452,20 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
             "sin_campaign_kormobog_job",
             "sin_campaign_dazhbog_tools",
             "sin_campaign_lekobog_drugkit",
+            "sin_campaign_stribog_bounty",
+            "sin_campaign_stribog_camp",
+            "sin_campaign_stribog_docs",
+            "sin_campaign_kormobog_artifact",
+            "sin_campaign_kormobog_bounty",
+            "sin_campaign_kormobog_lair",
+            "sin_campaign_kormobog_trophy",
+            "sin_campaign_kormobog_docs",
+            "sin_campaign_kormobog_meat",
+            "sin_campaign_kormobog_food",
+            "sin_campaign_dazhbog_tools_1",
+            "sin_campaign_dazhbog_tools_2",
+            "sin_campaign_dazhbog_tools_3",
+            "sin_campaign_task",
             "sin_campaign_job_title",
             "sin_campaign_job_descr",
             "sin_campaign_job_target",
@@ -814,10 +828,12 @@ def check_lua_files(errors: list[str]) -> None:
         text = dxml.read_text(encoding="utf-8")
         if "on_specific_character_dialog_list" not in text:
             fail(errors, "modxml_sin_campaign.script must use per-profile dialog list callbacks")
-        if "function on_xml_read" not in text or "dialogs.xml" not in text:
-            fail(errors, "modxml_sin_campaign.script must inspect installed dialogs.xml without rewriting it")
-        if "return xml_text" not in text:
-            fail(errors, "modxml_sin_campaign.script on_xml_read must return the original XML text")
+        if "function on_xml_read" not in text or "note_mechanic_dialog" not in text:
+            fail(errors, "modxml_sin_campaign.script must inspect installed mechanic dialogs without rewriting them")
+        if "RegisterScriptCallback(\"on_xml_read\"" not in text:
+            fail(errors, "modxml_sin_campaign.script must register the DXML on_xml_read callback")
+        if "sin_campaign_chernobog_greet" in text:
+            fail(errors, "modxml_sin_campaign.script must not attach greeting dialogs as actor topics")
         if "function on_game_start" not in text:
             fail(errors, "modxml_sin_campaign.script must register dialog callbacks from on_game_start")
         if re.search(r"gameplay\s*\*", text) or "*gameplay*" in text:
@@ -1278,6 +1294,21 @@ def run_runtime_harness(errors: list[str]) -> None:
     if result.returncode != 0:
         detail = (result.stdout + result.stderr).strip() or "harness failed"
         fail(errors, f"runtime harness failed: {detail}")
+
+    hub = TOOLS / "test_hub_services.lua"
+    if not hub.is_file():
+        fail(errors, "missing tools/test_hub_services.lua")
+        return
+    hub_result = subprocess.run(
+        [lua, str(hub)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if hub_result.returncode != 0:
+        detail = (hub_result.stdout + hub_result.stderr).strip() or "hub harness failed"
+        fail(errors, f"hub service harness failed: {detail}")
 
 
 def check_dxml_and_containment(errors: list[str]) -> None:

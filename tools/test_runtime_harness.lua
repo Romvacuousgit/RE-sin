@@ -308,8 +308,11 @@ local dialog_list = {
 fire("on_specific_character_dialog_list", "sin_campaign_chernobog", dialog_list)
 local saw_intro = false
 for i = 1, #dialogs do
-    if dialogs[i] == "sin_campaign_chernobog_greet_open" then
+    if dialogs[i] == "sin_campaign_chernobog_service" then
         saw_intro = true
+    end
+    if dialogs[i] == "sin_campaign_chernobog_greet_open" or dialogs[i] == "sin_campaign_chernobog_greet_ready" then
+        fail("greeting dialog was attached as an actor topic")
     end
 end
 if not saw_intro then

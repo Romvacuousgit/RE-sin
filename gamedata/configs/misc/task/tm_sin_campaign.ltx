@@ -1,8 +1,9 @@
 ; =============================================================================
-; Sin Campaign — storyline tasks (v0.1)
+; Sin Campaign — storyline tasks and hub jobs (v0.1)
 ;
 ; Anomaly auto-includes configs/misc/task/tm_*.ltx from task_manager.ltx.
-; Functors are registered additively onto task_functor / task_status_functor.
+; Hub jobs are real task_manager tasks. Setup and rewards read the installed
+; source task at runtime through sin_campaign_* effects.
 ; =============================================================================
 
 [sin_campaign_act1_beckoning]
@@ -31,14 +32,13 @@ target_functor                           = sin_campaign_hospital_target
 status_functor                           = sin_campaign_hospital_status
 condlist_0                               = {+sin_campaign_act1_hospital_done} complete
 
+; Kept so older checks and saves that name the shared job slots still resolve.
 [sin_campaign_stribog_job]
 icon                                     = ui_inGame2_Odin_vistrel
 storyline                                = false
 prior                                    = 40
 title                                    = sin_campaign_task_stribog_title
-title_functor                            = sin_campaign_job_title
 descr                                    = sin_campaign_task_generic_descr
-descr_functor                            = sin_campaign_job_descr
 target_functor                           = sin_campaign_job_target
 condlist_0                               = {!task_giver_alive(sin_campaign_stribog_job)} fail
 
@@ -47,9 +47,7 @@ icon                                     = ui_iconsTotal_artefact
 storyline                                = false
 prior                                    = 35
 title                                    = sin_campaign_task_kormobog_title
-title_functor                            = sin_campaign_job_title
 descr                                    = sin_campaign_task_generic_descr
-descr_functor                            = sin_campaign_job_descr
 target_functor                           = sin_campaign_job_target
 condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_job)} fail
 
@@ -58,19 +56,253 @@ icon                                     = ui_inGame2_Instrumenti
 storyline                                = false
 prior                                    = 15
 title                                    = sin_campaign_task_dazhbog_tools_title
-title_functor                            = sin_campaign_job_title
 descr                                    = sin_campaign_task_generic_descr
 target_functor                           = sin_campaign_job_target
 status_functor                           = actor_has_fetch_item
 condlist_0                               = {!task_giver_alive(sin_campaign_dazhbog_tools)} fail
 
+[sin_campaign_stribog_bounty]
+icon                                     = ui_inGame2_Odin_vistrel
+storyline                                = false
+prior                                    = 45
+repeat_timeout                           = 21600
+title_functor                            = sin_campaign_job_title
+descr_functor                            = sin_campaign_job_descr
+title                                    = simulation_task_63_name
+descr                                    = simulation_task_63_text
+stage_complete                           = 1
+target_functor                           = general_bounty_task
+status_functor                           = bounty_task
+condlist_0                               = {!task_giver_alive(sin_campaign_stribog_bounty)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_stribog_bounty)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_stribog_bounty)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_stribog_bounty)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_stribog_bounty)%
+
+[sin_campaign_stribog_camp]
+icon                                     = ui_inGame2_Issledovanie_anomaliy
+storyline                                = false
+prior                                    = 85
+repeat_timeout                           = 21600
+title_functor                            = sin_campaign_job_title
+descr_functor                            = sin_campaign_job_descr
+title                                    = simulation_task_64_name
+descr                                    = simulation_task_64_text
+stage_complete                           = 1
+target_functor                           = assault_task_target_functor
+status_functor                           = assault_task_status_functor
+status_functor_params                    = greh
+condlist_0                               = {!task_giver_alive(sin_campaign_stribog_camp)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_stribog_camp)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_stribog_camp)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_stribog_camp)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_stribog_camp)%
+
+[sin_campaign_stribog_docs]
+icon                                     = ui_inGame2_Poslednie_razrabotki
+storyline                                = false
+prior                                    = 39
+repeat_timeout                           = 21600
+title_functor                            = sin_campaign_job_title
+descr_functor                            = sin_campaign_job_descr
+title                                    = simulation_task_46_name
+descr                                    = simulation_task_46_text
+stage_complete                           = 1
+target_functor                           = drx_sl_quest_item_task_target
+status_functor                           = drx_sl_quest_item_task_status
+condlist_0                               = {!task_giver_alive(sin_campaign_stribog_docs)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_stribog_docs)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_stribog_docs)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_stribog_docs)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_stribog_docs)%
+
+[sin_campaign_kormobog_artifact]
+icon                                     = ui_iconsTotal_artefact
+storyline                                = false
+prior                                    = 65
+repeat_timeout                           = 10800
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = bar_visitors_barman_stalker_trader_task_1_name
+descr                                    = bar_visitors_barman_stalker_trader_task_1_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_artifact)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_kormobog_artifact)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_kormobog_artifact)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_kormobog_artifact)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_kormobog_artifact)%
+
+[sin_campaign_kormobog_bounty]
+icon                                     = ui_inGame2_Odin_vistrel
+storyline                                = false
+prior                                    = 35
+repeat_timeout                           = 16200
+title_functor                            = sin_campaign_job_title
+descr_functor                            = sin_campaign_job_descr
+title                                    = bar_visitors_barman_stalker_trader_task_2_name
+descr                                    = bar_visitors_barman_stalker_trader_task_2_text
+stage_complete                           = 1
+target_functor                           = general_bounty_task
+status_functor                           = bounty_task
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_bounty)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_kormobog_bounty)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_kormobog_bounty)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_kormobog_bounty)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_kormobog_bounty)%
+
+[sin_campaign_kormobog_lair]
+icon                                     = ui_iconsTotal_mutant
+storyline                                = false
+prior                                    = 35
+repeat_timeout                           = 21600
+title_functor                            = sin_campaign_job_title
+descr_functor                            = sin_campaign_job_descr
+title                                    = bar_visitors_barman_stalker_trader_task_3_name
+descr                                    = bar_visitors_barman_stalker_trader_task_3_text
+stage_complete                           = 1
+target_functor                           = assault_task_target_functor
+status_functor                           = assault_task_status_functor
+status_functor_params                    = monster, monster_predatory_day, monster_predatory_night, monster_vegetarian, monster_zombied_day, monster_zombied_night, monster_special
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_lair)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_kormobog_lair)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_kormobog_lair)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_kormobog_lair)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_kormobog_lair)%
+
+[sin_campaign_kormobog_trophy]
+icon                                     = ui_inGame2_Logovo_krovososov
+storyline                                = false
+prior                                    = 35
+repeat_timeout                           = 43200
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = bar_visitors_barman_stalker_trader_task_4_name
+descr                                    = bar_visitors_barman_stalker_trader_task_4_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_trophy)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_kormobog_trophy)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_kormobog_trophy)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_kormobog_trophy)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_kormobog_trophy)%
+
+[sin_campaign_kormobog_docs]
+icon                                     = ui_inGame2_Poslednie_razrabotki
+storyline                                = false
+prior                                    = 39
+repeat_timeout                           = 43200
+title_functor                            = sin_campaign_job_title
+descr_functor                            = sin_campaign_job_descr
+title                                    = bar_visitors_barman_stalker_trader_task_5_name
+descr                                    = bar_visitors_barman_stalker_trader_task_5_text
+stage_complete                           = 1
+target_functor                           = drx_sl_quest_item_task_target
+status_functor                           = drx_sl_quest_item_task_status
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_docs)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_kormobog_docs)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_kormobog_docs)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_kormobog_docs)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_kormobog_docs)%
+
+[sin_campaign_kormobog_meat]
+icon                                     = ui_inGame2_Pripasi
+storyline                                = false
+prior                                    = 30
+repeat_timeout                           = 16200
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = mar_base_stalker_barmen_task_3_name
+descr                                    = mar_base_stalker_barmen_task_3_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_meat)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_kormobog_meat)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_kormobog_meat)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_kormobog_meat)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_kormobog_meat)%
+
+[sin_campaign_kormobog_food]
+icon                                     = ui_inGame2_D_Sisshik
+storyline                                = false
+prior                                    = 20
+repeat_timeout                           = 21600
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = simulation_task_53_name
+descr                                    = simulation_task_53_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_food)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_kormobog_food)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_kormobog_food)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_kormobog_food)%
+on_cancel                                = %=sin_campaign_cancel_job(sin_campaign_kormobog_food)%
+
+[sin_campaign_dazhbog_tools_1]
+icon                                     = ui_inGame2_Instrumenti
+storyline                                = false
+prior                                    = 15
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = red_greh_tech_task_1_name
+descr                                    = red_greh_tech_task_1_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_dazhbog_tools_1)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_dazhbog_tools_1)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_dazhbog_tools_1)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_dazhbog_tools_1)%
+
+[sin_campaign_dazhbog_tools_2]
+icon                                     = ui_inGame2_Instrumenti
+storyline                                = false
+prior                                    = 16
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = red_greh_tech_task_2_name
+descr                                    = red_greh_tech_task_2_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_dazhbog_tools_2)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_dazhbog_tools_2)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_dazhbog_tools_2)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_dazhbog_tools_2)%
+
+[sin_campaign_dazhbog_tools_3]
+icon                                     = ui_inGame2_Instrumenti
+storyline                                = false
+prior                                    = 17
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = red_greh_tech_task_3_name
+descr                                    = red_greh_tech_task_3_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_dazhbog_tools_3)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_dazhbog_tools_3)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_dazhbog_tools_3)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_dazhbog_tools_3)%
+
 [sin_campaign_lekobog_drugkit]
 icon                                     = ui_inGame2_D_Sisshik
 storyline                                = false
 prior                                    = 50
-title                                    = sin_campaign_task_lekobog_drugkit_title
-title_functor                            = sin_campaign_job_title
-descr                                    = sin_campaign_task_generic_descr
-target_functor                           = sin_campaign_job_target
+title_functor                            = general_fetch_task
+descr_functor                            = general_fetch_task
+title                                    = bar_dolg_medic_task_1_name
+descr                                    = bar_dolg_medic_task_1_text
+stage_complete                           = 1
+target_functor                           = general_fetch_task
 status_functor                           = actor_has_fetch_item
 condlist_0                               = {!task_giver_alive(sin_campaign_lekobog_drugkit)} fail
+on_job_descr                             = %=sin_campaign_setup_job(sin_campaign_lekobog_drugkit)%
+on_complete                              = %=sin_campaign_complete_job(sin_campaign_lekobog_drugkit)%
+on_fail                                  = %=sin_campaign_fail_job(sin_campaign_lekobog_drugkit)%

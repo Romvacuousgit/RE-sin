@@ -24,6 +24,7 @@ use                                      = {+sin_campaign_met_chernobog} true, {
 trade_enable                             = false
 allow_break                              = false
 meet_on_talking                          = false
+meet_dialog                              = {+sin_campaign_shield_postponed -sin_campaign_shield_granted} sin_campaign_chernobog_greet_ready, {+sin_campaign_service_done +sin_campaign_shield_granted} sin_campaign_chernobog_greet_done, {+sin_campaign_shield_granted -sin_campaign_service_done} sin_campaign_chernobog_greet_shield, {+sin_campaign_service_done -sin_campaign_shield_granted} sin_campaign_chernobog_greet_service, sin_campaign_chernobog_greet_open
 
 [beh@sin_campaign_chernobog]
 behavior_state                           = beh_move

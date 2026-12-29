@@ -74,6 +74,16 @@ local function shield_done()
     return has_info("sin_campaign_shield_granted")
 end
 
+function chern_greet_text(first_speaker, second_speaker)
+    if can_chern_greet_ready() then
+        return translated("sin_campaign_flow_15")
+    end
+    if can_chern_greet_done() or can_chern_greet_shield() then
+        return translated("sin_campaign_flow_6")
+    end
+    return translated("sin_campaign_flow_0")
+end
+
 function can_chern_greet_open(first_speaker, second_speaker)
     if not actor_is_sin() then
         return false
@@ -243,11 +253,15 @@ function meet_dazhbog(first_speaker, second_speaker)
 end
 
 function meet_lekobog(first_speaker, second_speaker)
-    meet_brother("sin_campaign_met_lekobog")
+    if hospital_mission_open() then
+        meet_brother("sin_campaign_met_lekobog")
+    end
 end
 
 function meet_kormobog(first_speaker, second_speaker)
-    meet_brother("sin_campaign_met_kormobog")
+    if hospital_mission_open() then
+        meet_brother("sin_campaign_met_kormobog")
+    end
 end
 
 function hear_act2_briefing(first_speaker, second_speaker)

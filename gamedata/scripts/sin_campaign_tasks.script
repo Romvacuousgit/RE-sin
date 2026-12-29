@@ -1,13 +1,7 @@
 -- Sin Campaign hub jobs.
--- Source tasks are read from the installed task_manager.task_ini.
--- Hub tasks use their own IDs, storage keys, and Sin goodwill.
-
-local SAVE_KEY = "sin_campaign_tasks"
-
-local jobs = {
-    stribog = nil,
-    kormobog = nil,
-}
+-- Each job is a real task_manager task. Setup and rewards read the installed
+-- source task at runtime, then run through xr_logic condlists.
+-- Hub tasks keep their own IDs, storage keys, and Sin goodwill.
 
 local pending = {
     stribog = nil,
@@ -19,33 +13,37 @@ local last_money = {
     kormobog = 0,
 }
 
-local STRIBOG_SOURCES = {
-    "simulation_task_63",
-    "simulation_task_64",
-    "simulation_task_46",
+local JOBS = {
+    sin_campaign_stribog_bounty = { source = "simulation_task_63", who = "stribog", giver = "sin_campaign_stribog" },
+    sin_campaign_stribog_camp = { source = "simulation_task_64", who = "stribog", giver = "sin_campaign_stribog" },
+    sin_campaign_stribog_docs = { source = "simulation_task_46", who = "stribog", giver = "sin_campaign_stribog" },
+    sin_campaign_kormobog_artifact = { source = "bar_visitors_barman_stalker_trader_task_1", who = "kormobog", giver = "sin_campaign_kormobog" },
+    sin_campaign_kormobog_bounty = { source = "bar_visitors_barman_stalker_trader_task_2", who = "kormobog", giver = "sin_campaign_kormobog" },
+    sin_campaign_kormobog_lair = { source = "bar_visitors_barman_stalker_trader_task_3", who = "kormobog", giver = "sin_campaign_kormobog" },
+    sin_campaign_kormobog_trophy = { source = "bar_visitors_barman_stalker_trader_task_4", who = "kormobog", giver = "sin_campaign_kormobog" },
+    sin_campaign_kormobog_docs = { source = "bar_visitors_barman_stalker_trader_task_5", who = "kormobog", giver = "sin_campaign_kormobog" },
+    sin_campaign_kormobog_meat = { source = "mar_base_stalker_barmen_task_3", who = "kormobog", giver = "sin_campaign_kormobog" },
+    sin_campaign_kormobog_food = { source = "simulation_task_53", who = "kormobog", giver = "sin_campaign_kormobog", food = true },
+    sin_campaign_dazhbog_tools_1 = { source = "red_greh_tech_task_1", fallback = "bar_visitors_stalker_mechanic_task_1", who = "dazhbog", giver = "sin_campaign_dazhbog", tier = 1 },
+    sin_campaign_dazhbog_tools_2 = { source = "red_greh_tech_task_2", fallback = "bar_visitors_stalker_mechanic_task_2", who = "dazhbog", giver = "sin_campaign_dazhbog", tier = 2 },
+    sin_campaign_dazhbog_tools_3 = { source = "red_greh_tech_task_3", fallback = "bar_visitors_stalker_mechanic_task_3", who = "dazhbog", giver = "sin_campaign_dazhbog", tier = 3 },
+    sin_campaign_lekobog_drugkit = { source = "bar_dolg_medic_task_1", who = "lekobog", giver = "sin_campaign_lekobog" },
 }
 
-local KORMOBOG_SOURCES = {
-    "bar_visitors_barman_stalker_trader_task_1",
-    "bar_visitors_barman_stalker_trader_task_2",
-    "bar_visitors_barman_stalker_trader_task_3",
-    "bar_visitors_barman_stalker_trader_task_4",
-    "bar_visitors_barman_stalker_trader_task_5",
-    "mar_base_stalker_barmen_task_3",
-    "simulation_task_53",
+local STRIBOG_IDS = {
+    "sin_campaign_stribog_bounty",
+    "sin_campaign_stribog_camp",
+    "sin_campaign_stribog_docs",
 }
 
-local TOOL_SOURCES = {
-    { primary = "red_greh_tech_task_1", fallback = "bar_visitors_stalker_mechanic_task_1", item = "itm_basickit" },
-    { primary = "red_greh_tech_task_2", fallback = "bar_visitors_stalker_mechanic_task_2", item = "itm_advancedkit" },
-    { primary = "red_greh_tech_task_3", fallback = "bar_visitors_stalker_mechanic_task_3", item = "itm_expertkit" },
-}
-
-local HUB_TASK = {
-    stribog = "sin_campaign_stribog_job",
-    kormobog = "sin_campaign_kormobog_job",
-    dazhbog = "sin_campaign_dazhbog_tools",
-    lekobog = "sin_campaign_lekobog_drugkit",
+local KORMOBOG_IDS = {
+    "sin_campaign_kormobog_artifact",
+    "sin_campaign_kormobog_bounty",
+    "sin_campaign_kormobog_lair",
+    "sin_campaign_kormobog_trophy",
+    "sin_campaign_kormobog_docs",
+    "sin_campaign_kormobog_meat",
+    "sin_campaign_kormobog_food",
 }
 
 local function actor_is_sin()
@@ -59,32 +57,32 @@ local function task_ini()
     if task_manager and task_manager.task_ini then
         return task_manager.task_ini
     end
-    if ini_file then
-        local ok, ini = pcall(ini_file, "misc\\task\\task_manager.ltx")
-        if ok then
-            return ini
-        end
+    return nil
+end
+
+local function source_id(spec)
+    local ini = task_ini()
+    if not ini or not spec then
+        return nil
+    end
+    if ini:section_exist(spec.source) then
+        return spec.source
+    end
+    if spec.fallback and ini:section_exist(spec.fallback) then
+        return spec.fallback
     end
     return nil
 end
 
-local function source_exists(task_id)
-    local ini = task_ini()
-    return ini and ini.section_exist and ini:section_exist(task_id)
-end
-
 local function source_field(task_id, field)
     local ini = task_ini()
-    if not ini or not ini.section_exist or not ini:section_exist(task_id) then
+    if not ini or not task_id or not ini:section_exist(task_id) then
         return nil
     end
     if ini.line_exist and not ini:line_exist(task_id, field) then
         return nil
     end
-    if ini.r_string_ex then
-        return ini:r_string_ex(task_id, field)
-    end
-    return nil
+    return ini:r_string_ex(task_id, field)
 end
 
 local function translated(string_id)
@@ -104,7 +102,7 @@ local function item_name(section)
     if not section then
         return ""
     end
-    if system_ini and system_ini().section_exist and system_ini():section_exist(section) then
+    if system_ini and system_ini():section_exist(section) then
         local key = system_ini():r_string_ex(section, "inv_name")
         if key then
             return translated(key)
@@ -113,74 +111,16 @@ local function item_name(section)
     return section
 end
 
+-- setup_generic_fetch_task(fetch_id:count:item)
 local function parse_fetch_item(fetch_func)
     if type(fetch_func) ~= "string" then
         return nil, 1
     end
-    local item = string.match(fetch_func, "setup_generic_fetch_task%([^:]+:(%d+):([%w_]+)")
-    local count = string.match(fetch_func, "setup_generic_fetch_task%([^:]+:(%d+):")
+    local count, item = string.match(fetch_func, "setup_generic_fetch_task%([^:]+:(%d+):([%w_]+)")
     if item then
         return item, tonumber(count) or 1
     end
     return nil, 1
-end
-
-local function tool_source(tier)
-    local spec = TOOL_SOURCES[tier]
-    if not spec then
-        return nil
-    end
-    if source_exists(spec.primary) then
-        return spec.primary, spec
-    end
-    if source_exists(spec.fallback) then
-        return spec.fallback, spec
-    end
-    return nil, spec
-end
-
-function tool_item_name(tier)
-    local source, spec = tool_source(tier)
-    local fetch = source and source_field(source, "fetch_func") or nil
-    local item = parse_fetch_item(fetch)
-    return item_name(item or (spec and spec.item) or "itm_basickit")
-end
-
-function drugkit_item_name()
-    local fetch = source_field("bar_dolg_medic_task_1", "fetch_func")
-    local item = parse_fetch_item(fetch)
-    return item_name(item or "itm_drugkit")
-end
-
-local function document_job_active()
-    return has_alife_info and has_alife_info("drx_sl_quest_item_task_1_started")
-end
-
-local function source_available(task_id)
-    if not source_exists(task_id) then
-        return false
-    end
-    if (task_id == "simulation_task_46" or task_id == "bar_visitors_barman_stalker_trader_task_5") and document_job_active() then
-        return false
-    end
-    local precondition = source_field(task_id, "precondition")
-    if precondition and precondition ~= "" and xr_logic and xr_logic.pick_section_from_condlist and db.actor then
-        local ok, picked = pcall(function()
-            local condlist = xr_logic.parse_condlist(db.actor, "task", "precondition", precondition)
-            return xr_logic.pick_section_from_condlist(db.actor, db.actor, condlist)
-        end)
-        if ok and (picked == false or picked == "false") then
-            return false
-        end
-    end
-    return true
-end
-
-local function food_supply_source()
-    if source_exists("simulation_task_106") and source_available("simulation_task_106") then
-        return "simulation_task_106"
-    end
-    return "simulation_task_53"
 end
 
 local function rewrite_text(text)
@@ -193,7 +133,7 @@ local function rewrite_text(text)
         { "Duty", "Sin" },
         { "Clear Sky", "Sin" },
         { "Barkeep", "Kormobog" },
-        { "100 Rads", "Hospital" },
+        { "100 Rads", "the Hospital" },
         { "Mangun", "Dazhbog" },
         { "Sidorovich", "Dazhbog" },
     }
@@ -203,34 +143,126 @@ local function rewrite_text(text)
     return text
 end
 
-local function describe_source(task_id)
-    local about = source_field(task_id, "job_descr") or source_field(task_id, "descr") or source_field(task_id, "title")
+local function document_job_active()
+    return has_alife_info and has_alife_info("drx_sl_quest_item_task_1_started") or false
+end
+
+local function manager()
+    if task_manager and task_manager.get_task_manager then
+        return task_manager.get_task_manager()
+    end
+    return nil
+end
+
+local function task_live(task_id)
+    local tm = manager()
+    local tsk = tm and tm.task_info and tm.task_info[task_id] or nil
+    return tsk and tsk.t ~= nil
+end
+
+local function active_id(who)
+    local ids = who == "stribog" and STRIBOG_IDS or who == "kormobog" and KORMOBOG_IDS or nil
+    if who == "dazhbog" then
+        ids = { "sin_campaign_dazhbog_tools_1", "sin_campaign_dazhbog_tools_2", "sin_campaign_dazhbog_tools_3" }
+    elseif who == "lekobog" then
+        ids = { "sin_campaign_lekobog_drugkit" }
+    end
+    if not ids then
+        return nil
+    end
+    for i = 1, #ids do
+        if task_live(ids[i]) then
+            return ids[i]
+        end
+    end
+    return nil
+end
+
+local function food_source()
+    local ini = task_ini()
+    if ini and ini:section_exist("simulation_task_106") then
+        return "simulation_task_106"
+    end
+    return "simulation_task_53"
+end
+
+local function resolved_source(hub_id)
+    local spec = JOBS[hub_id]
+    if not spec then
+        return nil
+    end
+    if spec.food then
+        return food_source()
+    end
+    return source_id(spec)
+end
+
+local function cond_passes(text)
+    if not text or text == "" or not db.actor or not xr_logic then
+        return true
+    end
+    local condlist = xr_logic.parse_condlist(db.actor, "task", "precondition", text)
+    local picked = xr_logic.pick_section_from_condlist(db.actor, db.actor, condlist)
+    return not (picked == false or picked == "false")
+end
+
+local function source_available(hub_id)
+    local source = resolved_source(hub_id)
+    if not source then
+        return false
+    end
+    if (hub_id == "sin_campaign_stribog_docs" or hub_id == "sin_campaign_kormobog_docs") and document_job_active() then
+        return false
+    end
+    local precondition = source_field(source, "precondition")
+    if precondition and precondition ~= "" then
+        -- Assault validation is cached by task id. Ask about the hub task.
+        precondition = string.gsub(precondition, source, hub_id)
+        if not cond_passes(precondition) then
+            return false
+        end
+    end
+    local tm = manager()
+    local tsk = tm and tm.task_info and tm.task_info[hub_id] or nil
+    if tsk and tsk.timeout and tsk.repeat_timeout then
+        if game.get_game_time():diffSec(tsk.timeout) < tsk.repeat_timeout then
+            return false
+        end
+    end
+    return true
+end
+
+local function describe_source(hub_id)
+    local source = resolved_source(hub_id)
+    local about = source and (source_field(source, "job_descr") or source_field(source, "descr") or source_field(source, "title"))
     return rewrite_text(translated(about))
 end
 
 local function choose_source(who)
     local pool = {}
-    if who == "stribog" then
-        for i = 1, #STRIBOG_SOURCES do
-            if source_available(STRIBOG_SOURCES[i]) then
-                pool[#pool + 1] = STRIBOG_SOURCES[i]
-            end
-        end
-    else
-        for i = 1, #KORMOBOG_SOURCES do
-            local source = KORMOBOG_SOURCES[i]
-            if source == "simulation_task_53" then
-                source = food_supply_source()
-            end
-            if source_available(source) then
-                pool[#pool + 1] = source
-            end
+    local ids = who == "stribog" and STRIBOG_IDS or KORMOBOG_IDS
+    for i = 1, #ids do
+        if source_available(ids[i]) then
+            pool[#pool + 1] = ids[i]
         end
     end
     if #pool == 0 then
         return nil
     end
     return pool[math.random(1, #pool)]
+end
+
+local prepared = {}
+local setup_hub_job
+
+local function prepare_offer(hub_id)
+    if not hub_id or prepared[hub_id] or not setup_hub_job then
+        return
+    end
+    -- Vanilla dialogs run on_job_descr and fetch_func when the offer is shown,
+    -- before the player accepts. Do that once so the generated item is stable.
+    setup_hub_job(hub_id, db.actor)
+    prepared[hub_id] = true
 end
 
 function preview_job(who)
@@ -240,11 +272,17 @@ function preview_job(who)
     if not pending[who] then
         return ""
     end
-    return describe_source(pending[who])
+    prepare_offer(pending[who])
+    local text = describe_source(pending[who])
+    local fetch = db.actor and load_var and load_var(db.actor, pending[who] .. "_fetch") or nil
+    if fetch then
+        text = text .. " (" .. item_name(fetch) .. ")"
+    end
+    return text
 end
 
 function can_offer(who)
-    if jobs[who] then
+    if active_id(who) then
         return false
     end
     preview_job(who)
@@ -252,27 +290,7 @@ function can_offer(who)
 end
 
 function job_active(who)
-    return jobs[who] ~= nil
-end
-
-local function tm()
-    if task_manager and task_manager.get_task_manager then
-        return task_manager.get_task_manager()
-    end
-    return nil
-end
-
-local function give_hub_task(task_id, npc)
-    local manager = tm()
-    if not manager or not manager.give_task then
-        return false
-    end
-    if manager.task_info and manager.task_info[task_id] then
-        return true
-    end
-    local giver = npc and npc.id and npc:id() or nil
-    manager:give_task(task_id, giver)
-    return manager.task_info and manager.task_info[task_id] ~= nil
+    return active_id(who) ~= nil
 end
 
 local function npc_from_speakers(first_speaker, second_speaker)
@@ -289,93 +307,103 @@ local function sin_enemy_factions()
     for i = 1, #ENEMY_FACTIONS do
         local faction = ENEMY_FACTIONS[i]
         local enemy = true
-        if relation_registry and relation_registry.community_relation and AC_ID then
-            -- Keep factions the installed bounty list already treats as targets,
-            -- then drop Sin, Monolith, and anyone who is not an enemy of Sin.
+        if game_relations and game_relations.get_community_relation then
+            local rel = game_relations.get_community_relation("greh", faction)
+            if rel and rel ~= "enemy" and rel ~= game_relations.enemy then
+                enemy = false
+            end
         end
-        if faction ~= "greh" and faction ~= "monolith" then
-            if game_relations and game_relations.get_community_relation then
-                local ok, rel = pcall(game_relations.get_community_relation, "greh", faction)
-                if ok and rel and rel ~= "enemy" and rel ~= game_relations.enemy then
-                    enemy = false
-                end
-            end
-            if enemy then
-                out[#out + 1] = faction
-            end
+        if enemy and faction ~= "greh" and faction ~= "monolith" then
+            out[#out + 1] = faction
         end
     end
     if #out == 0 then
-        return ENEMY_FACTIONS
+        return { "bandit", "army", "killer" }
     end
     return out
 end
 
-local function run_effect(effect_name, params, npc)
-    if not xr_effects or not xr_effects[effect_name] or not db.actor then
+local function run_condlist(text, npc)
+    if type(text) ~= "string" or text == "" or not db.actor or not xr_logic then
         return
     end
-    pcall(xr_effects[effect_name], db.actor, npc, params)
+    local condlist = xr_logic.parse_condlist(npc or db.actor, "sin_campaign_task", "condlist", text)
+    xr_logic.pick_section_from_condlist(db.actor, npc or db.actor, condlist)
 end
 
-local function setup_source(task_id, hub_id, npc)
-    local on_job = source_field(task_id, "on_job_descr") or source_field(task_id, "fetch_func") or ""
-    if task_id == "simulation_task_63" or task_id == "bar_visitors_barman_stalker_trader_task_2" then
-        local factions = sin_enemy_factions()
-        local params = { hub_id, "false", "false" }
-        for i = 1, #factions do
-            params[#params + 1] = factions[i]
+local function adapt_ids(text, source, hub_id)
+    if type(text) ~= "string" then
+        return ""
+    end
+    text = string.gsub(text, source, hub_id)
+    text = string.gsub(text, "red_greh_tech_upgrade_tier_(%d)", "sin_campaign_dazhbog_upgrade_tier_%1")
+    text = string.gsub(text, "bar_visitors_stalker_mechanic_upgrade_tier_(%d)", "sin_campaign_dazhbog_upgrade_tier_%1")
+    text = string.gsub(text, "bar_dolg_medic_drugkit_done", "sin_campaign_lekobog_drugkit_done")
+    return text
+end
+
+local function adapt_goodwill(text)
+    if type(text) ~= "string" then
+        return ""
+    end
+    local seen_complete = false
+    local seen_fail = false
+    local parts = {}
+    -- Split condlist entries, not effect arguments. xr_logic entries are comma-separated
+    -- at the top level; effect argument lists use colons and stay inside parentheses.
+    local depth = 0
+    local current = ""
+    for i = 1, #text do
+        local ch = string.sub(text, i, i)
+        if ch == "(" then
+            depth = depth + 1
+            current = current .. ch
+        elseif ch == ")" then
+            depth = depth - 1
+            current = current .. ch
+        elseif ch == "," and depth == 0 then
+            parts[#parts + 1] = current
+            current = ""
+        else
+            current = current .. ch
         end
-        run_effect("setup_bounty_task", params, npc)
-        return
     end
-    if string.find(on_job, "setup_assault_task", 1, true) then
-        run_effect("setup_assault_task", { hub_id }, npc)
-        return
+    if current ~= "" then
+        parts[#parts + 1] = current
     end
-    if string.find(on_job, "drx_sl_create_quest_stash", 1, true) then
-        run_effect("drx_sl_create_quest_stash", { hub_id, "1" }, npc)
-        return
-    end
-    local fetch = source_field(task_id, "fetch_func") or on_job
-    local generic_count, generic_item = string.match(fetch or "", "setup_generic_fetch_task%([^:]+:(%d+):([%w_]+)%)")
-    if generic_item then
-        run_effect("setup_generic_fetch_task", { hub_id .. "_fetch", generic_count, generic_item }, npc)
-        return
-    end
-    local list, min_n, max_n = string.match(fetch or "", "setup_fetch_task%([^:]+:([%w_]+):(%d+):(%d+)%)")
-    if list == "supplies" or task_id == "simulation_task_53" or task_id == "simulation_task_106" then
-        local item, count = pick_food_request(min_n, max_n)
-        if item then
-            run_effect("setup_generic_fetch_task", { hub_id .. "_fetch", tostring(count), item }, npc)
+    local out = {}
+    for i = 1, #parts do
+        local token = parts[i]
+        if string.find(token, "complete_task_inc_goodwill", 1, true) or string.find(token, "inc_goodwill_by_tasker", 1, true) then
+            if not seen_complete then
+                local amount = string.match(token, ":(%d+)") or "50"
+                out[#out + 1] = " %=complete_task_inc_goodwill(" .. amount .. ":greh)%"
+                seen_complete = true
+            end
+        elseif string.find(token, "fail_task_dec_goodwill", 1, true) then
+            if not seen_fail then
+                local amount = string.match(token, ":(%d+)") or "25"
+                out[#out + 1] = " %=fail_task_dec_goodwill(" .. amount .. ":greh)%"
+                seen_fail = true
+            end
+        else
+            out[#out + 1] = token
         end
-        return
     end
-    if list then
-        run_effect("setup_fetch_task", { hub_id .. "_fetch", list, min_n, max_n }, npc)
-    end
+    return table.concat(out, ",")
 end
 
 local function pick_food_request(min_n, max_n)
     local items = {}
-    local ini = nil
-    if ini_file then
-        local ok, loaded = pcall(ini_file, "items\\trade\\trade_generic_barman.ltx")
-        if ok then
-            ini = loaded
-        end
-    end
-    if ini and ini.section_exist then
-        for tier = 1, 4 do
+    local ini = ini_file and ini_file("items\\trade\\trade_generic_barman.ltx") or nil
+    if ini then
+        for tier = 1, 6 do
             local section = "supplies_" .. tier
-            if ini:section_exist(section) and ini.line_count then
+            if ini:section_exist(section) then
                 local count = ini:line_count(section)
                 for i = 0, count - 1 do
-                    local ok, key = pcall(function()
-                        local _, k = ini:r_line(section, i, "", "")
-                        return k
-                    end)
-                    if ok and key and key ~= "" and system_ini and system_ini():section_exist(key) then
+                    local result, key = ini:r_line(section, i, "", "")
+                    if result and key and key ~= "" and system_ini and system_ini():section_exist(key) then
                         local kind = system_ini():r_string_ex(key, "kind")
                         if kind == "i_food" or kind == "i_drink" then
                             items[#items + 1] = key
@@ -396,131 +424,161 @@ local function pick_food_request(min_n, max_n)
     return items[math.random(1, #items)], math.random(lo, hi)
 end
 
-local function rewrite_goodwill_effects(effect_text)
-    if type(effect_text) ~= "string" then
-        return ""
-    end
-    -- Award Sin once, even when the source paid two factions.
-    local seen_complete = false
-    local seen_fail = false
-    local parts = {}
-    for token in string.gmatch(effect_text, "[^,]+") do
-        local trimmed = token
-        if string.find(trimmed, "complete_task_inc_goodwill", 1, true) or string.find(trimmed, "inc_goodwill_by_tasker", 1, true) then
-            if not seen_complete then
-                local amount = string.match(trimmed, ":(%d+)") or "50"
-                parts[#parts + 1] = "complete_task_inc_goodwill(" .. amount .. ":greh)"
-                seen_complete = true
-            end
-        elseif string.find(trimmed, "fail_task_dec_goodwill", 1, true) then
-            if not seen_fail then
-                local amount = string.match(trimmed, ":(%d+)") or "25"
-                parts[#parts + 1] = "fail_task_dec_goodwill(" .. amount .. ":greh)"
-                seen_fail = true
-            end
-        else
-            parts[#parts + 1] = trimmed
-        end
-    end
-    return table.concat(parts, ",")
-end
-
-local function run_condlist_effects(effect_text, npc)
-    if type(effect_text) ~= "string" or effect_text == "" then
+setup_hub_job = function(hub_id, npc)
+    local spec = JOBS[hub_id]
+    local source = resolved_source(hub_id)
+    if not spec or not source then
         return
     end
-    for name, args in string.gmatch(effect_text, "([%w_]+)%(([^%)]*)%)") do
-        local params = {}
-        for arg in string.gmatch(args, "[^:]+") do
-            params[#params + 1] = arg
+    local setup = source_field(source, "on_job_descr") or source_field(source, "fetch_func") or ""
+    setup = adapt_ids(setup, source, hub_id)
+    if string.find(setup, "setup_bounty_task", 1, true) then
+        local factions = sin_enemy_factions()
+        local args = hub_id .. ":false:false"
+        for i = 1, #factions do
+            args = args .. ":" .. factions[i]
         end
-        run_effect(name, params, npc)
+        run_condlist("%=setup_bounty_task(" .. args .. ")%", npc)
+        return
+    end
+    if spec.food or string.find(setup, "setup_fetch_task%([^:]+:supplies:", 1) then
+        local _, min_n, max_n = string.match(setup, "setup_fetch_task%([^:]+:([%w_]+):(%d+):(%d+)%)")
+        local item, count = pick_food_request(min_n, max_n)
+        if item and xr_effects and xr_effects.setup_generic_fetch_task then
+            xr_effects.setup_generic_fetch_task(db.actor, npc, { hub_id .. "_fetch", tostring(count), item })
+        end
+        return
+    end
+    run_condlist(setup, npc)
+end
+
+function sin_campaign_setup_job(actor, npc, args)
+    local hub_id = args and args[1]
+    if hub_id then
+        setup_hub_job(hub_id, npc)
     end
 end
 
-function accept_job(who, first_speaker, second_speaker)
-    if not actor_is_sin() or jobs[who] then
-        return
-    end
-    local source = pending[who] or choose_source(who)
+local function reward_hub_job(hub_id, field, npc)
+    local source = resolved_source(hub_id)
     if not source then
         return
     end
-    local npc = npc_from_speakers(first_speaker, second_speaker)
-    local hub_id = HUB_TASK[who]
-    setup_source(source, hub_id, npc)
-    give_hub_task(hub_id, npc)
-    jobs[who] = { source = source, hub = hub_id }
-    pending[who] = nil
+    local text = source_field(source, field) or ""
+    text = adapt_ids(text, source, hub_id)
+    text = adapt_goodwill(text)
+    run_condlist(text, npc)
 end
 
-local function fetch_ready(hub_id)
-    if not db.actor then
+function sin_campaign_complete_job(actor, npc, args)
+    local hub_id = args and args[1]
+    if not hub_id or not db.actor then
+        return
+    end
+    -- task_manager may deliver the completion callback once. Guard the payout.
+    if load_var and load_var(db.actor, hub_id .. "_sin_paid") then
+        return
+    end
+    if save_var then
+        save_var(db.actor, hub_id .. "_sin_paid", true)
+    end
+    reward_hub_job(hub_id, "on_complete", npc)
+end
+
+function sin_campaign_fail_job(actor, npc, args)
+    local hub_id = args and args[1]
+    if hub_id then
+        reward_hub_job(hub_id, "on_fail", npc)
+    end
+end
+
+function sin_campaign_cancel_job(actor, npc, args)
+    local hub_id = args and args[1]
+    if not hub_id then
+        return
+    end
+    local source = resolved_source(hub_id)
+    local field = source and source_field(source, "on_cancel") and "on_cancel" or "on_fail"
+    -- Cancellation pays nothing. Drop money and stash rewards, keep cleanup.
+    local text = source and source_field(source, field) or ""
+    text = adapt_ids(text, source or "", hub_id)
+    text = adapt_goodwill(text)
+    text = string.gsub(text, "=?%%?reward_[%w_]+%b()", "")
+    run_condlist(text, npc)
+end
+
+local function give_hub_task(hub_id, npc)
+    local tm = manager()
+    if not tm or not tm.give_task then
         return false
     end
-    -- Fetch status functors read pstor. If the installed functor is present, use the hub task id.
-    if task_status_functor and task_status_functor.actor_has_fetch_item then
-        local ok, ready = pcall(task_status_functor.actor_has_fetch_item, nil, hub_id)
-        if ok and ready then
-            return true
-        end
+    if task_live(hub_id) then
+        return true
     end
-    return false
+    local giver = npc and npc.id and npc:id() or nil
+    tm:give_task(hub_id, giver)
+    return task_live(hub_id)
+end
+
+function accept_job(who, first_speaker, second_speaker)
+    if not actor_is_sin() or active_id(who) then
+        return
+    end
+    local hub_id = pending[who] or choose_source(who)
+    if not hub_id or not source_available(hub_id) then
+        return
+    end
+    local npc = npc_from_speakers(first_speaker, second_speaker)
+    prepare_offer(hub_id)
+    give_hub_task(hub_id, npc)
+    pending[who] = nil
+    prepared[hub_id] = nil
+end
+
+local function stage_ready(hub_id)
+    local tm = manager()
+    local tsk = tm and tm.task_info and tm.task_info[hub_id] or nil
+    if not tsk then
+        return false
+    end
+    if tsk.status_functor and task_status_functor and task_status_functor[tsk.status_functor] then
+        -- Vanilla status functors set tsk.stage. They do not return a boolean.
+        task_status_functor[tsk.status_functor](tsk, hub_id)
+    end
+    return tsk.stage == 1
 end
 
 function ready_to_hand_in(who)
-    local job = jobs[who]
-    if not job then
-        return false
-    end
-    local status = source_field(job.source, "status_functor")
-    if status == "actor_has_fetch_item" then
-        return fetch_ready(job.hub)
-    end
-    if status and task_status_functor and task_status_functor[status] then
-        local ok, ready = pcall(task_status_functor[status], nil, job.hub)
-        if ok then
-            return ready and true or false
-        end
-    end
-    return false
+    local hub_id = active_id(who)
+    return hub_id and stage_ready(hub_id) or false
 end
 
 function complete_job(who, first_speaker, second_speaker)
-    local job = jobs[who]
-    if not job then
+    local hub_id = active_id(who)
+    if not hub_id or not stage_ready(hub_id) then
         return
     end
-    local npc = npc_from_speakers(first_speaker, second_speaker)
     local before = db.actor and db.actor:money() or 0
-    local rewards = rewrite_goodwill_effects(source_field(job.source, "on_complete") or "")
-    -- Point fetch cleanup at the hub storage key.
-    rewards = string.gsub(rewards, job.source, job.hub)
-    run_condlist_effects(rewards, npc)
+    -- Pay through the same condlist task_manager will run, then mark complete.
+    -- The completion effect ignores a second delivery.
+    sin_campaign_complete_job(db.actor, npc_from_speakers(first_speaker, second_speaker), { hub_id })
+    local tm = manager()
+    tm:set_task_completed(hub_id)
     local after = db.actor and db.actor:money() or before
     last_money[who] = math.max(0, after - before)
-    local manager = tm()
-    if manager and manager.set_task_completed and manager.task_info and manager.task_info[job.hub] then
-        manager:set_task_completed(job.hub)
-    end
-    jobs[who] = nil
 end
 
 function cancel_job(who)
-    local job = jobs[who]
-    if not job then
+    local hub_id = active_id(who)
+    if not hub_id then
         return
     end
-    local cleanup = source_field(job.source, "on_cancel") or source_field(job.source, "on_fail") or ""
-    cleanup = string.gsub(cleanup, job.source, job.hub)
-    cleanup = rewrite_goodwill_effects(cleanup)
-    -- Cancellation gives no payment. Drop reward effects if they were copied from on_fail only for cleanup.
-    run_condlist_effects(cleanup, nil)
-    local manager = tm()
-    if manager and manager.set_task_failed and manager.task_info and manager.task_info[job.hub] then
-        manager:set_task_failed(job.hub)
+    local tm = manager()
+    if tm.set_task_cancelled then
+        tm:set_task_cancelled(hub_id)
+    else
+        tm:set_task_failed(hub_id)
     end
-    jobs[who] = nil
 end
 
 function last_reward_money(who)
@@ -528,17 +586,16 @@ function last_reward_money(who)
 end
 
 function active_job_name(who)
-    local job = jobs[who]
-    if not job then
+    local hub_id = active_id(who)
+    if not hub_id then
         return translated("sin_campaign_task_generic_descr")
     end
-    local title = source_field(job.source, "title")
-    return rewrite_text(translated(title))
+    local source = resolved_source(hub_id)
+    return rewrite_text(translated(source and source_field(source, "title")))
 end
 
 function dazhbog_tools_active()
-    local manager = tm()
-    return manager and manager.task_info and manager.task_info[HUB_TASK.dazhbog] ~= nil
+    return active_id("dazhbog") ~= nil
 end
 
 local function current_tool_tier()
@@ -551,38 +608,31 @@ local function current_tool_tier()
     return 1
 end
 
+function tool_item_name(tier)
+    local hub_id = "sin_campaign_dazhbog_tools_" .. tostring(tier)
+    local source = resolved_source(hub_id)
+    local item = parse_fetch_item(source and source_field(source, "fetch_func"))
+    return item_name(item or "itm_basickit")
+end
+
+function drugkit_item_name()
+    local item = parse_fetch_item(source_field("bar_dolg_medic_task_1", "fetch_func"))
+    return item_name(item or "itm_drugkit")
+end
+
 function accept_dazhbog_tools(first_speaker, second_speaker)
     if dazhbog_tools_active() then
         return
     end
     local tier = current_tool_tier()
-    local source, spec = tool_source(tier)
-    local item = spec and spec.item or "itm_basickit"
-    if source then
-        local parsed = parse_fetch_item(source_field(source, "fetch_func"))
-        if parsed then
-            item = parsed
-        end
-    end
-    local npc = npc_from_speakers(first_speaker, second_speaker)
-    run_effect("setup_generic_fetch_task", { HUB_TASK.dazhbog .. "_fetch", "1", item }, npc)
-    give_hub_task(HUB_TASK.dazhbog, npc)
-    if sin_campaign_story and sin_campaign_story.get_state then
-        sin_campaign_story.get_state().dazhbog_tool_tier = tier
-        sin_campaign_story.get_state().dazhbog_tool_source = source
-    end
+    local hub_id = "sin_campaign_dazhbog_tools_" .. tier
+    prepare_offer(hub_id)
+    give_hub_task(hub_id, npc_from_speakers(first_speaker, second_speaker))
 end
 
 function can_handin_tools(tier)
-    if not dazhbog_tools_active() or current_tool_tier() ~= tier then
-        return false
-    end
-    local source, spec = tool_source(tier)
-    local item = spec and spec.item or nil
-    if source then
-        item = parse_fetch_item(source_field(source, "fetch_func")) or item
-    end
-    return item and db.actor and db.actor:object(item) ~= nil
+    local hub_id = "sin_campaign_dazhbog_tools_" .. tostring(tier)
+    return task_live(hub_id) and stage_ready(hub_id)
 end
 
 function handin_dazhbog_tools(first_speaker, second_speaker)
@@ -590,112 +640,65 @@ function handin_dazhbog_tools(first_speaker, second_speaker)
     if not can_handin_tools(tier) then
         return
     end
-    local source = select(1, tool_source(tier))
-    local npc = npc_from_speakers(first_speaker, second_speaker)
-    local rewards = source and source_field(source, "on_complete") or ""
-    rewards = rewrite_goodwill_effects(rewards)
-    rewards = string.gsub(rewards, source or "", HUB_TASK.dazhbog)
-    -- Keep original mechanic tier flags off; grant hub tiers instead.
-    rewards = string.gsub(rewards, "red_greh_tech_upgrade_tier_%d", "")
-    rewards = string.gsub(rewards, "bar_visitors_stalker_mechanic_upgrade_tier_%d", "")
-    run_condlist_effects(rewards, npc)
-    if db.actor and db.actor.give_info_portion then
-        db.actor:give_info_portion("sin_campaign_dazhbog_upgrade_tier_" .. tier)
-    end
-    local manager = tm()
-    if manager and manager.set_task_completed then
-        manager:set_task_completed(HUB_TASK.dazhbog)
-    end
+    local hub_id = "sin_campaign_dazhbog_tools_" .. tier
+    sin_campaign_complete_job(db.actor, npc_from_speakers(first_speaker, second_speaker), { hub_id })
+    local tm = manager()
+    tm:set_task_completed(hub_id)
     if sin_campaign_trade and sin_campaign_trade.refresh_hub_trade then
         sin_campaign_trade.refresh_hub_trade()
     end
 end
 
 function lekobog_job_active()
-    local manager = tm()
-    return manager and manager.task_info and manager.task_info[HUB_TASK.lekobog] ~= nil
+    return task_live("sin_campaign_lekobog_drugkit")
 end
 
 function accept_lekobog_job(first_speaker, second_speaker)
     if lekobog_job_active() or (has_alife_info and has_alife_info("sin_campaign_lekobog_drugkit_done")) then
         return
     end
-    local fetch = source_field("bar_dolg_medic_task_1", "fetch_func")
-    local item = parse_fetch_item(fetch) or "itm_drugkit"
-    local npc = npc_from_speakers(first_speaker, second_speaker)
-    run_effect("setup_generic_fetch_task", { HUB_TASK.lekobog .. "_fetch", "1", item }, npc)
-    give_hub_task(HUB_TASK.lekobog, npc)
+    prepare_offer("sin_campaign_lekobog_drugkit")
+    give_hub_task("sin_campaign_lekobog_drugkit", npc_from_speakers(first_speaker, second_speaker))
 end
 
 function can_handin_drugkit()
-    if not lekobog_job_active() then
-        return false
-    end
-    local fetch = source_field("bar_dolg_medic_task_1", "fetch_func")
-    local item = parse_fetch_item(fetch) or "itm_drugkit"
-    return db.actor and db.actor:object(item) ~= nil
+    return lekobog_job_active() and stage_ready("sin_campaign_lekobog_drugkit")
 end
 
 function handin_lekobog_job(first_speaker, second_speaker)
     if not can_handin_drugkit() then
         return
     end
-    local npc = npc_from_speakers(first_speaker, second_speaker)
-    local rewards = rewrite_goodwill_effects(source_field("bar_dolg_medic_task_1", "on_complete") or "")
-    rewards = string.gsub(rewards, "bar_dolg_medic_task_1", HUB_TASK.lekobog)
-    rewards = string.gsub(rewards, "bar_dolg_medic_drugkit_done", "sin_campaign_lekobog_drugkit_done")
-    run_condlist_effects(rewards, npc)
-    if db.actor and db.actor.give_info_portion then
-        db.actor:give_info_portion("sin_campaign_lekobog_drugkit_done")
-    end
-    local manager = tm()
-    if manager and manager.set_task_completed then
-        manager:set_task_completed(HUB_TASK.lekobog)
-    end
+    sin_campaign_complete_job(db.actor, npc_from_speakers(first_speaker, second_speaker), { "sin_campaign_lekobog_drugkit" })
+    local tm = manager()
+    tm:set_task_completed("sin_campaign_lekobog_drugkit")
     if sin_campaign_trade and sin_campaign_trade.refresh_hub_trade then
         sin_campaign_trade.refresh_hub_trade()
     end
 end
 
 function functor_job_title(task_id, field, cond_string)
-    if task_id == HUB_TASK.stribog then
-        return "sin_campaign_task_stribog_title"
-    end
-    if task_id == HUB_TASK.kormobog then
-        return "sin_campaign_task_kormobog_title"
-    end
-    if task_id == HUB_TASK.dazhbog then
-        return "sin_campaign_task_dazhbog_tools_title"
-    end
-    return "sin_campaign_task_lekobog_drugkit_title"
+    local source = resolved_source(task_id)
+    return source and source_field(source, "title") or "sin_campaign_task_generic_descr"
 end
 
 function functor_job_descr(task_id, field, cond_string)
-    local who = nil
-    if task_id == HUB_TASK.stribog then who = "stribog" end
-    if task_id == HUB_TASK.kormobog then who = "kormobog" end
-    if who and jobs[who] then
-        -- descr_functor must return a string id; store rewritten text in a runtime string if possible.
-        return source_field(jobs[who].source, "descr") or "sin_campaign_task_generic_descr"
-    end
-    return "sin_campaign_task_generic_descr"
+    local source = resolved_source(task_id)
+    return source and source_field(source, "descr") or "sin_campaign_task_generic_descr"
 end
 
-function functor_job_target(task_id, field, cond_string)
-    if task_status_functor and task_id then
-        local source = nil
-        if jobs.stribog and jobs.stribog.hub == task_id then source = jobs.stribog.source end
-        if jobs.kormobog and jobs.kormobog.hub == task_id then source = jobs.kormobog.source end
-        local functor = source and source_field(source, "target_functor") or "general_fetch_task"
-        if task_functor and task_functor[functor] then
-            local ok, target = pcall(task_functor[functor], task_id, field, cond_string)
-            if ok then
-                return target
-            end
-        end
+function functor_job_target(task_id, field, cond_string, tsk)
+    local spec = JOBS[task_id]
+    if tsk and tsk.stage == 1 and sin_campaign_story and sin_campaign_story.recalled_npc_id and spec then
+        return sin_campaign_story.recalled_npc_id(spec.giver)
     end
-    if sin_campaign_story and sin_campaign_story.recalled_npc_id then
-        return sin_campaign_story.recalled_npc_id("sin_campaign_kormobog")
+    local source = resolved_source(task_id)
+    local functor = source and source_field(source, "target_functor") or nil
+    if functor and task_functor and task_functor[functor] then
+        return task_functor[functor](task_id, field, cond_string, tsk)
+    end
+    if spec and sin_campaign_story and sin_campaign_story.recalled_npc_id then
+        return sin_campaign_story.recalled_npc_id(spec.giver)
     end
     return nil
 end
@@ -706,22 +709,23 @@ local function register_functors()
         task_functor.sin_campaign_job_descr = functor_job_descr
         task_functor.sin_campaign_job_target = functor_job_target
     end
+    if xr_effects then
+        xr_effects.sin_campaign_setup_job = sin_campaign_setup_job
+        xr_effects.sin_campaign_complete_job = sin_campaign_complete_job
+        xr_effects.sin_campaign_fail_job = sin_campaign_fail_job
+        xr_effects.sin_campaign_cancel_job = sin_campaign_cancel_job
+    end
 end
 
 function export_state()
-    return { jobs = jobs, pending = pending, last_money = last_money }
+    return { pending = pending, last_money = last_money }
 end
 
 function import_state(saved)
-    jobs = { stribog = nil, kormobog = nil }
     pending = { stribog = nil, kormobog = nil }
     last_money = { stribog = 0, kormobog = 0 }
     if type(saved) ~= "table" then
         return
-    end
-    if type(saved.jobs) == "table" then
-        jobs.stribog = saved.jobs.stribog
-        jobs.kormobog = saved.jobs.kormobog
     end
     if type(saved.pending) == "table" then
         pending.stribog = saved.pending.stribog
