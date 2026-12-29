@@ -15,6 +15,8 @@
   <info_portion id="sin_campaign_chernobog_spawned"></info_portion>
   <info_portion id="sin_campaign_met_chernobog"></info_portion>
   <info_portion id="sin_campaign_shield_granted"></info_portion>
+  <info_portion id="sin_campaign_shield_postponed"></info_portion>
+  <info_portion id="sin_campaign_service_done"></info_portion>
 
   <info_portion id="sin_campaign_act1_hospital_started"></info_portion>
   <info_portion id="sin_campaign_act1_hospital_done"></info_portion>
@@ -27,5 +29,11 @@
   <info_portion id="sin_campaign_act1_done"></info_portion>
   <info_portion id="sin_campaign_act2_briefing_unlocked"></info_portion>
   <info_portion id="sin_campaign_act2_briefing_heard"></info_portion>
+
+  <info_portion id="sin_campaign_dazhbog_upgrade_tier_1"></info_portion>
+  <info_portion id="sin_campaign_dazhbog_upgrade_tier_2"></info_portion>
+  <info_portion id="sin_campaign_dazhbog_upgrade_tier_3"></info_portion>
+  <info_portion id="sin_campaign_lekobog_drugkit_done"></info_portion>
+  <info_portion id="sin_campaign_lekobog_about_done"></info_portion>
 
 </game_information_portions>

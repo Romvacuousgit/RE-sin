@@ -1,111 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <string_table>
 
-  <!-- Chernobog Act 1 -->
   <string id="sin_campaign_chernobog_name">
     <text>Chernobog</text>
   </string>
   <string id="sin_campaign_chernobog_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Chernobog, voice of Sin. He waits under the Generators for those who still remember why the Zone was made.</text>
   </string>
   <string id="sin_campaign_chernobog_voice_cue">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Brother. The Zone has called you. Descend beneath the Generators. I am waiting.</text>
   </string>
   <string id="sin_campaign_pda_note_header">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>PDA note</text>
+    <text>Chernobog</text>
   </string>
   <string id="sin_campaign_pda_under_generators">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I heard a booming voice in my head, like the Wish Granter. It called me under the Generators. I wrote this down myself so I would not forget.</text>
+    <text>Brother, you have been called to serve the Zone.
+
+Come to the laboratory beneath the venerable Generators. You must descend into the lower chambers. I will be waiting for you there.</text>
   </string>
   <string id="sin_campaign_act1_beckoning_title">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The Beckoning</text>
   </string>
   <string id="sin_campaign_act1_beckoning_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>A voice like the Wish Granter called me under the Generators. I should find Chernobog in the laboratory below and hear why Sin was called.</text>
+    <text>Our Father, Chernobog, has summoned me to the laboratory beneath the venerable Generators. I must descend into the lower chambers and speak with him.</text>
   </string>
   <string id="sin_campaign_act1_beckoning_descr_done">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Chernobog told me what Sin truly is. The Hospital brothers are waiting.</text>
+    <text>Our Father has entrusted me with the Cicatrix to preserve my life in service to the Masters. He gave it to me uncharged. Its strength must recover while I wear it on my artifact belt.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>You heard the call, brother. Good. Sit. The others hear noise. We hear the work we started.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Sin are not the Monolith. The C-Consciousness broke the Monolith and taught them to worship. We were the office workers and engineers who built the Zone and the C-Consciousness. We understand this place because we made it.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_2">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>We do not want to flee the Zone. We want to spread it. That is not madness. That is the purpose we wrote into the first machines. The Monolith still feel that truth, so they revere us as part of the structure they kneel to.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_3">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Take this shield. It is a small piece of the old work, tuned to keep a brother standing. Then go to the Hospital. Stribog, Dazhbog, Lekobog, and Kormobog keep the house in order. Meet them. Learn their names again.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_4">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Go, brother. The Zone is listening.</text>
   </string>
   <string id="sin_campaign_chernobog_repeat_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The Hospital first. The brothers will tell you the rest when Act 1 is done.</text>
   </string>
-
-  <!-- Shield artifact -->
   <string id="sin_campaign_af_shield_name">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Sin Shield</text>
+    <text>Cicatrix</text>
   </string>
   <string id="sin_campaign_af_shield_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>A rechargeable protective artifact issued by Chernobog. While worn on the belt and charged, it absorbs most bullet damage and then restores its own charge. If the charge is fully spent, it stays silent until it is full again. The item condition shows the remaining charge. Campaign item. Not sold on the open market.</text>
+    <text>A gravitational artifact bonded to every Sin cell fighter at initiation. Worn on the artifact belt, it drags on incoming rounds and bleeds off their velocity before they reach flesh while the field holds charge. Sustained fire frays the pull and drains its charge; when the field collapses, protection fails until the cicatrix knits fully closed again. Chernobog gives it uncharged. It recharges only while worn on the artifact belt: slowly while whole, faster while broken. On the belt, it reduces bullet damage by 70%. Only the belt deploys the field. Fused to the bearer, cannot be sold, dropped, or stashed.</text>
   </string>
-
-  <!-- Hospital hub -->
   <string id="sin_campaign_hospital_hub_name">
     <text>Hospital</text>
   </string>
   <string id="sin_campaign_act1_hospital_title">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Among Brothers</text>
   </string>
   <string id="sin_campaign_act1_hospital_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Chernobog sent me to the Hospital. I need to meet Stribog, Dazhbog, Lekobog, and Kormobog.</text>
+    <text>Our Father has sent me to our brothers at the Hospital. Stribog receives our brothers' reports by radio and can give me assignments. Dazhbog maintains their equipment. Kormobog feeds our brothers, and Lekobog tends to their wounds. I must speak with all four and prepare myself to serve the Zone.</text>
   </string>
   <string id="sin_campaign_act1_hospital_descr_progress">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I have met some of the Hospital brothers. Stribog, Dazhbog, Lekobog, and Kormobog still need to be found if I have not spoken with them yet.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_stribog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I still need to meet Stribog at the Hospital board and radio.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_dazhbog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I still need to meet Dazhbog, the mechanic who helped assemble the Generators.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_lekobog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I still need to meet Lekobog, the Hospital medic.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_kormobog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I still need to meet Kormobog in the Hospital kitchen.</text>
   </string>
   <string id="sin_campaign_act1_hospital_descr_done">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I have met all four Hospital brothers. Act 1 is finished. Stribog can brief me on what comes next.</text>
+    <text>I have spoken with Stribog, Dazhbog, Kormobog, and Lekobog. Through their labors, our crusaders remain armed and ready to carry out the will of the Masters. I know where to seek supplies, repairs, and work. Now I must do my part.</text>
   </string>
-
-  <!-- Stribog -->
   <string id="sin_campaign_stribog_name">
     <text>Stribog</text>
   </string>
@@ -116,139 +88,676 @@
     <text>Stribog, the dispersing god, carries word among the brothers and posts work at the Hospital board.</text>
   </string>
   <string id="sin_campaign_stribog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The board is ready when you are, brother.</text>
   </string>
   <string id="sin_campaign_stribog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>You found the board. I am Stribog. I carry messages, keep the radio, and send brothers where the work is.</text>
   </string>
   <string id="sin_campaign_stribog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Meet Dazhbog at the bench, Lekobog in the ward, and Kormobog in the kitchen. When all four of us know your face, come back. I will tell you what the campaign asks of Sin.</text>
   </string>
   <string id="sin_campaign_stribog_act2_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Act 1 is done. Listen, because the next work is heavier. The primary campaign is Sin's own: Strelok still walks, the labs still hold our papers, the Immortal Sin still wait, and the Generators still decide how far the Zone can go.</text>
   </string>
   <string id="sin_campaign_stribog_act2_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>There is a second track as well. Monolith revere us. In a later build we will manage that reverence: keep them useful, keep them from wasting themselves, and keep their worship pointed at the structure we built.</text>
   </string>
   <string id="sin_campaign_stribog_act2_2">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>That briefing is a preview. The missions themselves come in the next version. Rest, repair, and stay ready, brother.</text>
   </string>
-
-  <!-- Dazhbog -->
   <string id="sin_campaign_dazhbog_name">
     <text>Dazhbog</text>
   </string>
   <string id="sin_campaign_dazhbog_role">
-    <text>Mechanic. Stage 2 basic tools gate.</text>
+    <text>Mechanic and equipment supplier.</text>
   </string>
   <string id="sin_campaign_dazhbog_descr">
     <text>Dazhbog, the giving god, keeps the brothers equipped. He helped assemble the Generators. Basic tools are the Stage 2 gate for his bench.</text>
   </string>
   <string id="sin_campaign_dazhbog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Bring what needs mending, brother.</text>
   </string>
   <string id="sin_campaign_dazhbog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I am Dazhbog. I helped assemble the Generators, and I still keep Sin gear alive. If it sparks, jams, or lies, bring it here.</text>
   </string>
   <string id="sin_campaign_dazhbog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Basic tools will matter later. For now, remember my bench and go meet the others.</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_gated_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The bench stays closed until the basic tools come in. Come back when that work is ready, brother.</text>
   </string>
-
-  <!-- Lekobog -->
   <string id="sin_campaign_lekobog_name">
     <text>Lekobog</text>
   </string>
   <string id="sin_campaign_lekobog_role">
-    <text>Medic. Stage 2 medical tools gate.</text>
+    <text>Medic.</text>
   </string>
   <string id="sin_campaign_lekobog_descr">
     <text>Lekobog, the healing god, tends the wounded at the Hospital. Medical tools are the Stage 2 gate for his station.</text>
   </string>
   <string id="sin_campaign_lekobog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Sit if you are hurt, brother.</text>
   </string>
   <string id="sin_campaign_lekobog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I am Lekobog. The Hospital is a ward before it is a fortress. If you bleed, come to me before you play hero.</text>
   </string>
   <string id="sin_campaign_lekobog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Medical tools will open more of this station later. Today I only need you to know where the wounded are kept.</text>
   </string>
   <string id="sin_campaign_lekobog_tools_gated_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The ward is not fully open yet. Medical tools come later. I can still point you to a bed if you are hurt.</text>
   </string>
-
-  <!-- Kormobog -->
   <string id="sin_campaign_kormobog_name">
     <text>Kormobog</text>
   </string>
   <string id="sin_campaign_kormobog_role">
-    <text>Chef. No gate quest.</text>
+    <text>Chef and barkeep.</text>
   </string>
   <string id="sin_campaign_kormobog_descr">
     <text>Kormobog, the feeding god, keeps the Hospital kitchen. He asks for no gate quest.</text>
   </string>
   <string id="sin_campaign_kormobog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Eat while you can, brother.</text>
   </string>
   <string id="sin_campaign_kormobog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I am Kormobog. Hungry brothers make stupid choices. Sit. Eat. The Zone can wait until the bowl is empty.</text>
   </string>
   <string id="sin_campaign_kormobog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>I ask for no gate and no tribute. Just come back alive enough to eat again.</text>
   </string>
-
-  <!-- Monolith reverent variants -->
   <string id="sin_campaign_monolith_charon_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>You walk as Sin. The Monolith remembers the makers. Speak, and I will listen as one listens to the structure itself.</text>
   </string>
   <string id="sin_campaign_monolith_charon_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The old quests remain. I will not invent new work for you today. Go with the Monolith's regard.</text>
   </string>
   <string id="sin_campaign_monolith_rabbit_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Sin. The traders still deal, but we do not forget who laid the first circuits. What do you need from the Palace stores?</text>
   </string>
   <string id="sin_campaign_monolith_rabbit_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Same goods, same roads. Only the greeting changes when a maker walks in.</text>
   </string>
   <string id="sin_campaign_monolith_eidolon_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The Scorcher taught us to kneel. Sin taught the Scorcher how to speak. I see you, maker.</text>
   </string>
   <string id="sin_campaign_monolith_eidolon_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>My watch does not change. Your presence does. The Monolith stands ready.</text>
   </string>
   <string id="sin_campaign_monolith_taskgiver_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Brother of Sin. We still keep the same duties, but we offer them with reverence. The Monolith serves the structure you began.</text>
   </string>
   <string id="sin_campaign_monolith_taskgiver_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Ask for the usual work if you wish. Nothing new is posted. Only the tone is different.</text>
+  </string>
+  <string id="sin_campaign_task_stribog_title">
+    <text>Sin assignment</text>
+  </string>
+  <string id="sin_campaign_task_kormobog_title">
+    <text>Hospital job</text>
+  </string>
+  <string id="sin_campaign_task_dazhbog_tools_title">
+    <text>Workshop tools</text>
+  </string>
+  <string id="sin_campaign_task_lekobog_drugkit_title">
+    <text>Drug-making kit</text>
+  </string>
+  <string id="sin_campaign_task_generic_descr">
+    <text>A Hospital job is underway.</text>
+  </string>
+  <string id="sin_campaign_flow_0">
+    <text>Come closer, brother. There is something you must receive before you begin your service.</text>
+  </string>
+  <string id="sin_campaign_flow_1">
+    <text>I have answered your call, Father. How shall I serve?</text>
+  </string>
+  <string id="sin_campaign_flow_2">
+    <text>You must do your part, as all our brothers do. The Masters have given us a purpose. Through our service, mankind may come to understand the Zone and be saved from its own destructive nature.
+
+But first, you must meet those who will help you carry out that service.
+
+Our brothers at the Hospital will help you prepare.
+
+Speak with Stribog. He supplies our crusaders with weapons, ammunition, and provisions. He can also give you work when you are ready to serve.
+
+You must meet Dazhbog as well. He served the Masters as an engineer before the Zone was created. He helped assemble the venerable Generators, and now he maintains the equipment of our brothers.
+
+Meet Kormobog, our chef. He feeds our brothers.
+
+You must also meet Lekobog, our medic. He tends to the wounds of our brothers.
+
+Tell them I sent you.</text>
+  </string>
+  <string id="sin_campaign_flow_3">
+    <text>Where shall I find our brothers?</text>
+  </string>
+  <string id="sin_campaign_flow_4">
+    <text>You will find all four of them at the Hospital. Their positions have been marked on your PDA.</text>
+  </string>
+  <string id="sin_campaign_flow_5">
+    <text>I will go to them, Father.</text>
+  </string>
+  <string id="sin_campaign_flow_6">
+    <text>Go, brother. Make yourself known to them, and learn how you can serve.</text>
+  </string>
+  <string id="sin_campaign_flow_7">
+    <text>What would you entrust to me?</text>
+  </string>
+  <string id="sin_campaign_flow_8">
+    <text>This is the Cicatrix. Keep it close, brother. It will help preserve your life while you carry out the will of the Masters.
+
+Place it on your artifact belt and its field will protect you from much of the damage caused by bullets. Each hit weakens the field.
+
+When its strength is spent, it needs to recover. If the field has collapsed completely, you must allow it to recover fully before using it again.
+
+Understand its limits. The gifts of the Zone must be used wisely.</text>
+  </string>
+  <string id="sin_campaign_flow_9">
+    <text>I accept this gift, Father.</text>
+  </string>
+  <string id="sin_campaign_flow_10">
+    <text>Take it, brother. It has no strength yet. Keep it on your belt until it has recovered.
+
+May it preserve you in service to the Zone.</text>
+  </string>
+  <string id="sin_campaign_flow_11">
+    <text>I need more time.</text>
+  </string>
+  <string id="sin_campaign_flow_12">
+    <text>Then come back when you are ready to accept it.</text>
+  </string>
+  <string id="sin_campaign_flow_13">
+    <text>I am not yet ready, Father.</text>
+  </string>
+  <string id="sin_campaign_flow_14">
+    <text>Then return when you are ready, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_15">
+    <text>Are you ready now, brother?</text>
+  </string>
+  <string id="sin_campaign_flow_16">
+    <text>I am ready, Father.</text>
+  </string>
+  <string id="sin_campaign_flow_17">
+    <text>Come, brother. I'll make sure you can serve the Zone well.</text>
+  </string>
+  <string id="sin_campaign_flow_18">
+    <text>Our Father sent me to make myself known.</text>
+  </string>
+  <string id="sin_campaign_flow_20">
+    <text>What can I do to serve our cause?</text>
+  </string>
+  <string id="sin_campaign_flow_22">
+    <text>Give me an assignment, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_50">
+    <text>There is more than meets the eye to the Zone.</text>
+  </string>
+  <string id="sin_campaign_flow_51">
+    <text>Our Father told me to seek you, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_52">
+    <text>Then come in, brother. Let me see what you carry.
+
+I help our crusaders keep their equipment in good condition so they may carry out the will of the Masters. Come to me when yours needs attention. You must care for what you have been given if it is to serve you well.
+
+And if you find proper tools beyond our walls, bring them here. With better instruments, I can do more for our brothers.</text>
+  </string>
+  <string id="sin_campaign_flow_53">
+    <text>Our Father said you helped assemble the venerable Generators.</text>
+  </string>
+  <string id="sin_campaign_flow_54">
+    <text>I'm forever but a humble servant. You know, brother, I used to work as an engineer for the Masters even before the Zone was created. I was one of the many who assembled the venerable Generators, with no authority to speak of, and a small, but important role to play in the Zone's creation. When the Masters ascended to Vyraj and our Father, Chernobog, was let loose to carry out their will, he recruited me into the ranks of newborn Sin in recognition of my part in the mission and mechanical skills. Nowadays, I toil constantly to maintain the equipment of our crusaders in satisfactory condition, so that they can carry out the will of Masters as well.</text>
+  </string>
+  <string id="sin_campaign_flow_55">
+    <text>Thank you, brother. May your service continue.</text>
+  </string>
+  <string id="sin_campaign_flow_56">
+    <text>Do the Masters have an assignment for me?</text>
+  </string>
+  <string id="sin_campaign_flow_99">
+    <text>Come in, brother. A little food and a drink will put strength back into you.</text>
+  </string>
+  <string id="sin_campaign_flow_104">
+    <text>Come closer, brother. Tell me where it hurts.</text>
+  </string>
+  <string id="sin_campaign_flow_109">
+    <text>I don't think so. You owe me money, remember? You better pay your debt soon.</text>
+  </string>
+  <string id="sin_campaign_flow_139">
+    <text>I'm not ready yet.</text>
+  </string>
+  <string id="sin_campaign_flow_141">
+    <text>Brother, what have you got to eat and drink today? [Trade]</text>
+  </string>
+  <string id="sin_campaign_flow_142">
+    <text>Brother Kormo, is there any information you might offer me?</text>
+  </string>
+  <string id="sin_campaign_flow_143">
+    <text>Hey Korm, do you know any hidden routes I could pay you to tell me about?</text>
+  </string>
+  <string id="sin_campaign_flow_144">
+    <text>Sounds good, Kormo. Here's the money.</text>
+  </string>
+  <string id="sin_campaign_flow_145">
+    <text>Hey, Kormo, I picked up some PDAs. Want to take a look?</text>
+  </string>
+  <string id="sin_campaign_flow_146">
+    <text>They're all yours, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_147">
+    <text>Thanks anyway. I think I'll hang on to them for now.</text>
+  </string>
+  <string id="sin_campaign_flow_151">
+    <text>Hey, brother Kormo, got any little jobs I could do to earn some money?</text>
+  </string>
+  <string id="sin_campaign_flow_152">
+    <text>Sure thing. I'll take care of it for you.</text>
+  </string>
+  <string id="sin_campaign_flow_153">
+    <text>Hey Kormo! That job you gave me is all done.</text>
+  </string>
+  <string id="sin_campaign_flow_154">
+    <text>Thanks, brother. Always good talking to you.</text>
+  </string>
+  <string id="sin_campaign_flow_155">
+    <text>Sorry, Korm. I couldn't finish that job you gave me.</text>
+  </string>
+  <string id="sin_campaign_flow_156">
+    <text>Yeah, let's call it off. Sorry about that.</text>
+  </string>
+  <string id="sin_campaign_flow_157">
+    <text>Actually, never mind. I'll keep at it.</text>
+  </string>
+  <string id="sin_campaign_flow_158">
+    <text>Hey, brother Kormo, I'm a little short on money. Could you lend me some?</text>
+  </string>
+  <string id="sin_campaign_flow_159">
+    <text>Thanks, Kormo. That really helps.</text>
+  </string>
+  <string id="sin_campaign_flow_160">
+    <text>Thanks for offering, brother. I'll pass for now.</text>
+  </string>
+  <string id="sin_campaign_flow_161">
+    <text>Oh, Kormo, I wanted to talk about the money I owe you.</text>
+  </string>
+  <string id="sin_campaign_flow_162">
+    <text>Here you go. Thanks for helping me out, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_163">
+    <text>Not quite yet, sorry. I'll come back when I have it.</text>
+  </string>
+  <string id="sin_campaign_flow_164">
+    <text>Take care, brother. I'll see you soon.</text>
+  </string>
+  <string id="sin_campaign_flow_165">
+    <text>See you later, Kormo!</text>
+  </string>
+  <string id="sin_campaign_flow_166">
+    <text>Good seeing you, Korm. Bye for now!</text>
+  </string>
+  <string id="sin_campaign_flow_167">
+    <text>Thanks for everything, brother Kormo. Catch you later.</text>
+  </string>
+  <string id="sin_campaign_flow_169">
+    <text>Brother, do you have the payment?</text>
+  </string>
+  <string id="sin_campaign_flow_170">
+    <text>You're one of us, brother. I won't deny that. But I don't know how long you'll remain one of us, and the Zone is a dangerous place. Return when you've earned more renown among your brothers.</text>
+  </string>
+  <string id="sin_campaign_flow_171">
+    <text>Yes, brother. How much do you need?</text>
+  </string>
+  <string id="sin_campaign_flow_172">
+    <text>1,000 rubles would be plenty.</text>
+  </string>
+  <string id="sin_campaign_flow_173">
+    <text>Could you spare 2,500 rubles?</text>
+  </string>
+  <string id="sin_campaign_flow_174">
+    <text>5,000 rubles should cover it.</text>
+  </string>
+  <string id="sin_campaign_flow_175">
+    <text>I'll need 10,000 rubles, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_176">
+    <text>Welcome to my bar, brother. Here all our brothers come for a warm meal and a moment's rest and a hard drink. Beyond it lies the Hospital, the home we've made for ourselves within the Zone, the same Zone we will one day carry to all of mankind. Till then, have a drink!</text>
+  </string>
+  <string id="sin_campaign_flow_177">
+    <text>Let me see, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_178">
+    <text>Sure, help yourself. There's food and drink enough for everyone.</text>
+  </string>
+  <string id="sin_campaign_flow_179">
+    <text>Take a look, brother. You'll need your strength out in the Zone.</text>
+  </string>
+  <string id="sin_campaign_flow_180">
+    <text>Here's what I've got today. Eat something before you head back out.</text>
+  </string>
+  <string id="sin_campaign_flow_181">
+    <text>Sorry, brother, but you still owe me money. Pay me back first, and then we can trade.</text>
+  </string>
+  <string id="sin_campaign_flow_182">
+    <text>I know a few ways through the Zone, brother.
+
+Most areas and locations cost eight thousand roubles. Sensitive points are ten thousand, and information on hidden passages is twelve thousand.
+
+I can also tell you about some secret routes, if you're interested. Those are forty thousand roubles, no less.</text>
+  </string>
+  <string id="sin_campaign_flow_183">
+    <text>You don't have quite enough for that one, brother. Come back when you've saved up.</text>
+  </string>
+  <string id="sin_campaign_flow_184">
+    <text>Not much on this one, I'm afraid.</text>
+  </string>
+  <string id="sin_campaign_flow_185">
+    <text>Now this is useful. Our brothers could learn something from it.</text>
+  </string>
+  <string id="sin_campaign_flow_186">
+    <text>This one's encrypted. Whatever they hid must be valuable, so I'll pay double for it.</text>
+  </string>
+  <string id="sin_campaign_flow_187">
+    <text>I'll take them off your hands. Here's [payment amount], brother.</text>
+  </string>
+  <string id="sin_campaign_flow_188">
+    <text>Yes, I could use a hand. [generated radiant quest description] Want to take it on?</text>
+  </string>
+  <string id="sin_campaign_flow_189">
+    <text>Sorry, brother, I don't have any work for you right now. Check back with me later.</text>
+  </string>
+  <string id="sin_campaign_flow_190">
+    <text>Good. Come back and see me when it's done, and stay safe out there.</text>
+  </string>
+  <string id="sin_campaign_flow_191">
+    <text>Nice work, brother. Glad you made it back in one piece. Here's [payment amount] for your trouble.</text>
+  </string>
+  <string id="sin_campaign_flow_192">
+    <text>Happens to all of us. Do you want to drop [task name], or give it another try?</text>
+  </string>
+  <string id="sin_campaign_flow_193">
+    <text>Here you go, brother. Use it well. You'll owe me [amount owed] when you pay me back.</text>
+  </string>
+  <string id="sin_campaign_flow_196">
+    <text>Brother, may I buy some medical supplies? [Trade]</text>
+  </string>
+  <string id="sin_campaign_flow_197">
+    <text>Our supplies are limited, but you are welcome to what I have here.</text>
+  </string>
+  <string id="sin_campaign_flow_198">
+    <text>I have only a little left, brother. See what you need.</text>
+  </string>
+  <string id="sin_campaign_flow_199">
+    <text>Here are my supplies. Please use them carefully.</text>
+  </string>
+  <string id="sin_campaign_flow_200">
+    <text>Thank you, brother. Farewell.</text>
+  </string>
+  <string id="sin_campaign_flow_201">
+    <text>I will come and see you again, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_202">
+    <text>Take care of yourself. May the Zone watch over you.</text>
+  </string>
+  <string id="sin_campaign_flow_203">
+    <text>Until next time. Rest well, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_204">
+    <text>Brother, I need your medical help.</text>
+  </string>
+  <string id="sin_campaign_flow_205">
+    <text>Please heal my wounds. [treatment price]</text>
+  </string>
+  <string id="sin_campaign_flow_206">
+    <text>There, your wounds are treated. Please take care of yourself.</text>
+  </string>
+  <string id="sin_campaign_flow_207">
+    <text>Please treat my radiation sickness. [radiation treatment price]</text>
+  </string>
+  <string id="sin_campaign_flow_208">
+    <text>I have treated the radiation sickness. Rest for a moment before you leave.</text>
+  </string>
+  <string id="sin_campaign_flow_209">
+    <text>Please treat both my wounds and the radiation sickness. [combined treatment price]</text>
+  </string>
+  <string id="sin_campaign_flow_210">
+    <text>Both your wounds and the radiation sickness are treated. Take care out in the Zone, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_211">
+    <text>Not right now, thank you.</text>
+  </string>
+  <string id="sin_campaign_flow_212">
+    <text>Of course, brother. Come back whenever you need me.</text>
+  </string>
+  <string id="sin_campaign_flow_213">
+    <text>Sit down and let me examine you, brother. I can heal your wounds with a serum for [treatment price]. The serum does not remove radiation, but I can treat that separately for [radiation treatment price]. How would you like to proceed?</text>
+  </string>
+  <string id="sin_campaign_flow_214">
+    <text>Please, come and sit. Let me have a look. I can heal your wounds with a serum for [treatment price]. The serum does not remove radiation, but I can treat that separately for [radiation treatment price]. How would you like to proceed?</text>
+  </string>
+  <string id="sin_campaign_flow_215">
+    <text>You have been through a great deal. Let us see what can be done. I can heal your wounds with a serum for [treatment price]. The serum does not remove radiation, but I can treat that separately for [radiation treatment price]. How would you like to proceed?</text>
+  </string>
+  <string id="sin_campaign_flow_216">
+    <text>Let me examine you... You seem quite well. You have no wounds and no signs of radiation sickness. You are free to go.</text>
+  </string>
+  <string id="sin_campaign_flow_217">
+    <text>Hands, feet, head... everything appears to be in order. You have no wounds and no signs of radiation sickness. You are free to go.</text>
+  </string>
+  <string id="sin_campaign_flow_218">
+    <text>I am glad to say that you look healthy, brother. You have no wounds and no signs of radiation sickness. You are free to go.</text>
+  </string>
+  <string id="sin_campaign_flow_219">
+    <text>There is no need to worry. You appear to be well. You have no wounds and no signs of radiation sickness. You are free to go.</text>
+  </string>
+  <string id="sin_campaign_flow_220">
+    <text>Brother, is there any work I can do for you?</text>
+  </string>
+  <string id="sin_campaign_flow_221">
+    <text>There is, brother. Could you bring me a drug-making kit? Our supplies are running thin, and I need one to prepare more.</text>
+  </string>
+  <string id="sin_campaign_flow_222">
+    <text>I will find it, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_224">
+    <text>Brother, I brought you the drug-making kit.</text>
+  </string>
+  <string id="sin_campaign_flow_225">
+    <text>Thank you, brother. This will help us greatly.</text>
+  </string>
+  <string id="sin_campaign_flow_226">
+    <text>Brother, could you tell me about your work here?</text>
+  </string>
+  <string id="sin_campaign_flow_227">
+    <text>I treat our brothers at the Hospital and prepare the medicine they need out in the Zone.</text>
+  </string>
+  <string id="sin_campaign_flow_228">
+    <text>What made you choose this work?</text>
+  </string>
+  <string id="sin_campaign_flow_229">
+    <text>The Zone teaches us something new every day. I study what it does to us, so that I can help our brothers recover and continue their service.</text>
+  </string>
+  <string id="sin_campaign_flow_230">
+    <text>Thank you for telling me, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_231">
+    <text>Then you are welcome here, brother. All who serve the Zone must do their part. Mine is to listen. Through this radio I hear from our brothers across the Zone, and I carry their reports to our Father. When you are prepared, come to me for an assignment.</text>
+  </string>
+  <string id="sin_campaign_flow_232">
+    <text>Come to this board, brother. Every report our crusaders send by radio reaches me here. When you are ready, I will pass the next assignment on to you.</text>
+  </string>
+  <string id="sin_campaign_flow_233">
+    <text>What do you hear on that radio, brother?</text>
+  </string>
+  <string id="sin_campaign_flow_234">
+    <text>Reports from every brother serving in the field. Sightings, warnings, and calls for help. I sort them here and relay the orders our Father gives. As long as this radio lives, none of us serves alone.</text>
+  </string>
+  <string id="sin_campaign_flow_235">
+    <text>A message has come in on the radio, brother. [generated radiant quest description] Will you take it?</text>
+  </string>
+  <string id="sin_campaign_flow_236">
+    <text>The radio has been quiet, brother. I have nothing for you yet.</text>
+  </string>
+  <string id="sin_campaign_flow_237">
+    <text>I will see it done.</text>
+  </string>
+  <string id="sin_campaign_flow_238">
+    <text>May your way be clear, brother. I will be listening.</text>
+  </string>
+  <string id="sin_campaign_flow_239">
+    <text>Brother, my assignment is complete.</text>
+  </string>
+  <string id="sin_campaign_flow_240">
+    <text>I heard of it on the radio. Well done, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_241">
+    <text>Your service makes us stronger. Well done.</text>
+  </string>
+  <string id="sin_campaign_flow_242">
+    <text>Thank you, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_243">
+    <text>Thank you, brother. Farewell.</text>
+  </string>
+  <string id="sin_campaign_flow_244">
+    <text>May the Zone guide you. I will return when you need me.</text>
+  </string>
+  <string id="sin_campaign_flow_245">
+    <text>Farewell, brother. I will return when I have more to report.</text>
+  </string>
+  <string id="sin_campaign_flow_246">
+    <text>What are our Father's orders for the Zone?</text>
+  </string>
+  <string id="sin_campaign_flow_247">
+    <text>[Not made yet] The Kill Strelok quest will be added later.</text>
+  </string>
+  <string id="sin_campaign_flow_249">
+    <text>Has anything come in from Monolith?</text>
+  </string>
+  <string id="sin_campaign_flow_250">
+    <text>[Not made yet] The Monolith quest will be added later.</text>
+  </string>
+  <string id="sin_campaign_flow_252">
+    <text>You must do your part, as all our brothers do. The Masters have given us a purpose. Through our service, mankind may come to understand the Zone and be saved from its own destructive nature.
+
+But first, you must meet those who will help you carry out that service.
+
+Our brothers at the Hospital will help you prepare.
+
+Speak with Stribog. He listens for our brothers on the radio and gives out assignments when you are ready to serve.
+
+You must meet Dazhbog as well. He served the Masters as an engineer before the Zone was created. He helped assemble the venerable Generators, and now he maintains the equipment of our brothers.
+
+Meet Kormobog, our chef. He feeds our brothers.
+
+You must also meet Lekobog, our medic. He tends to the wounds of our brothers.
+
+Tell them I sent you.</text>
+  </string>
+  <string id="sin_campaign_flow_253">
+    <text>Brother, may I buy some equipment and supplies? [Trade]</text>
+  </string>
+  <string id="sin_campaign_flow_254">
+    <text>Of course, brother. Take your time.</text>
+  </string>
+  <string id="sin_campaign_flow_255">
+    <text>Let me show you the equipment and supplies I have, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_256">
+    <text>Here are my equipment, ammunition, and supplies. Please choose carefully.</text>
+  </string>
+  <string id="sin_campaign_flow_258">
+    <text>Brother, could you look at my equipment? [Repair/Upgrade]</text>
+  </string>
+  <string id="sin_campaign_flow_259">
+    <text>Certainly. Set it on the workbench, and I will see what it needs.</text>
+  </string>
+  <string id="sin_campaign_flow_260">
+    <text>Let us have a look. Taking care of our equipment is part of serving well.</text>
+  </string>
+  <string id="sin_campaign_flow_261">
+    <text>I will examine it carefully, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_264">
+    <text>Thank you for your work, brother. Farewell.</text>
+  </string>
+  <string id="sin_campaign_flow_265">
+    <text>May the Zone watch over you. I will come back when I need you.</text>
+  </string>
+  <string id="sin_campaign_flow_266">
+    <text>Rest well, brother. I will see you again.</text>
+  </string>
+  <string id="sin_campaign_flow_273">
+    <text>I have no need for more tools at present, brother. Thank you for asking.</text>
+  </string>
+  <string id="sin_campaign_flow_279">
+    <text>I will help you find what you need.</text>
+  </string>
+  <string id="sin_campaign_flow_291">
+    <text>Brother, is any of the equipment I left with you ready?</text>
+  </string>
+  <string id="sin_campaign_flow_292">
+    <text>Not yet, brother. Please come back a little later.</text>
+  </string>
+  <string id="sin_campaign_flow_293">
+    <text>Yes, brother. Here is your equipment. Please take care of it.</text>
+  </string>
+  <string id="sin_campaign_flow_294">
+    <text>Brother, I have an encrypted PDA that I cannot open. Could you unlock it for me?</text>
+  </string>
+  <string id="sin_campaign_flow_295">
+    <text>I can do that, brother. It costs [500 RU] for each PDA I unlock.</text>
+  </string>
+  <string id="sin_campaign_flow_296">
+    <text>Here is the payment, brother. [500 RU per PDA]</text>
+  </string>
+  <string id="sin_campaign_flow_297">
+    <text>These are unlocked now, brother. I hope what is on them helps you.</text>
+  </string>
+  <string id="sin_campaign_flow_298">
+    <text>Not right now, thank you.</text>
+  </string>
+  <string id="sin_campaign_flow_299">
+    <text>Very well, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_300">
+    <text>Brother, could you look at my equipment? [Tutorial]</text>
+  </string>
+  <string id="sin_campaign_flow_301">
+    <text>I am sorry, brother, but you will need to repair this equipment yourself. You may use the nearby workbench for free; look for the one with its lamp lit.
+
+You can swap most gun parts without a workbench or a repair kit, but the barrel is an exception. Repair kits let you replace any gun part with a new one. Cleaning kits clean dirty parts while they are still in the gun, including the barrel.
+
+At the workbench, you can repair weapons and armor with the appropriate repair kits, upgrade your equipment, and craft new gear. I also sell blueprints if you would like ideas for things to craft.</text>
+  </string>
+  <string id="sin_campaign_flow_302">
+    <text>I could use a set of basic tools, brother. Our brothers trust their lives to their equipment, and these would help keep it ready for the Masters' work.</text>
+  </string>
+  <string id="sin_campaign_flow_304">
+    <text>The first tools have helped, brother, but some jobs need finer instruments. Could you find me a set of advanced tools? They would help our brothers prepare for the trials of the Zone.</text>
+  </string>
+  <string id="sin_campaign_flow_306">
+    <text>My workbench still lacks what our brothers need for the most demanding jobs. If the Zone lets you find a set of expert tools, brother, bring them to me. They would serve us all well.</text>
+  </string>
+  <string id="sin_campaign_flow_308">
+    <text>Brother, I brought you the basic tools.</text>
+  </string>
+  <string id="sin_campaign_flow_310">
+    <text>Brother, I brought you the advanced tools.</text>
+  </string>
+  <string id="sin_campaign_flow_312">
+    <text>Brother, I brought you the expert tools.</text>
+  </string>
+  <string id="sin_campaign_flow_314">
+    <text>Excellent, thank you, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_315">
+    <text>Excellent, thank you, brother.</text>
+  </string>
+  <string id="sin_campaign_flow_316">
+    <text>Excellent, thank you, brother.</text>
+  </string>
+  <string id="sin_campaign_act1_beckoning_descr_service">
+    <text>Our Father has sent me to our brothers at the Hospital. I must meet them and learn how I can serve.</text>
   </string>
 
 </string_table>

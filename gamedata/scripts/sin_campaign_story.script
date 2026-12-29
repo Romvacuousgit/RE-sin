@@ -146,6 +146,8 @@ function save_state(data)
         shield_granted = state.shield_granted and true or false,
         npc_ids = copy_npc_ids(state.npc_ids),
         shield = sin_campaign_shield and sin_campaign_shield.export_state and sin_campaign_shield.export_state() or nil,
+        trade = sin_campaign_trade and sin_campaign_trade.export_state and sin_campaign_trade.export_state() or nil,
+        tasks = sin_campaign_tasks and sin_campaign_tasks.export_state and sin_campaign_tasks.export_state() or nil,
     }
 end
 
@@ -156,6 +158,12 @@ function load_state(data)
         state = default_state()
         if sin_campaign_shield and sin_campaign_shield.import_state then
             sin_campaign_shield.import_state(nil, false)
+        end
+        if sin_campaign_trade and sin_campaign_trade.import_state then
+            sin_campaign_trade.import_state(nil)
+        end
+        if sin_campaign_tasks and sin_campaign_tasks.import_state then
+            sin_campaign_tasks.import_state(nil)
         end
         return
     end
@@ -169,6 +177,12 @@ function load_state(data)
     }
     if sin_campaign_shield and sin_campaign_shield.import_state then
         sin_campaign_shield.import_state(saved.shield, state.shield_granted)
+    end
+    if sin_campaign_trade and sin_campaign_trade.import_state then
+        sin_campaign_trade.import_state(saved.trade)
+    end
+    if sin_campaign_tasks and sin_campaign_tasks.import_state then
+        sin_campaign_tasks.import_state(saved.tasks)
     end
 end
 
@@ -308,10 +322,24 @@ function grant_shield()
         alife_create_item("af_sin_campaign_shield", db.actor)
         state.shield_granted = true
         give_info(INFO.shield)
+        if db.actor.disable_info_portion and has_info("sin_campaign_shield_postponed") then
+            db.actor:disable_info_portion("sin_campaign_shield_postponed")
+        end
         if sin_campaign_shield and sin_campaign_shield.on_granted then
             sin_campaign_shield.on_granted()
         end
     end
+end
+
+function start_service_path()
+    if not actor_is_sin() then
+        return
+    end
+    give_info("sin_campaign_service_done")
+    give_info(INFO.met_chernobog)
+    give_info(INFO.beckoning_done)
+    complete_story_task(TASK_BECKONING)
+    start_hospital_mission()
 end
 
 function all_brothers_met()
@@ -332,14 +360,9 @@ function mark_brother_met(info_id)
 end
 
 function complete_chernobog_meeting()
-    if not actor_is_sin() then
-        return
-    end
-    give_info(INFO.met_chernobog)
-    grant_shield()
-    give_info(INFO.beckoning_done)
-    complete_story_task(TASK_BECKONING)
-    start_hospital_mission()
+    -- Older dialogs called this to do both paths at once.
+    -- The reviewed flow keeps the Cicatrix optional and separate from service.
+    start_service_path()
 end
 
 function start_hospital_mission()
@@ -539,7 +562,10 @@ end
 
 function functor_beckoning_descr(task_id, field, cond_string)
     if has_info(INFO.beckoning_done) then
-        return "sin_campaign_act1_beckoning_descr_done"
+        if has_info(INFO.shield) then
+            return "sin_campaign_act1_beckoning_descr_done"
+        end
+        return "sin_campaign_act1_beckoning_descr_service"
     end
     return "sin_campaign_act1_beckoning_descr"
 end

@@ -65,8 +65,9 @@ Sin are the pre-Zone office workers and engineers who created the Zone and the C
 1. **Sin-only story start and save/load.** Every callback returns immediately unless the actor is Sin. Story state lives in `mdata.sin_campaign` plus `sin_campaign_*` info portions.
 2. **Sin–Monolith reverence hook.** Playing as Sin grants `sin_campaign_monolith_revered`. Charon, Rabbit, Eidolon, and standard Monolith task givers receive extra reverent dialog branches. Vanilla quests and maps stay the same. Non-Sin dialog paths stay untouched.
 3. **Act 1 — Mission 1: The Beckoning.** A new or existing Sin save that has not started Act 1 hears a Wish-Granter-style cue, writes a personal PDA note, and is sent to Chernobog under the Generators.
-4. **Act 1 — Mission 2: Among Brothers.** The player meets Stribog, Dazhbog, Lekobog, and Kormobog at the Hospital hub. After all four meetings, Act 1 ends and Stribog unlocks a placeholder Act 2 briefing.
-5. **Rechargeable Sin shield.** Chernobog still grants `af_sin_campaign_shield`. While it is on the belt and charged, it absorbs about 70% of bullet damage. Charge drains as it absorbs, then recharges on its own. A full drain breaks the shield until it is fully charged again. The item is a non-tradable quest item, and its condition shows the remaining charge.
+4. **Act 1 — Mission 2: Among Brothers.** After Chernobog's service path, the player meets Stribog, Dazhbog, Kormobog, and Lekobog at the Hospital hub. The four meetings can happen in any order.
+5. **Hospital hub services.** Stribog gives radio assignments. Dazhbog trades, repairs, unlocks PDAs, and asks for workshop tools. Lekobog trades medicine, treats wounds, and asks for a drug-making kit. Kormobog sells food, buys PDAs, offers paid jobs, and lends money. Shop stock is rebuilt at runtime from the installed trader configs.
+6. **Rechargeable Cicatrix.** Chernobog can grant `af_sin_campaign_shield` uncharged. It starts broken, recharges only on the artifact belt, and blocks no bullets until it is fully charged. After that, a partial drain still blocks, and a full drain breaks it until it is full again.
 6. **Static checks, packaging, and docs.** ENG/RUS string tables stay in sync. `tools/check_skeleton.py` remains the static-check entry point.
 
 Placeholder dialogue and journal strings are marked `<!-- PLACEHOLDER: Astra creative pass -->` so the writer can replace the text without touching IDs.
@@ -239,7 +240,7 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 | Full recharge | 300 / 420 / 540 / 660 seconds of active time |
 | Difficulty APIs | `game_difficulties.get_game_factor("type")`, with `alife_storage_manager.get_state().diff_game.type` as fallback. Both exist in Anomaly 1.5.3. If neither is available, Easy timing is used. |
 
-The shield starts fully charged when Chernobog grants it. It recharges while the actor owns it, including while it stays on the belt. Partial drain keeps blocking. A full drain sets the broken state, and blocking returns only at full charge.
+Chernobog gives the Cicatrix uncharged and broken. It recharges only while worn on the artifact belt, and it blocks no bullets until that first full charge. After it has been fully charged, a partial drain keeps blocking. A later full drain sets the broken state again, and blocking returns only at full charge.
 
 Damage is intercepted with the Modded Exes callback `actor_on_before_hit(s_hit, bone_id, flags)`. The handler checks Sin, belt, charge, and bullet hits (`hit.fire_wound` only), then lowers `s_hit.power`. `hit.wound` is left alone because it also covers melee and mutant claws. It does not wrap GAMMA damage scripts or vanilla artefact code.
 

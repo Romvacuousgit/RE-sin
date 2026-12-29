@@ -23,27 +23,63 @@
 -- Standard Monolith task givers: sim_default_monolith_*
 local PROFILE_DIALOGS = {
     sin_campaign_chernobog = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
+        "sin_campaign_chernobog_greet_ready",
+        "sin_campaign_chernobog_greet_shield",
+        "sin_campaign_chernobog_greet_service",
+        "sin_campaign_chernobog_greet_done",
+        "sin_campaign_chernobog_greet_open",
+        "sin_campaign_chernobog_service",
+        "sin_campaign_chernobog_gift",
+        "sin_campaign_chernobog_not_ready",
     },
     sin_campaign_stribog = {
-        "sin_campaign_stribog_act1_intro",
-        "sin_campaign_stribog_hub",
-        "sin_campaign_stribog_act2_briefing",
+        "sin_campaign_stribog_greet",
+        "sin_campaign_stribog_intro",
+        "sin_campaign_stribog_serve",
+        "sin_campaign_stribog_radio",
+        "sin_campaign_stribog_handin",
+        "sin_campaign_stribog_strelok",
+        "sin_campaign_stribog_monolith",
+        "sin_campaign_stribog_farewell",
     },
     sin_campaign_dazhbog = {
-        "sin_campaign_dazhbog_act1_intro",
-        "sin_campaign_dazhbog_hub",
-        "sin_campaign_dazhbog_tools_gated",
+        "sin_campaign_dazhbog_greet",
+        "sin_campaign_dazhbog_intro",
+        "sin_campaign_dazhbog_generators",
+        "sin_campaign_dazhbog_work",
+        "sin_campaign_dazhbog_trade",
+        "sin_campaign_dazhbog_repair",
+        "sin_campaign_dazhbog_tutorial",
+        "sin_campaign_dazhbog_repair_collect",
+        "sin_campaign_dazhbog_pda",
+        "sin_campaign_dazhbog_tools_basic",
+        "sin_campaign_dazhbog_tools_advanced",
+        "sin_campaign_dazhbog_tools_expert",
+        "sin_campaign_dazhbog_farewell",
     },
     sin_campaign_lekobog = {
-        "sin_campaign_lekobog_act1_intro",
-        "sin_campaign_lekobog_hub",
-        "sin_campaign_lekobog_tools_gated",
+        "sin_campaign_lekobog_greet_first",
+        "sin_campaign_lekobog_greet",
+        "sin_campaign_lekobog_trade",
+        "sin_campaign_lekobog_treat",
+        "sin_campaign_lekobog_work",
+        "sin_campaign_lekobog_handin",
+        "sin_campaign_lekobog_about",
+        "sin_campaign_lekobog_farewell",
     },
     sin_campaign_kormobog = {
-        "sin_campaign_kormobog_act1_intro",
-        "sin_campaign_kormobog_hub",
+        "sin_campaign_kormobog_greet_first",
+        "sin_campaign_kormobog_greet",
+        "sin_campaign_kormobog_trade",
+        "sin_campaign_kormobog_info",
+        "sin_campaign_kormobog_routes",
+        "sin_campaign_kormobog_pda",
+        "sin_campaign_kormobog_task",
+        "sin_campaign_kormobog_handin",
+        "sin_campaign_kormobog_cancel",
+        "sin_campaign_kormobog_loan",
+        "sin_campaign_kormobog_debt",
+        "sin_campaign_kormobog_farewell",
     },
 
     lider_monolith_haron = {
@@ -118,6 +154,17 @@ local function on_specific_character_dialog_list(profile, dialog_list)
     end
 end
 
+function on_xml_read(xml_file, xml_text)
+    -- Exact dialogs.xml only. Read the installed mechanic dialog; do not rewrite it.
+    if xml_file == "dialogs.xml" and type(xml_text) == "string" then
+        if sin_campaign_trade and sin_campaign_trade.note_mechanic_dialog_xml then
+            sin_campaign_trade.note_mechanic_dialog_xml(xml_text)
+        end
+    end
+    return xml_text
+end
+
 function on_game_start()
     RegisterScriptCallback("on_specific_character_dialog_list", on_specific_character_dialog_list)
 end
+

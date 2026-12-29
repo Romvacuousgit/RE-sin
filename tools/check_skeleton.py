@@ -45,6 +45,10 @@ REQUIRED_FILES = [
     GAMEDATA / "scripts" / "sin_campaign_hub.script",
     GAMEDATA / "scripts" / "sin_campaign_generators.script",
     GAMEDATA / "scripts" / "sin_campaign_shield.script",
+    GAMEDATA / "scripts" / "sin_campaign_trade.script",
+    GAMEDATA / "scripts" / "sin_campaign_tasks.script",
+    GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_sidorovich.ltx",
+    GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_trade_generic_medic.ltx",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield1.ogg",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield2.ogg",
     GAMEDATA / "sounds" / "sin_campaign" / "sin_campaign_broken_shield3.ogg",
@@ -104,6 +108,10 @@ ALLOWED_ENGINE_SECTIONS = {
     "trade_generic_buy",
     "trade_generic_sell",
     "supplies_1",
+    "supplies_2",
+    "supplies_3",
+    "supplies_4",
+    "supplies_5",
 }
 
 LTX_SECTION_RE = re.compile(r"^([!@]{0,2})\[([^\]:]+)\](?::.*)?\s*$")
@@ -384,19 +392,71 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
             "sin_campaign_dazhbog_squad",
             "sin_campaign_lekobog_squad",
             "sin_campaign_kormobog_squad",
-            "sin_campaign_chernobog_act1_intro",
-            "sin_campaign_chernobog_act1_repeat",
-            "sin_campaign_stribog_act1_intro",
-            "sin_campaign_stribog_hub",
-            "sin_campaign_stribog_act2_briefing",
-            "sin_campaign_dazhbog_act1_intro",
-            "sin_campaign_dazhbog_hub",
-            "sin_campaign_dazhbog_tools_gated",
-            "sin_campaign_lekobog_act1_intro",
-            "sin_campaign_lekobog_hub",
-            "sin_campaign_lekobog_tools_gated",
-            "sin_campaign_kormobog_act1_intro",
-            "sin_campaign_kormobog_hub",
+            "sin_campaign_service_done",
+            "sin_campaign_shield_postponed",
+            "sin_campaign_dazhbog_upgrade_tier_1",
+            "sin_campaign_dazhbog_upgrade_tier_2",
+            "sin_campaign_dazhbog_upgrade_tier_3",
+            "sin_campaign_lekobog_drugkit_done",
+            "sin_campaign_lekobog_about_done",
+            "sin_campaign_chernobog_greet_open",
+            "sin_campaign_chernobog_greet_ready",
+            "sin_campaign_chernobog_greet_shield",
+            "sin_campaign_chernobog_greet_service",
+            "sin_campaign_chernobog_greet_done",
+            "sin_campaign_chernobog_service",
+            "sin_campaign_chernobog_gift",
+            "sin_campaign_chernobog_not_ready",
+            "sin_campaign_stribog_greet",
+            "sin_campaign_stribog_intro",
+            "sin_campaign_stribog_serve",
+            "sin_campaign_stribog_radio",
+            "sin_campaign_stribog_handin",
+            "sin_campaign_stribog_strelok",
+            "sin_campaign_stribog_monolith",
+            "sin_campaign_stribog_farewell",
+            "sin_campaign_dazhbog_greet",
+            "sin_campaign_dazhbog_intro",
+            "sin_campaign_dazhbog_generators",
+            "sin_campaign_dazhbog_work",
+            "sin_campaign_dazhbog_trade",
+            "sin_campaign_dazhbog_repair",
+            "sin_campaign_dazhbog_tutorial",
+            "sin_campaign_dazhbog_repair_collect",
+            "sin_campaign_dazhbog_pda",
+            "sin_campaign_dazhbog_tools_basic",
+            "sin_campaign_dazhbog_tools_advanced",
+            "sin_campaign_dazhbog_tools_expert",
+            "sin_campaign_dazhbog_farewell",
+            "sin_campaign_lekobog_greet_first",
+            "sin_campaign_lekobog_greet",
+            "sin_campaign_lekobog_trade",
+            "sin_campaign_lekobog_treat",
+            "sin_campaign_lekobog_work",
+            "sin_campaign_lekobog_handin",
+            "sin_campaign_lekobog_about",
+            "sin_campaign_lekobog_farewell",
+            "sin_campaign_kormobog_greet_first",
+            "sin_campaign_kormobog_greet",
+            "sin_campaign_kormobog_trade",
+            "sin_campaign_kormobog_info",
+            "sin_campaign_kormobog_routes",
+            "sin_campaign_kormobog_pda",
+            "sin_campaign_kormobog_task",
+            "sin_campaign_kormobog_handin",
+            "sin_campaign_kormobog_cancel",
+            "sin_campaign_kormobog_loan",
+            "sin_campaign_kormobog_debt",
+            "sin_campaign_kormobog_farewell",
+            "sin_campaign_stribog_job",
+            "sin_campaign_kormobog_job",
+            "sin_campaign_dazhbog_tools",
+            "sin_campaign_lekobog_drugkit",
+            "sin_campaign_job_title",
+            "sin_campaign_job_descr",
+            "sin_campaign_job_target",
+            "sin_campaign_trade",
+            "sin_campaign_tasks",
             "sin_campaign_monolith_charon_revered",
             "sin_campaign_monolith_rabbit_revered",
             "sin_campaign_monolith_eidolon_revered",
@@ -730,7 +790,7 @@ def check_lua_files(errors: list[str]) -> None:
 
         for match in INFO_CALL_RE.finditer(text):
             info_id = match.group(1)
-            if info_id == "actor_greh":
+            if info_id in {"actor_greh", "drx_sl_quest_item_task_1_started"}:
                 continue
             if not info_id.startswith(PREFIX):
                 fail(
@@ -754,10 +814,10 @@ def check_lua_files(errors: list[str]) -> None:
         text = dxml.read_text(encoding="utf-8")
         if "on_specific_character_dialog_list" not in text:
             fail(errors, "modxml_sin_campaign.script must use per-profile dialog list callbacks")
-        if re.search(r"function\s+on_xml_read\b", text) or "EXACT_XML" in text or "on_xml_read_exact" in text:
-            fail(errors, "modxml_sin_campaign.script must not register the unused on_xml_read handler")
-        if re.search(r'RegisterScriptCallback\(\s*"on_xml_read"', text):
-            fail(errors, "modxml_sin_campaign.script must not register the unused on_xml_read handler")
+        if "function on_xml_read" not in text or "dialogs.xml" not in text:
+            fail(errors, "modxml_sin_campaign.script must inspect installed dialogs.xml without rewriting it")
+        if "return xml_text" not in text:
+            fail(errors, "modxml_sin_campaign.script on_xml_read must return the original XML text")
         if "function on_game_start" not in text:
             fail(errors, "modxml_sin_campaign.script must register dialog callbacks from on_game_start")
         if re.search(r"gameplay\s*\*", text) or "*gameplay*" in text:
@@ -878,6 +938,10 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_shield.script must block bullets with hit.fire_wound only")
         if "hit.fire_wound" not in text:
             fail(errors, "sin_campaign_shield.script must intercept hit.fire_wound")
+        if "shield.charge = 0" not in text or "shield.broken = true" not in text:
+            fail(errors, "sin_campaign_shield.script must grant the Cicatrix uncharged and broken")
+        if "on_belt()" not in text:
+            fail(errors, "sin_campaign_shield.script must recharge only while the shield is on the belt")
 
 
 def vanilla_gamedata_roots() -> list[Path]:
@@ -1246,6 +1310,125 @@ def check_dxml_and_containment(errors: list[str]) -> None:
                     fail(errors, f"sin_campaign_story.script: {banned} in actor_on_update is forbidden")
 
 
+def check_dialog_structure(errors: list[str]) -> None:
+    path = GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml"
+    if not path.exists():
+        return
+    root = parse_xml(path, errors)
+    if root is None:
+        return
+    required = {
+        "sin_campaign_chernobog_service",
+        "sin_campaign_chernobog_gift",
+        "sin_campaign_stribog_serve",
+        "sin_campaign_dazhbog_work",
+        "sin_campaign_dazhbog_trade",
+        "sin_campaign_lekobog_treat",
+        "sin_campaign_kormobog_trade",
+        "sin_campaign_kormobog_loan",
+        "sin_campaign_kormobog_routes",
+    }
+    found = set()
+    for dialog in root.findall("dialog"):
+        dialog_id = dialog.get("id") or ""
+        found.add(dialog_id)
+        phrases = dialog.find("phrase_list")
+        if phrases is None:
+            fail(errors, f"{dialog_id}: missing phrase_list")
+            continue
+        ids = set()
+        phrase_nodes = phrases.findall("phrase")
+        for phrase in phrase_nodes:
+            pid = phrase.get("id")
+            if pid:
+                ids.add(pid)
+            if phrase.find("text") is None and phrase.find("script_text") is None:
+                fail(errors, f"{dialog_id} phrase {pid}: needs text or script_text")
+        if "0" not in ids:
+            fail(errors, f"{dialog_id}: missing phrase 0")
+        for phrase in phrase_nodes:
+            nexts = [node.text for node in phrase.findall("next") if node.text]
+            for nxt in nexts:
+                if nxt not in ids:
+                    fail(errors, f"{dialog_id} phrase {phrase.get('id')}: next {nxt} does not exist")
+            conditioned = [node for node in phrase.findall("next")]
+            if len(conditioned) > 1:
+                # A branch with several next phrases needs at least one unconditional fallback
+                # or every next phrase must itself be reachable. Require one next whose
+                # target phrase has no precondition, so the engine is never left with none.
+                fallback = False
+                by_id = {node.get("id"): node for node in phrase_nodes}
+                for nxt in nexts:
+                    target = by_id.get(nxt)
+                    if target is not None and target.find("precondition") is None:
+                        fallback = True
+                if not fallback:
+                    fail(errors, f"{dialog_id} phrase {phrase.get('id')}: branched phrase has no unconditional fallback")
+    for dialog_id in sorted(required - found):
+        fail(errors, f"dialogs_sin_campaign.xml missing {dialog_id}")
+
+    chars = GAMEDATA / "configs" / "gameplay" / "character_desc_sin_campaign.xml"
+    if chars.exists():
+        text = chars.read_text(encoding="utf-8")
+        if "<start_dialog>" not in text:
+            fail(errors, "character_desc_sin_campaign.xml must use start_dialog greetings")
+        if "dm_init_batender" in text or "dm_init_mechanic" in text:
+            fail(errors, "hub characters must not attach shared debt-checking trade dialogs")
+        if "actor_break_dialog" not in text:
+            fail(errors, "hub characters must keep the normal leave option")
+
+
+def check_task_and_trade_wiring(errors: list[str]) -> None:
+    tasks = GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx"
+    if tasks.exists():
+        text = tasks.read_text(encoding="utf-8")
+        for task_id in (
+            "sin_campaign_stribog_job",
+            "sin_campaign_kormobog_job",
+            "sin_campaign_dazhbog_tools",
+            "sin_campaign_lekobog_drugkit",
+        ):
+            if f"[{task_id}]" not in text:
+                fail(errors, f"tm_sin_campaign.ltx must define {task_id}")
+    trade_script = GAMEDATA / "scripts" / "sin_campaign_trade.script"
+    if trade_script.exists():
+        text = trade_script.read_text(encoding="utf-8")
+        for needle in (
+            "trade_stalker_sidorovich.ltx",
+            "trade_generic_mechanic.ltx",
+            "trade_generic_barman.ltx",
+            "trade_generic_medic.ltx",
+            "create_ini_file",
+            "actor_goodwill_ge(greh:",
+        ):
+            if needle not in text:
+                fail(errors, f"sin_campaign_trade.script must reference {needle}")
+        if "trade_sin_campaign_kormobog.ltx" not in (
+            (GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_kormobog.ltx").read_text(encoding="utf-8")
+        ):
+            fail(errors, "Kormobog logic must use the hub barman trade file")
+    tasks_script = GAMEDATA / "scripts" / "sin_campaign_tasks.script"
+    if tasks_script.exists():
+        text = tasks_script.read_text(encoding="utf-8")
+        for needle in (
+            "simulation_task_63",
+            "simulation_task_64",
+            "simulation_task_46",
+            "red_greh_tech_task_1",
+            "bar_dolg_medic_task_1",
+            "bar_visitors_barman_stalker_trader_task_1",
+            "simulation_task_106",
+        ):
+            if needle not in text:
+                fail(errors, f"sin_campaign_tasks.script must reference installed source {needle}")
+    korm = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx"
+    if korm.exists() and "bread" in korm.read_text(encoding="utf-8"):
+        fail(errors, "Kormobog trade stub must not ship a fixed food inventory")
+    sid = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_sidorovich.ltx"
+    if sid.exists() and "wpn_" in sid.read_text(encoding="utf-8"):
+        fail(errors, "Dazhbog trade stub must not ship a fixed weapon inventory")
+
+
 def main() -> int:
     errors: list[str] = []
     check_required_files(errors)
@@ -1261,6 +1444,8 @@ def main() -> int:
         check_lua_files(errors)
         check_dxml_and_containment(errors)
         check_runtime_shapes(errors)
+        check_dialog_structure(errors)
+        check_task_and_trade_wiring(errors)
         check_install_containment(errors)
         if not errors:
             run_runtime_harness(errors)

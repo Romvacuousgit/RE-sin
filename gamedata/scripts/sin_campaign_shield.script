@@ -186,9 +186,10 @@ function import_state(saved, granted_fallback)
 end
 
 function on_granted()
+    -- Chernobog gives the Cicatrix uncharged, in the fully broken state.
     shield.granted = true
-    shield.charge = 1
-    shield.broken = false
+    shield.charge = 0
+    shield.broken = true
     sync_condition()
 end
 
@@ -196,7 +197,8 @@ local function actor_on_before_hit(s_hit, bone_id, flags)
     if not actor_is_sin() or not shield.granted then
         return
     end
-    if shield.broken or shield.charge <= 0 then
+    -- A broken or still-recharging shield blocks nothing until it is full again.
+    if shield.broken or shield.charge < 1 then
         return
     end
     if not on_belt() then
@@ -240,9 +242,8 @@ local function actor_on_update()
     end
 
     local item = owned_item()
-    if item and shield.charge < 1 and delta > 0 then
-        -- Recharge while the item stays in the actor inventory, including the belt.
-        -- The player does not have to move it into the backpack.
+    if item and on_belt() and shield.charge < 1 and delta > 0 then
+        -- Recharge only while the Cicatrix is worn on the artifact belt.
         shield.charge = clamp_charge(shield.charge + delta / RECHARGE_SECONDS[difficulty_index()])
         if shield.charge >= 1 then
             shield.charge = 1

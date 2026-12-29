@@ -30,3 +30,47 @@ target                                   = katacomb_smart_terrain
 target_functor                           = sin_campaign_hospital_target
 status_functor                           = sin_campaign_hospital_status
 condlist_0                               = {+sin_campaign_act1_hospital_done} complete
+
+[sin_campaign_stribog_job]
+icon                                     = ui_inGame2_Odin_vistrel
+storyline                                = false
+prior                                    = 40
+title                                    = sin_campaign_task_stribog_title
+title_functor                            = sin_campaign_job_title
+descr                                    = sin_campaign_task_generic_descr
+descr_functor                            = sin_campaign_job_descr
+target_functor                           = sin_campaign_job_target
+condlist_0                               = {!task_giver_alive(sin_campaign_stribog_job)} fail
+
+[sin_campaign_kormobog_job]
+icon                                     = ui_iconsTotal_artefact
+storyline                                = false
+prior                                    = 35
+title                                    = sin_campaign_task_kormobog_title
+title_functor                            = sin_campaign_job_title
+descr                                    = sin_campaign_task_generic_descr
+descr_functor                            = sin_campaign_job_descr
+target_functor                           = sin_campaign_job_target
+condlist_0                               = {!task_giver_alive(sin_campaign_kormobog_job)} fail
+
+[sin_campaign_dazhbog_tools]
+icon                                     = ui_inGame2_Instrumenti
+storyline                                = false
+prior                                    = 15
+title                                    = sin_campaign_task_dazhbog_tools_title
+title_functor                            = sin_campaign_job_title
+descr                                    = sin_campaign_task_generic_descr
+target_functor                           = sin_campaign_job_target
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_dazhbog_tools)} fail
+
+[sin_campaign_lekobog_drugkit]
+icon                                     = ui_inGame2_D_Sisshik
+storyline                                = false
+prior                                    = 50
+title                                    = sin_campaign_task_lekobog_drugkit_title
+title_functor                            = sin_campaign_job_title
+descr                                    = sin_campaign_task_generic_descr
+target_functor                           = sin_campaign_job_target
+status_functor                           = actor_has_fetch_item
+condlist_0                               = {!task_giver_alive(sin_campaign_lekobog_drugkit)} fail
