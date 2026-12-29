@@ -1,54 +1,26 @@
--- Sin Campaign rechargeable shield (v0.1).
--- Contained Cicatrix-style belt shield for Anomaly 1.5.3 + Modded Exes.
--- Damage is intercepted with the community actor_on_before_hit callback.
--- No GAMMA/ZTC modules, tooltip wrappers, or shared-script replacements.
+-- Original RE:Sin Cicatrix rules, with the locked change that the shield
+-- recharges whenever the actor owns it, including on the belt.
+-- Section, particle, and sound paths use the sin_campaign prefix.
 
 local SECTION = "af_sin_campaign_shield"
 
--- Easy-to-tune starting values from the RE:Sin Cicatrix reference.
--- Drain uses incoming bullet power * DRAIN_PER_POWER * difficulty multiplier.
--- Recharge uses active elapsed seconds while the actor owns the item.
-local ABSORB_FRACTION = 0.70
-local DRAIN_PER_POWER = 0.216
-local DRAIN_MULTIPLIER = { 1.0, 1.25, 1.5, 1.75 }
-local RECHARGE_SECONDS = { 300, 420, 540, 660 }
-local CONDITION_FLOOR = 0.01
+local state = { granted = false, charge = 0, broken = false }
 
-local shield = {
-    granted = false,
-    charge = 1,
-    broken = false,
+local last_update, next_sync, last_vfx = 0, 0, -1000
+local effects = {}
+local broken_sound
+local applied_hit = nil
+
+local particles = {
+    "sin_campaign_greh_shield\\sin_campaign_greh_shield_sparks",
+    "sin_campaign_greh_shield\\sin_campaign_greh_shield_distort",
+    "sin_campaign_greh_shield\\sin_campaign_greh_shield_shimmer",
 }
 
-local last_update = 0
-local next_sync = 0
-local broken_sound = nil
+local drain_multiplier = { 1.0, 1.25, 1.5, 1.75 }
+local recharge_seconds = { 300, 420, 540, 660 }
 
-local function actor_is_sin()
-    if sin_campaign_story and sin_campaign_story.actor_is_sin then
-        return sin_campaign_story.actor_is_sin()
-    end
-    return false
-end
-
-local function actor_valid()
-    return db and db.actor and db.actor.alive and db.actor:alive()
-end
-
-local function clamp_charge(value)
-    local charge = tonumber(value) or 0
-    if charge < 0 then
-        return 0
-    end
-    if charge > 1 then
-        return 1
-    end
-    return charge
-end
-
--- Anomaly 1.5.3 exposes gameplay difficulty through these two APIs.
--- If either is missing, fall back to the Easy timing.
-local function difficulty_index()
+local function difficulty()
     local n = nil
     if game_difficulties and game_difficulties.get_game_factor then
         local ok, value = pcall(game_difficulties.get_game_factor, "type")
@@ -64,26 +36,33 @@ local function difficulty_index()
         end
     end
     n = math.floor(n or 1)
-    if n < 1 then
-        n = 1
-    end
-    if n > 4 then
-        n = 4
-    end
+    if n < 1 then n = 1 end
+    if n > 4 then n = 4 end
     return n
 end
 
-local function is_shield_item(item)
+local function is_item(item)
     return item and item.section and item:section() == SECTION
+end
+
+local function actor_valid()
+    return db and db.actor and db.actor.alive and db.actor:alive()
+end
+
+local function is_sin()
+    if sin_campaign_story and sin_campaign_story.actor_is_sin then
+        return actor_valid() and sin_campaign_story.actor_is_sin()
+    end
+    return false
 end
 
 local function owned_item()
     if not actor_valid() then
         return nil
     end
-    local found = nil
+    local found
     local function collect(_, item)
-        if is_shield_item(item) then
+        if is_item(item) then
             found = item
         end
     end
@@ -102,7 +81,7 @@ local function on_belt()
     end
     local found = false
     db.actor:iterate_belt(function(_, item)
-        if is_shield_item(item) then
+        if is_item(item) then
             found = true
         end
     end, db.actor)
@@ -112,111 +91,176 @@ end
 local function sync_condition()
     local item = owned_item()
     if item and item.set_condition then
-        item:set_condition(math.max(CONDITION_FLOOR, shield.charge))
+        item:set_condition(math.max(0.05, state.charge))
     end
 end
 
-local function is_bullet_hit(s_hit)
-    if not s_hit or not s_hit.type or not hit then
-        return false
+local function hit_effects(bone_id)
+    local now = time_global and time_global() or 0
+    if now - last_vfx < 150 then
+        return
     end
-    return s_hit.type == hit.fire_wound
+    last_vfx = now
+    if not device or not particles_object or not vector then
+        return
+    end
+    local cam = device()
+    if not cam or not cam.cam_pos or not cam.cam_dir then
+        return
+    end
+    local eye, direction = cam.cam_pos, cam.cam_dir
+    local pos = vector():set(eye.x + direction.x, eye.y + direction.y - 0.15, eye.z + direction.z)
+    for i = 1, #particles do
+        local ok, particle = pcall(particles_object, particles[i])
+        if ok and particle then
+            particle:play_at_pos(pos)
+            effects[#effects + 1] = { object = particle, expires = now + 2000 }
+        end
+    end
 end
 
--- PLACEHOLDER: shield visuals.
--- A later pass should make bullets clearly hit a physical shield in front of the player.
--- v0.1 leaves these hooks empty so that finished effect can be swapped in later.
-local function placeholder_hit_visual(bone_id)
-    return
-end
-
-local function placeholder_break_visual()
-    return
-end
-
-local function play_break_sound()
+local function break_sound()
     if not sound_object or not actor_valid() then
         return
     end
-    local index = math.random(1, 4)
-    local ok, snd = pcall(sound_object, "sin_campaign\\sin_campaign_broken_shield" .. index)
-    if ok and snd then
-        broken_sound = snd
+    broken_sound = sound_object("sin_campaign\\sin_campaign_broken_shield" .. math.random(1, 4))
+    if broken_sound then
         broken_sound:play(db.actor, 0, sound_object.s2d)
         broken_sound.volume = 1.0
     end
 end
 
-local function on_shield_hit(bone_id)
-    placeholder_hit_visual(bone_id)
+local function shield_hit(s_hit, bone_id)
+    if not state.granted or not is_sin() or not on_belt() then
+        return
+    end
+    if state.broken or state.charge <= 0 then
+        return
+    end
+    if not s_hit or not hit or s_hit.type ~= hit.fire_wound or not s_hit.power or s_hit.power <= 0 then
+        return
+    end
+    if applied_hit == s_hit then
+        return
+    end
+    applied_hit = s_hit
+    local incoming = s_hit.power
+    state.charge = math.max(0, state.charge - math.min(1, incoming * 0.216 * drain_multiplier[difficulty()]))
+    s_hit.power = incoming * 0.30
+    hit_effects(bone_id)
+    if state.charge <= 0 then
+        state.broken = true
+        break_sound()
+    end
+    sync_condition()
 end
 
-local function on_shield_break()
-    placeholder_break_visual()
-    play_break_sound()
+local function install_gamma_hook()
+    -- GAMMA Artefacts Reinvention exposes artefact_on_before_hit_functions.
+    -- Grok's damage balancer calls that table before it zeroes hit power.
+    local pba = perk_based_artefacts
+    if not pba or type(pba.artefact_on_before_hit_functions) ~= "table" then
+        return false
+    end
+    if pba.artefact_on_before_hit_functions[SECTION] then
+        return true
+    end
+    pba.artefact_on_before_hit_functions[SECTION] = function(actor, artefact_count, artefact_ids, artefact_names, s_hit, bone_id, flags)
+        shield_hit(s_hit, bone_id)
+    end
+    return true
+end
+
+local tooltip_original, tooltip_wrapper
+
+local function install_tooltip()
+    -- No Anomaly callback exposes the item header. Wrap only this section.
+    if not ui_item or not ui_item.build_desc_header then
+        return
+    end
+    if ui_item.build_desc_header == tooltip_wrapper then
+        return
+    end
+    tooltip_original = ui_item.build_desc_header
+    local original = tooltip_original
+    tooltip_wrapper = function(obj, sec, text)
+        local result = original(obj, sec, text)
+        if sec == SECTION then
+            local status = "standby"
+            if state.broken then
+                status = "broken"
+            elseif on_belt() then
+                status = "active"
+            end
+            local label = game.translate_string("st_af_ztc_faction_force_shield_charge")
+            local status_text = game.translate_string("st_af_ztc_faction_force_shield_status_" .. status)
+            return " \\n " .. label .. ": " .. math.floor(state.charge * 100 + 0.5) .. "% (" .. status_text .. ")\\n \\n" .. (result or "")
+        end
+        return result
+    end
+    ui_item.build_desc_header = tooltip_wrapper
+end
+
+function dialogue_available()
+    return not state.granted
+end
+
+function unlock_from_dialogue()
+    if state.granted or not is_sin() then
+        return false
+    end
+    local item = alife_create_item and alife_create_item(SECTION, db.actor)
+    if not item then
+        return false
+    end
+    state = { granted = true, charge = 0, broken = false }
+    last_update = time_global and time_global() or 0
+    install_gamma_hook()
+    install_tooltip()
+    sync_condition()
+    return true
 end
 
 function export_state()
     return {
-        granted = shield.granted and true or false,
-        charge = clamp_charge(shield.charge),
-        broken = shield.broken and true or false,
+        granted = state.granted and true or false,
+        charge = state.charge,
+        broken = state.broken and true or false,
     }
 end
 
 function import_state(saved, granted_fallback)
     local data = type(saved) == "table" and saved or {}
-    shield.granted = data.granted == true or granted_fallback == true
-    if data.charge ~= nil then
-        shield.charge = clamp_charge(data.charge)
-    elseif shield.granted then
-        -- Older v0.1 saves granted a passive shield with no charge field.
-        shield.charge = 1
-    else
-        shield.charge = 1
+    state = {
+        granted = data.granted == true or granted_fallback == true,
+        charge = math.max(0, math.min(1, tonumber(data.charge) or 0)),
+        broken = data.broken == true,
+    }
+    if state.charge >= 1 - 1e-9 then
+        state.charge = 1
+        state.broken = false
     end
-    shield.broken = data.broken == true
-    if shield.charge >= 1 then
-        shield.charge = 1
-        shield.broken = false
-    end
-    last_update = 0
-    next_sync = 0
-    broken_sound = nil
+    last_update, next_sync, last_vfx = 0, 0, -1000
+    effects, broken_sound, applied_hit = {}, nil, nil
 end
 
 function on_granted()
-    shield.granted = true
-    shield.charge = 1
-    shield.broken = false
+    state.granted = true
     sync_condition()
 end
 
 local function actor_on_before_hit(s_hit, bone_id, flags)
-    if not actor_is_sin() or not shield.granted then
-        return
-    end
-    if shield.broken or shield.charge <= 0 then
-        return
-    end
-    if not on_belt() then
-        return
-    end
-    if not is_bullet_hit(s_hit) or not s_hit.power or s_hit.power <= 0 then
-        return
-    end
+    -- Base Anomaly path. GAMMA applies the shield inside the PBA hook first.
+    shield_hit(s_hit, bone_id)
+end
 
-    local incoming = s_hit.power
-    local drain = math.min(1, incoming * DRAIN_PER_POWER * DRAIN_MULTIPLIER[difficulty_index()])
-    shield.charge = clamp_charge(shield.charge - drain)
-    s_hit.power = incoming * (1 - ABSORB_FRACTION)
-    on_shield_hit(bone_id)
-    if shield.charge <= 0 then
-        shield.charge = 0
-        shield.broken = true
-        on_shield_break()
+local function actor_on_first_update()
+    install_gamma_hook()
+    install_tooltip()
+    last_update = time_global and time_global() or 0
+    if state.granted then
+        sync_condition()
     end
-    sync_condition()
 end
 
 local function actor_on_update()
@@ -224,57 +268,45 @@ local function actor_on_update()
         return
     end
     local now = time_global and time_global() or 0
-    local delta = 0
-    if last_update > 0 then
-        delta = (now - last_update) / 1000
-        if delta < 0 then
-            delta = 0
-        elseif delta > 2 then
-            delta = 2
+    local delta = last_update > 0 and math.min(2, math.max(0, (now - last_update) / 1000)) or 0
+    last_update = now
+    for i = #effects, 1, -1 do
+        if now >= effects[i].expires then
+            table.remove(effects, i)
         end
     end
-    last_update = now
-
-    if not actor_is_sin() or not shield.granted then
+    if not state.granted or not is_sin() then
         return
     end
-
     local item = owned_item()
-    if item and shield.charge < 1 and delta > 0 then
-        -- Recharge while the item stays in the actor inventory, including the belt.
-        -- The player does not have to move it into the backpack.
-        shield.charge = clamp_charge(shield.charge + delta / RECHARGE_SECONDS[difficulty_index()])
-        if shield.charge >= 1 then
-            shield.charge = 1
-            shield.broken = false
+    -- Locked change: recharge while owned, including on the belt.
+    if item and state.charge < 1 then
+        state.charge = math.min(1, state.charge + delta / recharge_seconds[difficulty()])
+        if state.charge >= 1 - 1e-9 then
+            state.charge = 1
+            state.broken = false
         end
     end
-
     if now >= next_sync then
         next_sync = now + 250
         sync_condition()
     end
 end
 
-local function actor_on_first_update()
-    last_update = time_global and time_global() or 0
-    if actor_is_sin() and shield.granted then
-        sync_condition()
-    end
-end
-
 local function before_move(flags, npc_id, item, mode)
-    if not is_shield_item(item) or not flags then
-        return
-    end
-    if mode == "loot" or mode == "trade" then
+    if is_item(item) and (mode == "loot" or mode == "trade") and flags then
         flags.ret_value = false
     end
 end
 
 function on_game_start()
+    install_gamma_hook()
+    install_tooltip()
     RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)
-    RegisterScriptCallback("actor_on_update", actor_on_update)
     RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+    RegisterScriptCallback("actor_on_update", actor_on_update)
     RegisterScriptCallback("ActorMenu_on_item_before_move", before_move)
+    RegisterScriptCallback("GUI_on_show", function()
+        install_tooltip()
+    end)
 end

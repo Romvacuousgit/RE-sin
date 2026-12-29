@@ -149,7 +149,7 @@ FORBIDDEN_SCRIPT_PATTERNS = [
     (re.compile(r"\bset_game_factor\b"), "global gameplay setting writes are forbidden"),
     (re.compile(r"\bset_eco_factor\b"), "global economy setting writes are forbidden"),
     (re.compile(r"grok_actor_damage_balancer"), "GAMMA damage-balancer wrapping is forbidden"),
-    (re.compile(r"ui_item\.build_desc_header\s*="), "global tooltip wrapping is forbidden"),
+    (re.compile(r"ui_item\.build_desc_header\s*="), "global tooltip wrapping is forbidden unless the shield script limits it to af_sin_campaign_shield"),
 ]
 
 EXECUTABLE_SUFFIXES = {
@@ -235,8 +235,13 @@ def load_string_ids(path: Path, errors: list[str]) -> set[str]:
         return ids
     for node in root.findall("string"):
         string_id = node.get("id")
-        if not string_id or not string_id.startswith(PREFIX):
-            fail(errors, f"{rel}: string id must start with '{PREFIX}': {string_id}")
+        original_string = string_id and (
+            string_id.startswith("sc_")
+            or string_id.startswith("re_sin_hub_")
+            or string_id.startswith("st_af_ztc_faction_force_shield_")
+        )
+        if not string_id or (not string_id.startswith(PREFIX) and not original_string):
+            fail(errors, f"{rel}: string id must start with '{PREFIX}' or be an original RE:Sin id: {string_id}")
             continue
         if string_id in ids:
             fail(errors, f"{rel}: duplicate string id: {string_id}")
@@ -275,7 +280,15 @@ def collect_referenced_string_ids() -> set[str]:
                 value = match.group(1)
                 if value.startswith("sin_campaign_"):
                     refs.add(value)
-    return {item for item in refs if item.startswith(PREFIX) or item.startswith("sin_campaign_")}
+    return {
+        item
+        for item in refs
+        if item.startswith(PREFIX)
+        or item.startswith("sin_campaign_")
+        or item.startswith("sc_")
+        or item.startswith("re_sin_hub_")
+        or item.startswith("st_af_ztc_faction_force_shield_")
+    }
 
 
 def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
@@ -305,10 +318,13 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
                 fail(errors, f"{rel}: dialogs root must be <game_dialogs>")
             for dialog in root.findall("dialog"):
                 dialog_id = dialog.get("id")
-                if not dialog_id or not dialog_id.startswith(PREFIX):
+                original_dialog = dialog_id and (
+                    dialog_id.startswith("sin_cicatrix_") or dialog_id == "re_sin_hub_greeting"
+                )
+                if not dialog_id or (not dialog_id.startswith(PREFIX) and not original_dialog):
                     fail(
                         errors,
-                        f"{rel}: dialog id must start with '{PREFIX}': {dialog_id}",
+                        f"{rel}: dialog id must start with '{PREFIX}' or be an original RE:Sin id: {dialog_id}",
                     )
         if path.name.startswith("info_"):
             if root.tag != "game_information_portions":
@@ -412,6 +428,13 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
             "sin_campaign_hospital_descr",
             "sin_campaign_hospital_target",
             "sin_campaign_hospital_status",
+            "sin_campaign_beckoning",
+            "sin_campaign_brothers",
+            "sin_campaign_brother_location",
+            "sin_campaign_entrance",
+            "sin_campaign_description",
+            "sin_campaign_force_shield_absorbation",
+            "sin_campaign_greh_shield",
         }
         for string_id in sorted(refs):
             if string_id in non_strings or string_id.endswith("_"):
@@ -529,16 +552,20 @@ def check_ltx_files(errors: list[str]) -> None:
             fail(errors, "items_sin_campaign.ltx must define [af_sin_campaign_shield]")
         if "quest_item" not in text or "can_trade" not in text:
             fail(errors, "items_sin_campaign.ltx shield must be a non-tradable quest item")
+        if "[af_sin_campaign_shield]:af_zhelch" not in text:
+            fail(errors, "items_sin_campaign.ltx shield must inherit af_zhelch")
         if "use_condition" not in text:
             fail(errors, "items_sin_campaign.ltx shield must show charge through item condition")
 
     tasks = GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx"
     if tasks.exists():
         text = tasks.read_text(encoding="utf-8")
-        if "[sin_campaign_act1_beckoning]" not in text:
-            fail(errors, "tm_sin_campaign.ltx must define sin_campaign_act1_beckoning")
-        if "[sin_campaign_act1_hospital]" not in text:
-            fail(errors, "tm_sin_campaign.ltx must define sin_campaign_act1_hospital")
+        if "[sin_campaign_beckoning]" not in text:
+            fail(errors, "tm_sin_campaign.ltx must define sin_campaign_beckoning")
+        if "[sin_campaign_brothers]" not in text:
+            fail(errors, "tm_sin_campaign.ltx must define sin_campaign_brothers")
+        if "ui_inGame2_Laboratoriya_X8" not in text or "ui_inGame2_PD_Diplomat" not in text:
+            fail(errors, "tm_sin_campaign.ltx must keep the original Beckoning and Among Brothers icons")
         if "storyline" not in text:
             fail(errors, "tm_sin_campaign.ltx tasks must set storyline")
 
@@ -621,6 +648,8 @@ def check_ltx_files(errors: list[str]) -> None:
         text = trade.read_text(encoding="utf-8")
         if "[trade_generic_buy]:barman" not in text or "[trade_generic_sell]:barman" not in text:
             fail(errors, "trade_sin_campaign_kormobog.ltx must inherit the vanilla :barman preset")
+        if re.search(r"(?m)^(?:furnitures_low|elixir)\b", text) or ":furnitures_low" in text:
+            fail(errors, "trade_sin_campaign_kormobog.ltx must omit furnitures_low and elixir; they are absent from Anomaly 1.5.3")
 
 
 def find_luac() -> str | None:
@@ -721,6 +750,10 @@ def check_lua_files(errors: list[str]) -> None:
 
         for pattern, message in FORBIDDEN_SCRIPT_PATTERNS:
             if pattern.search(text):
+                if path.name == "sin_campaign_shield.script" and "build_desc_header" in pattern.pattern:
+                    if "af_sin_campaign_shield" not in text or "sec == SECTION" not in text:
+                        fail(errors, f"{rel}: tooltip wrapper must stay limited to af_sin_campaign_shield")
+                    continue
                 fail(errors, f"{rel}: {message}")
 
         for match in SAVE_KEY_RE.finditer(text):
@@ -730,7 +763,7 @@ def check_lua_files(errors: list[str]) -> None:
 
         for match in INFO_CALL_RE.finditer(text):
             info_id = match.group(1)
-            if info_id == "actor_greh":
+            if info_id in {"actor_greh", "drx_sl_start_news", "drx_sl_start_game_red_greh_trader"}:
                 continue
             if not info_id.startswith(PREFIX):
                 fail(
@@ -754,10 +787,12 @@ def check_lua_files(errors: list[str]) -> None:
         text = dxml.read_text(encoding="utf-8")
         if "on_specific_character_dialog_list" not in text:
             fail(errors, "modxml_sin_campaign.script must use per-profile dialog list callbacks")
-        if re.search(r"function\s+on_xml_read\b", text) or "EXACT_XML" in text or "on_xml_read_exact" in text:
-            fail(errors, "modxml_sin_campaign.script must not register the unused on_xml_read handler")
-        if re.search(r'RegisterScriptCallback\(\s*"on_xml_read"', text):
-            fail(errors, "modxml_sin_campaign.script must not register the unused on_xml_read handler")
+        if "function on_xml_read" not in text:
+            fail(errors, "modxml_sin_campaign.script must define on_xml_read so DXML gathers the map-spot patch")
+        if "sin_campaign_brother_location" not in text or "map_spots_16.xml" not in text:
+            fail(errors, "modxml_sin_campaign.script must add the brother map spot to map_spots and map_spots_16")
+        if "normal_menu_available" not in text:
+            fail(errors, "modxml_sin_campaign.script must gate only the native dialogs listed on campaign Stribog and Dazhbog")
         if "function on_game_start" not in text:
             fail(errors, "modxml_sin_campaign.script must register dialog callbacks from on_game_start")
         if re.search(r"gameplay\s*\*", text) or "*gameplay*" in text:
@@ -771,7 +806,7 @@ def check_lua_files(errors: list[str]) -> None:
             "red_greh_trader",
             "red_greh_tech",
         ):
-            if vanilla_profile in text:
+            if re.search(rf"(?m)^\s*{vanilla_profile}\s*=", text):
                 fail(
                     errors,
                     f"modxml_sin_campaign.script must not attach Act 1 dialogs to {vanilla_profile}",
@@ -797,14 +832,14 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_story.script must persist namespaced save state")
         if "give_task" not in text:
             fail(errors, "sin_campaign_story.script must guard story task grants")
-        if "sin_campaign_monolith_revered" not in text:
-            fail(errors, "sin_campaign_story.script must grant sin_campaign_monolith_revered")
-        if "monolith_call_1" not in text:
-            fail(errors, "sin_campaign_story.script must use the vanilla Wish Granter sound path")
-        if "dynamic_news_helper" not in text or "news_manager" not in text:
-            fail(errors, "sin_campaign_story.script must send a PDA tip with a news_manager fallback")
+        if "give_game_news" not in text or "ui_inGame2_monolit_4" not in text:
+            fail(errors, "sin_campaign_story.script must send the original Chernobog Beckoning news")
+        if "gen_smart_terrain_lab_entrance_2" not in text:
+            fail(errors, "sin_campaign_story.script must target gen_smart_terrain_lab_entrance_2")
+        if "drx_sl_start_news" not in text:
+            fail(errors, "sin_campaign_story.script must give drx_sl_start_news for Sin")
         if "game.translate_string" not in text:
-            fail(errors, "sin_campaign_story.script must translate the PDA header before send_tip")
+            fail(errors, "sin_campaign_story.script must translate news and marker strings")
         if "get_story_object_id" not in text and "get_story_se_object" not in text:
             fail(errors, "sin_campaign_story.script must resolve offline story objects for quest targets")
         if "is_stalker" not in text or "is_trader" not in text:
@@ -868,12 +903,14 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_shield.script must target af_sin_campaign_shield")
         if "get_game_factor" not in text:
             fail(errors, "sin_campaign_shield.script must read difficulty through game_difficulties.get_game_factor")
-        if "0.70" not in text and "0.7" not in text:
+        if "0.30" not in text and "0.70" not in text and "0.7" not in text:
             fail(errors, "sin_campaign_shield.script must absorb about 70% of bullet damage")
-        if "placeholder_hit_visual" not in text or "placeholder_break_visual" not in text:
-            fail(errors, "sin_campaign_shield.script must keep hit and break visuals behind placeholder hooks")
-        if "particles_object" in text:
-            fail(errors, "sin_campaign_shield.script must not ship the old shield particles in v0.1")
+        if "particles_object" not in text or "sin_campaign_greh_shield" not in text:
+            fail(errors, "sin_campaign_shield.script must play the prefixed original shield particles")
+        if "artefact_on_before_hit_functions" not in text:
+            fail(errors, "sin_campaign_shield.script must use the GAMMA artefact before-hit hook when it exists")
+        if "0.05" not in text:
+            fail(errors, "sin_campaign_shield.script must keep the original 0.05 condition floor")
         if "hit.wound" in text:
             fail(errors, "sin_campaign_shield.script must block bullets with hit.fire_wound only")
         if "hit.fire_wound" not in text:
@@ -1128,6 +1165,10 @@ def check_install_containment(errors: list[str]) -> None:
             text = path.read_text(encoding="utf-8", errors="replace")
             for pattern, message in FORBIDDEN_SCRIPT_PATTERNS:
                 if pattern.search(text):
+                    if path.name == "sin_campaign_shield.script" and "build_desc_header" in pattern.pattern:
+                        if "af_sin_campaign_shield" not in text or "sec == SECTION" not in text:
+                            fail(errors, f"gamedata/{rel}: tooltip wrapper must stay limited to af_sin_campaign_shield")
+                        continue
                     fail(errors, f"gamedata/{rel}: {message}")
 
     vanilla_roots = vanilla_gamedata_roots()

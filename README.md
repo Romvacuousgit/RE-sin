@@ -64,12 +64,12 @@ Sin are the pre-Zone office workers and engineers who created the Zone and the C
 
 1. **Sin-only story start and save/load.** Every callback returns immediately unless the actor is Sin. Story state lives in `mdata.sin_campaign` plus `sin_campaign_*` info portions.
 2. **Sin–Monolith reverence hook.** Playing as Sin grants `sin_campaign_monolith_revered`. Charon, Rabbit, Eidolon, and standard Monolith task givers receive extra reverent dialog branches. Vanilla quests and maps stay the same. Non-Sin dialog paths stay untouched.
-3. **Act 1 — Mission 1: The Beckoning.** A new or existing Sin save that has not started Act 1 hears a Wish-Granter-style cue, writes a personal PDA note, and is sent to Chernobog under the Generators.
-4. **Act 1 — Mission 2: Among Brothers.** The player meets Stribog, Dazhbog, Lekobog, and Kormobog at the Hospital hub. After all four meetings, Act 1 ends and Stribog unlocks a placeholder Act 2 briefing.
-5. **Rechargeable Sin shield.** Chernobog still grants `af_sin_campaign_shield`. While it is on the belt and charged, it absorbs about 70% of bullet damage. Charge drains as it absorbs, then recharges on its own. A full drain breaks the shield until it is fully charged again. The item is a non-tradable quest item, and its condition shows the remaining charge.
+3. **Act 1 — The Beckoning.** After 3 seconds, a Sin character receives Chernobog's original news with icon `ui_inGame2_monolit_4`. The journal task uses the original title, text, and icon, and points at `gen_smart_terrain_lab_entrance_2`.
+4. **Act 1 — Among Brothers.** After Chernobog gives the Cicatrix, Stribog and Dazhbog receive map markers until each is met. The task completes after those two meetings only. Lekobog and Kormobog keep their original service dialogs and are not part of the completion check.
+5. **Cicatrix.** Chernobog grants `af_sin_campaign_shield` with the original name, description, empty starting charge, 70% bullet absorption, drain, and recharge tables. A full drain breaks the shield until it is fully charged again. The locked change from the original pack-only rule is that it recharges whenever the player owns it, including on the belt.
 6. **Static checks, packaging, and docs.** ENG/RUS string tables stay in sync. `tools/check_skeleton.py` remains the static-check entry point.
 
-Placeholder dialogue and journal strings are marked `<!-- PLACEHOLDER: Astra creative pass -->` so the writer can replace the text without touching IDs.
+Act 1 dialogue, quest text, and Cicatrix strings are Rom's original RE:Sin 1.0.66 wording. Credits: romthevacuous for the campaign text and quest design; ZTC for the original Cicatrix item, particles, and break sounds.
 
 ## Reference bank
 
@@ -213,23 +213,23 @@ The script verifies Lua 5.1 syntax (`luac` when installed, plus Python structura
 Static checks and packaging are not a substitute for an in-game pass. Confirm the following on a disposable profile:
 
 - [ ] A non-Sin start shows no campaign tasks, PDA note, hub NPCs, or Monolith dialog changes.
-- [ ] A new Sin game waits briefly, plays the Wish Granter cue, and writes a **player** PDA note about a voice under the Generators. The PDA header is translated text, not a raw string key.
-- [ ] *The Beckoning* appears as a storyline task and points at campaign Chernobog, including while he is offline.
-- [ ] Talking to campaign Chernobog in the underground chamber beneath the Generators explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*. If Re:Done is installed, the NPC at that post is campaign Chernobog, not `gen_greh_sabaoth_2`.
+- [ ] A new Sin game waits 3 seconds, then shows Chernobog's original Beckoning news with icon `ui_inGame2_monolit_4`.
+- [ ] *The Beckoning* appears as a storyline task and points at `gen_smart_terrain_lab_entrance_2`.
+- [ ] Talking to campaign Chernobog uses the original greeting and player-chosen options, grants the Cicatrix once, completes *The Beckoning*, and starts *Among Brothers*. If Re:Done is installed, the NPC at that post is campaign Chernobog, not `gen_greh_sabaoth_2`.
 - [ ] As Sin, the route through the Abandoned Substation labyrinth is free of the three lair mutant squads and the four named psy fields. As any other faction those mutants and fields remain.
 - [ ] As Sin, descending the Abandoned Substation ladder into the underground chamber does not kill the player. Other ladders and other damage types still apply. Non-Sin players still take the vanilla fall.
 - [ ] With the shield on the belt, bullet hits are reduced and the item condition falls. The shield recharges on the belt without being moved to the backpack. A full drain stops blocking until the condition returns to full. Save/load keeps charge and broken state. The shield cannot be traded.
 - [ ] Hospital hub NPCs appear at their posts, survive local fighting, and stay talkable without teleport locking.
-- [ ] Kormobog can sell food. Dazhbog and Lekobog do not open mechanic or medic services.
-- [ ] Meeting Stribog, Dazhbog, Lekobog, and Kormobog updates the task text and completes Act 1.
-- [ ] After Act 1, Stribog offers the placeholder Act 2 briefing.
-- [ ] As Sin, Charon / Rabbit / Eidolon / Monolith task givers show the extra reverent dialog. As any other faction they do not.
+- [ ] Until Stribog and Dazhbog are met, each shows only the original introduction. After that, Stribog offers trade and work, and Dazhbog offers mechanic service, assignment, and tools.
+- [ ] Kormobog sells the original barman stock. Lekobog opens the original medic dialogs and medic trade.
+- [ ] Meeting Stribog and Dazhbog completes *Among Brothers*.
+- [ ] Monolith reverent dialogs stay hidden unless `sin_campaign_monolith_revered` is granted. The restored Act 1 flow does not grant it.
 - [ ] Save, quit, and reload mid-Act 1: tasks, info portions, shield, and met flags persist and do not duplicate.
 - [ ] Existing Sin saves that already started Act 1 do not replay the opening cue.
 
 ## Shield tuning
 
-`sin_campaign_shield.script` keeps the RE:Sin Cicatrix timing as named constants:
+`sin_campaign_shield.script` keeps the original Cicatrix timing:
 
 | Setting | Value |
 | --- | --- |
@@ -239,14 +239,14 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 | Full recharge | 300 / 420 / 540 / 660 seconds of active time |
 | Difficulty APIs | `game_difficulties.get_game_factor("type")`, with `alife_storage_manager.get_state().diff_game.type` as fallback. Both exist in Anomaly 1.5.3. If neither is available, Easy timing is used. |
 
-The shield starts fully charged when Chernobog grants it. It recharges while the actor owns it, including while it stays on the belt. Partial drain keeps blocking. A full drain sets the broken state, and blocking returns only at full charge.
+The shield starts at charge 0 when Chernobog grants it. It recharges while the actor owns it, including while it stays on the belt. Partial drain keeps blocking. A full drain sets the broken state, and blocking returns only at full charge. The original description text still says the field recovers in the pack; that wording was kept verbatim.
 
 Damage is intercepted with the Modded Exes callback `actor_on_before_hit(s_hit, bone_id, flags)`. The handler checks Sin, belt, charge, and bullet hits (`hit.fire_wound` only), then lowers `s_hit.power`. `hit.wound` is left alone because it also covers melee and mutant claws. It does not wrap GAMMA damage scripts or vanilla artefact code.
 
-Shield visuals are a marked placeholder in v0.1. Hit and break feedback go through `placeholder_hit_visual` and `placeholder_break_visual`, which currently do nothing. A later pass should make bullets clearly hit a physical shield in front of the player. The old RE:Sin / ZTC particles are not shipped.
+Hit visuals use the original ZTC particle effects, copied under `particles/sin_campaign_greh_shield/` with prefixed filenames. The particle files still reference vanilla `pfx\` textures. Break sounds are the original Cicatrix sounds, stored under `sounds/sin_campaign/`.
 
-The break sounds were copied from those same RE:Sin / ZTC assets and renamed under the `sin_campaign` prefix. Credit and permissions for those sounds must be checked before any public release.
+On base Anomaly, bullet hits are reduced in `actor_on_before_hit`. On GAMMA, the same reduction is registered on `perk_based_artefacts.artefact_on_before_hit_functions`, which Grok's damage balancer calls before it zeroes hit power. The item tooltip uses a narrow `ui_item.build_desc_header` wrapper that changes only this shield's header, because Anomaly has no item-description callback.
 
 ## Version
 
-v0.1 — Sin-only Act 1 opening, Monolith reverence hook, Hospital hub, rechargeable shield, static checks, and MO2 packaging.
+v0.1 — Sin-only original Act 1 dialogue and quest flow, Hospital services, Cicatrix shield, static checks, and MO2 packaging.

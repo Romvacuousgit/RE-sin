@@ -1,9 +1,8 @@
 ; =============================================================================
-; Sin Campaign Kormobog food trade (v0.1)
-; Chef service is ungated. Food only. Does not replace trade_generic_barman.ltx.
-; Buy/sell sections inherit the vanilla :barman preset. In trade_parameters,
-; an item listed with no value is disabled, so an empty section would trade
-; everything. The barman preset disables non-food categories.
+; Sin Campaign Kormobog trade (v0.1)
+; Original RE:Sin barman list. Third-party mod_trade patches are not shipped.
+; Two original stock entries are omitted because those sections are absent
+; from Anomaly 1.5.3. Remaining items and presets exist in vanilla 1.5.3.
 ; =============================================================================
 
 #include "presets\trade_discounts.ltx"
@@ -13,32 +12,58 @@
 buy_condition                            = trade_generic_buy
 sell_condition                           = trade_generic_sell
 buy_supplies                             = supplies_1
-buy_item_condition_factor                = 0.50
+buy_item_condition_factor                = 0.05
 buy_item_exponent                        = 2.25
 sell_item_exponent                       = 0.75
 discounts                                = discount_barman
 
 [trade_generic_buy]:barman
-bread                                    = 0.4, 0.6
-kolbasa                                  = 0.4, 0.6
-conserva                                 = 0.4, 0.6
 
 [trade_generic_sell]:barman
 
-[supplies_1]
-bread                                    = 8, 1
+[supplies_1]:common_stock
+beans                                    = 2, 1
+bread                                    = 4, 1
 breadold                                 = 6, 1
-kolbasa                                  = 8, 1
-conserva                                 = 8, 1
-protein                                  = 4, 1
-tomato                                   = 4, 1
-corn                                     = 4, 1
-beans                                    = 4, 1
-chili                                    = 3, 1
-raisins                                  = 3, 1
-chocolate                                = 4, 1
-chocolate_p                              = 3, 1
-energy_drink                             = 4, 1
-mineral_water                            = 6, 1
-beer                                     = 4, 1
-vodka                                    = 3, 1
+chili                                    = 2, 1
+chocolate                                = 2, 1
+conserva                                 = 4, 1
+corn                                     = 2, 1
+kolbasa                                  = 4, 1
+mre                                      = 1, 1
+nuts                                     = 2, 1
+protein                                  = 2, 1
+raisins                                  = 2, 1
+ration_ru                                = 1, 1
+ration_ukr                               = 1, 1
+salmon                                   = 2, 1
+sausage                                  = 2, 1
+tomato                                   = 2, 1
+tushonka                                 = 4, 1
+beer                                     = 3, 1
+bottle_metal                             = 2, 1
+drink_crow                               = 2, 1
+energy_drink                             = 3, 1
+flask                                    = 2, 1
+mineral_water                            = 2, 1
+tea                                      = 2, 1
+vodka                                    = 1, 1
+vodka2                                   = 1, 1
+vodka_quality                            = 1, 1
+water_drink                              = 2, 1
+cigar                                    = 2, 1
+cigar1                                   = 2, 1
+cigar2                                   = 2, 1
+cigar3                                   = 2, 1
+cigarettes                               = 4, 1
+cigarettes_lucky                         = 3, 1
+cigarettes_russian                       = 3, 1
+tobacco                                  = 2, 1
+hand_rolling_tobacco                     = 2, 1
+box_matches                              = 3, 1
+kerosene                                 = 2, 1
+charcoal                                 = 2, 1
+explo_jerrycan_fuel                      = 1, 1
+explo_balon_gas                          = 1, 1
+cooking                                  = 2, 1
+fieldcooker                              = 1, 1

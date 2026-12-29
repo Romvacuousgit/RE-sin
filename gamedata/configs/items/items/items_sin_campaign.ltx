@@ -1,55 +1,41 @@
 ; =============================================================================
-; Sin Campaign items (v0.1)
+; Sin Campaign Cicatrix (v0.1)
 ; Auto-included by configs/items/items/base.ltx via #include "items_*.ltx".
-; Community convention: add a new items_*.ltx instead of editing vanilla items.
-; Bullet blocking is handled in sin_campaign_shield.script, so vanilla
-; artefact immunities stay at zero and do not stack on the script reduction.
+; Original RE:Sin / ZTC fields, inherited from af_zhelch. Section name is
+; prefixed so it does not collide with ZTC's af_ztc_faction_force_shield.
 ; =============================================================================
 
-[af_sin_campaign_shield_absorbation]
-burn_immunity                            = 0
-strike_immunity                          = 0
-shock_immunity                           = 0
-wound_immunity                           = 0
-radiation_immunity                       = 0
-telepatic_immunity                       = 0
-chemical_burn_immunity                   = 0
-explosion_immunity                       = 0
-fire_wound_immunity                      = 0
+[sin_campaign_force_shield_absorbation]
+burn_immunity                                    = 0
+strike_immunity                                  = 0
+shock_immunity                                   = 0
+wound_immunity                                   = 0
+radiation_immunity                               = 0
+telepatic_immunity                               = 0
+chemical_burn_immunity                           = 0
+explosion_immunity                               = 0
+fire_wound_immunity                              = 0
 
-[af_sin_campaign_shield]:af_base
-$spawn                                   = "artefacts\sin_campaign_shield"
-kind                                     = i_arty
-class                                    = ARTEFACT
-visual                                   = dynamics\artefacts\af_medusa.ogf
-description                              = sin_campaign_af_shield_descr
-inv_name                                 = sin_campaign_af_shield_name
-inv_name_short                           = sin_campaign_af_shield_name
-inv_weight                               = 1.15
-inv_grid_x                               = 20
-inv_grid_y                               = 70
-cost                                     = 0
-jump_height                              = .4
-particles                                = artefact\af_gravi_idle
-det_show_particles                       = artefact\af_gravi_show
-det_hide_particles                       = artefact\af_gravi_hide
-af_rank                                  = 1
-lights_enabled                           = true
-trail_light_color                        = 0.45, 0.15, 0.12
-trail_light_range                        = 1.6
-hit_absorbation_sect                     = af_sin_campaign_shield_absorbation
-health_restore_speed                     = 0
-radiation_restore_speed                  = 0
-bleeding_restore_speed                   = 0
-power_restore_speed                      = 0
-satiety_restore_speed                    = 0
-psy_health_restore_speed                 = 0
-additional_inventory_weight              = 0
-additional_inventory_weight2             = 0
-belt                                     = true
-quest_item                               = true
-can_trade                                = false
-use_condition                            = true
-condition                                = 1.0
-degrade_rate                             = 0
-tier                                     = 2
+[af_sin_campaign_shield]:af_zhelch
+description                                      = st_af_ztc_faction_force_shield_descr
+inv_name                                         = st_af_ztc_faction_force_shield_name
+inv_name_short                                   = st_af_ztc_faction_force_shield_name
+cost                                             = 0
+af_rank                                          = 2
+quest_item                                       = true
+can_trade                                        = false
+belt                                             = true
+use_condition                                    = true
+condition                                        = 1.0
+degrade_rate                                     = 0
+health_restore_speed                             = 0
+radiation_restore_speed                          = 0
+satiety_restore_speed                            = 0
+power_restore_speed                              = 0
+bleeding_restore_speed                           = 0
+psy_health_restore_speed                         = 0
+additional_inventory_weight                      = 0
+additional_inventory_weight2                     = 0
+hit_absorbation_sect                             = sin_campaign_force_shield_absorbation
+
+tier = 4

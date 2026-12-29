@@ -1,51 +1,29 @@
 -- Sin Campaign DXML (v0.1).
--- Per-profile dialog list callbacks only. Vanilla XML is not rewritten.
+-- Dialog lists are hardcoded on the campaign character descriptions.
+-- on_xml_read adds the brother map spot and gates only the native dialogs
+-- listed on campaign Stribog and Dazhbog. It does not rewrite vanilla files
+-- and does not add a precondition to every dialog in the game.
 --
--- on_specific_character_dialog_list runs during CSpecificCharacter::PreloadAll
--- inside CALifeSimulator construction, before db.actor exists. Dialogs are
--- therefore attached for every matching profile. Visibility stays gated by
--- dialog preconditions, which run later when the actor is present.
---
--- axr_main calls on_game_start for every *.script that defines it.
--- dxml_core gathers modxml_*.script only to call on_xml_read. This file does
--- not define on_xml_read, so DXML does not gather it. Dialog attachment still
--- registers from on_game_start.
---
--- Act 1 dialogs attach only to campaign profiles. Vanilla and Re:Done
--- Chernobog / Stribog / Dazhbog keep their own dialogs.
+-- dxml_core gathers modxml_*.script only when the file defines on_xml_read.
 
--- Verified Anomaly 1.5.3 profiles.
--- Charon: lider_monolith_haron
--- Rabbit: pri_monolith_monolith_trader_stalker (ENG name Krolik)
--- Eidolon: monolith_eidolon
--- Cleric: pri_monolith_monolith_mechanic_stalker
--- Red Forest Rabbit stand-in: monolith_bridge_trader_mlr
--- Standard Monolith task givers: sim_default_monolith_*
+local GATED_DIALOGS = {
+    red_greh_trader_st = true,
+    dm_init_trader = true,
+    drx_sl_cf_task_completed_dialog = true,
+    drx_sl_task_completed_dialog = true,
+    dm_ordered_task_completed_dialog = true,
+    drx_sl_red_greh_trader_meet_dialog = true,
+    dm_broker_dialog = true,
+    buy_route = true,
+    drx_sl_change_faction_dialog = true,
+    dm_init_mechanic = true,
+    drx_sl_red_greh_tech_meet_dialog = true,
+    dm_tech_repair = true,
+    dm_encrypted_pda = true,
+    actor_break_dialog = true,
+}
+
 local PROFILE_DIALOGS = {
-    sin_campaign_chernobog = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
-    },
-    sin_campaign_stribog = {
-        "sin_campaign_stribog_act1_intro",
-        "sin_campaign_stribog_hub",
-        "sin_campaign_stribog_act2_briefing",
-    },
-    sin_campaign_dazhbog = {
-        "sin_campaign_dazhbog_act1_intro",
-        "sin_campaign_dazhbog_hub",
-        "sin_campaign_dazhbog_tools_gated",
-    },
-    sin_campaign_lekobog = {
-        "sin_campaign_lekobog_act1_intro",
-        "sin_campaign_lekobog_hub",
-        "sin_campaign_lekobog_tools_gated",
-    },
-    sin_campaign_kormobog = {
-        "sin_campaign_kormobog_act1_intro",
-        "sin_campaign_kormobog_hub",
-    },
-
     lider_monolith_haron = {
         "sin_campaign_monolith_charon_revered",
     },
@@ -82,13 +60,6 @@ local function dialog_already_listed(dialog_list, dialog_id)
     if dialog_list.has then
         return dialog_list:has(dialog_id) and true or false
     end
-    if type(dialog_list) == "table" then
-        for i = 1, #dialog_list do
-            if dialog_list[i] == dialog_id then
-                return true
-            end
-        end
-    end
     return false
 end
 
@@ -101,8 +72,6 @@ local function append_dialogs(dialog_list, dialog_ids)
         if dialog_id and not dialog_already_listed(dialog_list, dialog_id) then
             if dialog_list.add then
                 dialog_list:add(dialog_id)
-            elseif type(dialog_list) == "table" then
-                table.insert(dialog_list, dialog_id)
             end
         end
     end
@@ -115,6 +84,59 @@ local function on_specific_character_dialog_list(profile, dialog_list)
     local dialog_ids = PROFILE_DIALOGS[profile]
     if dialog_ids then
         append_dialogs(dialog_list, dialog_ids)
+    end
+end
+
+local function dialog_id_of(node)
+    if not node then
+        return nil
+    end
+    local raw = node.el or ""
+    return raw:match('id="([^"]+)"') or raw:match("id=([^ >]+)")
+end
+
+local function already_gated(node)
+    if not node or type(node.kids) ~= "table" then
+        return false
+    end
+    for i = 1, #node.kids do
+        local child = node.kids[i]
+        if child and child.el == "<precondition" and child.kids and child.kids[1]
+            and child.kids[1].el == "#sin_campaign_dialogue.normal_menu_available" then
+            return true
+        end
+    end
+    return false
+end
+
+function on_xml_read(filename, xml)
+    if not filename or not xml then
+        return
+    end
+    filename = filename:gsub("/", "\\"):lower()
+    if filename == "ui\\map_spots.xml" or filename == "ui\\map_spots_16.xml" then
+        local existing = xml.query and xml:query("sin_campaign_brother_location")
+        if not existing or #existing == 0 then
+            xml:insertFromXMLString([[<sin_campaign_brother_location>
+                    <level_map spot="secondary_task_spot" pointer="quest_pointer"/>
+                    <mini_map spot="secondary_task_spot_mini" pointer="quest_pointer"/>
+                </sin_campaign_brother_location>]])
+        end
+        return
+    end
+    if not filename:find("gameplay\\dialogs", 1, true) then
+        return
+    end
+    local nodes = xml.query and xml:query("dialog") or nil
+    if type(nodes) ~= "table" then
+        return
+    end
+    for i = 1, #nodes do
+        local node = nodes[i]
+        local id = dialog_id_of(node)
+        if id and GATED_DIALOGS[id] and not already_gated(node) then
+            xml:insertFromXMLString("<precondition>sin_campaign_dialogue.normal_menu_available</precondition>", node)
+        end
     end
 end
 

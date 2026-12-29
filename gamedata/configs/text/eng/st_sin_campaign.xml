@@ -1,254 +1,250 @@
 <?xml version="1.0" encoding="utf-8"?>
 <string_table>
 
-  <!-- Chernobog Act 1 -->
   <string id="sin_campaign_chernobog_name">
     <text>Chernobog</text>
   </string>
   <string id="sin_campaign_chernobog_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Chernobog, voice of Sin. He waits under the Generators for those who still remember why the Zone was made.</text>
   </string>
-  <string id="sin_campaign_chernobog_voice_cue">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Brother. The Zone has called you. Descend beneath the Generators. I am waiting.</text>
-  </string>
-  <string id="sin_campaign_pda_note_header">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>PDA note</text>
-  </string>
-  <string id="sin_campaign_pda_under_generators">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I heard a booming voice in my head, like the Wish Granter. It called me under the Generators. I wrote this down myself so I would not forget.</text>
-  </string>
-  <string id="sin_campaign_act1_beckoning_title">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>The Beckoning</text>
-  </string>
-  <string id="sin_campaign_act1_beckoning_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>A voice like the Wish Granter called me under the Generators. I should find Chernobog in the laboratory below and hear why Sin was called.</text>
-  </string>
-  <string id="sin_campaign_act1_beckoning_descr_done">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Chernobog told me what Sin truly is. The Hospital brothers are waiting.</text>
-  </string>
-  <string id="sin_campaign_chernobog_act1_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>You heard the call, brother. Good. Sit. The others hear noise. We hear the work we started.</text>
-  </string>
-  <string id="sin_campaign_chernobog_act1_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Sin are not the Monolith. The C-Consciousness broke the Monolith and taught them to worship. We were the office workers and engineers who built the Zone and the C-Consciousness. We understand this place because we made it.</text>
-  </string>
-  <string id="sin_campaign_chernobog_act1_2">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>We do not want to flee the Zone. We want to spread it. That is not madness. That is the purpose we wrote into the first machines. The Monolith still feel that truth, so they revere us as part of the structure they kneel to.</text>
-  </string>
-  <string id="sin_campaign_chernobog_act1_3">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Take this shield. It is a small piece of the old work, tuned to keep a brother standing. Then go to the Hospital. Stribog, Dazhbog, Lekobog, and Kormobog keep the house in order. Meet them. Learn their names again.</text>
-  </string>
-  <string id="sin_campaign_chernobog_act1_4">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Go, brother. The Zone is listening.</text>
-  </string>
-  <string id="sin_campaign_chernobog_repeat_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>The Hospital first. The brothers will tell you the rest when Act 1 is done.</text>
-  </string>
-
-  <!-- Shield artifact -->
-  <string id="sin_campaign_af_shield_name">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Sin Shield</text>
-  </string>
-  <string id="sin_campaign_af_shield_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>A rechargeable protective artifact issued by Chernobog. While worn on the belt and charged, it absorbs most bullet damage and then restores its own charge. If the charge is fully spent, it stays silent until it is full again. The item condition shows the remaining charge. Campaign item. Not sold on the open market.</text>
-  </string>
-
-  <!-- Hospital hub -->
-  <string id="sin_campaign_hospital_hub_name">
-    <text>Hospital</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_title">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Among Brothers</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Chernobog sent me to the Hospital. I need to meet Stribog, Dazhbog, Lekobog, and Kormobog.</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_descr_progress">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I have met some of the Hospital brothers. Stribog, Dazhbog, Lekobog, and Kormobog still need to be found if I have not spoken with them yet.</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_left_stribog">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I still need to meet Stribog at the Hospital board and radio.</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_left_dazhbog">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I still need to meet Dazhbog, the mechanic who helped assemble the Generators.</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_left_lekobog">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I still need to meet Lekobog, the Hospital medic.</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_left_kormobog">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I still need to meet Kormobog in the Hospital kitchen.</text>
-  </string>
-  <string id="sin_campaign_act1_hospital_descr_done">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I have met all four Hospital brothers. Act 1 is finished. Stribog can brief me on what comes next.</text>
-  </string>
-
-  <!-- Stribog -->
   <string id="sin_campaign_stribog_name">
     <text>Stribog</text>
-  </string>
-  <string id="sin_campaign_stribog_role">
-    <text>Messenger and radio quest giver at the Hospital board.</text>
   </string>
   <string id="sin_campaign_stribog_descr">
     <text>Stribog, the dispersing god, carries word among the brothers and posts work at the Hospital board.</text>
   </string>
-  <string id="sin_campaign_stribog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>The board is ready when you are, brother.</text>
-  </string>
-  <string id="sin_campaign_stribog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>You found the board. I am Stribog. I carry messages, keep the radio, and send brothers where the work is.</text>
-  </string>
-  <string id="sin_campaign_stribog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Meet Dazhbog at the bench, Lekobog in the ward, and Kormobog in the kitchen. When all four of us know your face, come back. I will tell you what the campaign asks of Sin.</text>
-  </string>
-  <string id="sin_campaign_stribog_act2_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Act 1 is done. Listen, because the next work is heavier. The primary campaign is Sin's own: Strelok still walks, the labs still hold our papers, the Immortal Sin still wait, and the Generators still decide how far the Zone can go.</text>
-  </string>
-  <string id="sin_campaign_stribog_act2_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>There is a second track as well. Monolith revere us. In a later build we will manage that reverence: keep them useful, keep them from wasting themselves, and keep their worship pointed at the structure we built.</text>
-  </string>
-  <string id="sin_campaign_stribog_act2_2">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>That briefing is a preview. The missions themselves come in the next version. Rest, repair, and stay ready, brother.</text>
-  </string>
-
-  <!-- Dazhbog -->
   <string id="sin_campaign_dazhbog_name">
     <text>Dazhbog</text>
-  </string>
-  <string id="sin_campaign_dazhbog_role">
-    <text>Mechanic. Stage 2 basic tools gate.</text>
   </string>
   <string id="sin_campaign_dazhbog_descr">
     <text>Dazhbog, the giving god, keeps the brothers equipped. He helped assemble the Generators. Basic tools are the Stage 2 gate for his bench.</text>
   </string>
-  <string id="sin_campaign_dazhbog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Bring what needs mending, brother.</text>
-  </string>
-  <string id="sin_campaign_dazhbog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I am Dazhbog. I helped assemble the Generators, and I still keep Sin gear alive. If it sparks, jams, or lies, bring it here.</text>
-  </string>
-  <string id="sin_campaign_dazhbog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Basic tools will matter later. For now, remember my bench and go meet the others.</text>
-  </string>
-  <string id="sin_campaign_dazhbog_tools_gated_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>The bench stays closed until the basic tools come in. Come back when that work is ready, brother.</text>
-  </string>
-
-  <!-- Lekobog -->
   <string id="sin_campaign_lekobog_name">
     <text>Lekobog</text>
-  </string>
-  <string id="sin_campaign_lekobog_role">
-    <text>Medic. Stage 2 medical tools gate.</text>
   </string>
   <string id="sin_campaign_lekobog_descr">
     <text>Lekobog, the healing god, tends the wounded at the Hospital. Medical tools are the Stage 2 gate for his station.</text>
   </string>
-  <string id="sin_campaign_lekobog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Sit if you are hurt, brother.</text>
-  </string>
-  <string id="sin_campaign_lekobog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I am Lekobog. The Hospital is a ward before it is a fortress. If you bleed, come to me before you play hero.</text>
-  </string>
-  <string id="sin_campaign_lekobog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Medical tools will open more of this station later. Today I only need you to know where the wounded are kept.</text>
-  </string>
-  <string id="sin_campaign_lekobog_tools_gated_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>The ward is not fully open yet. Medical tools come later. I can still point you to a bed if you are hurt.</text>
-  </string>
-
-  <!-- Kormobog -->
   <string id="sin_campaign_kormobog_name">
     <text>Kormobog</text>
-  </string>
-  <string id="sin_campaign_kormobog_role">
-    <text>Chef. No gate quest.</text>
   </string>
   <string id="sin_campaign_kormobog_descr">
     <text>Kormobog, the feeding god, keeps the Hospital kitchen. He asks for no gate quest.</text>
   </string>
-  <string id="sin_campaign_kormobog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Eat while you can, brother.</text>
-  </string>
-  <string id="sin_campaign_kormobog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I am Kormobog. Hungry brothers make stupid choices. Sit. Eat. The Zone can wait until the bowl is empty.</text>
-  </string>
-  <string id="sin_campaign_kormobog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>I ask for no gate and no tribute. Just come back alive enough to eat again.</text>
-  </string>
-
-  <!-- Monolith reverent variants -->
   <string id="sin_campaign_monolith_charon_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>You walk as Sin. The Monolith remembers the makers. Speak, and I will listen as one listens to the structure itself.</text>
   </string>
   <string id="sin_campaign_monolith_charon_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The old quests remain. I will not invent new work for you today. Go with the Monolith's regard.</text>
   </string>
   <string id="sin_campaign_monolith_rabbit_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Sin. The traders still deal, but we do not forget who laid the first circuits. What do you need from the Palace stores?</text>
   </string>
   <string id="sin_campaign_monolith_rabbit_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Same goods, same roads. Only the greeting changes when a maker walks in.</text>
   </string>
   <string id="sin_campaign_monolith_eidolon_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>The Scorcher taught us to kneel. Sin taught the Scorcher how to speak. I see you, maker.</text>
   </string>
   <string id="sin_campaign_monolith_eidolon_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>My watch does not change. Your presence does. The Monolith stands ready.</text>
   </string>
   <string id="sin_campaign_monolith_taskgiver_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Brother of Sin. We still keep the same duties, but we offer them with reverence. The Monolith serves the structure you began.</text>
   </string>
   <string id="sin_campaign_monolith_taskgiver_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Ask for the usual work if you wish. Nothing new is posted. Only the tone is different.</text>
   </string>
-
+  <string id="sc_d_tools_query">
+    <text>What tools do you need, brother?</text>
+  </string>
+  <string id="sc_d_assignment">
+    <text>Do the Masters have an assignment for me?</text>
+  </string>
+  <string id="sc_chernobog_name">
+    <text>Chernobog</text>
+  </string>
+  <string id="sc_spawn">
+    <text>Brother, you have been called to serve the Zone.\n\nCome to the laboratory beneath the venerable Generators. You must descend into the lower chambers. I will be waiting for you there.</text>
+  </string>
+  <string id="sc_c1">
+    <text>Come closer, brother. There is something you must receive before you begin your service.</text>
+  </string>
+  <string id="sc_c1_later_npc">
+    <text>Then return when you are ready, brother.</text>
+  </string>
+  <string id="sc_c2">
+    <text>This is the Cicatrix. Keep it close, brother. It will help preserve your life while you carry out the will of the Masters.\n\nPlace it on your artifact belt and its field will protect you from much of the damage caused by bullets. Each hit weakens the field, and it cannot recover while the artifact remains on your belt.\n\nWhen its strength is spent, remove it and keep it in your pack. If the field has collapsed completely, you must allow it to recover fully before using it again.\n\nUnderstand its limits. The gifts of the Zone must be used wisely.</text>
+  </string>
+  <string id="sc_c2_demand_npc">
+    <text>You must do your part, as all our brothers do. The Masters have given us a purpose. Through our service, mankind may come to understand the Zone and be saved from its own destructive nature.\n\nBut first, you must meet those who will help you carry out that service.</text>
+  </string>
+  <string id="sc_c2_later_npc">
+    <text>Then come back when you are ready to accept it.</text>
+  </string>
+  <string id="sc_c3">
+    <text>Take it, brother. It has no strength yet. Keep it in your pack until it has recovered, then place it on your belt.\n\nMay it preserve you in service to the Zone.</text>
+  </string>
+  <string id="sc_c4">
+    <text>Our brothers at the Hospital will help you prepare.\n\nSpeak with Stribog. He supplies our crusaders with weapons, ammunition, and provisions. He can also give you work when you are ready to serve.\n\nYou must meet Dazhbog as well. He served the Masters as an engineer before the Zone was created. He helped assemble the venerable Generators, and now he maintains the equipment of our brothers.\n\nTell them I sent you.</text>
+  </string>
+  <string id="sc_c4_where_npc">
+    <text>You will find both of them at the Hospital. Their positions have been marked on your PDA.</text>
+  </string>
+  <string id="sc_c4_go_npc">
+    <text>Go, brother. Make yourself known to them, and learn how you can serve.</text>
+  </string>
+  <string id="sc_c1_a">
+    <text>I have answered your call, Father. How shall I serve?</text>
+  </string>
+  <string id="sc_c1_b">
+    <text>What would you entrust to me?</text>
+  </string>
+  <string id="sc_c1_c">
+    <text>I am not yet ready, Father.</text>
+  </string>
+  <string id="sc_c2_a">
+    <text>What service is required of its bearer?</text>
+  </string>
+  <string id="sc_c2_b">
+    <text>I accept this gift, Father.</text>
+  </string>
+  <string id="sc_c2_c">
+    <text>I need more time.</text>
+  </string>
+  <string id="sc_c4_a">
+    <text>Where shall I find our brothers?</text>
+  </string>
+  <string id="sc_c4_b">
+    <text>I will go to them, Father.</text>
+  </string>
+  <string id="sc_s1_a">
+    <text>Our Father sent me to make myself known.</text>
+  </string>
+  <string id="sc_s1_b">
+    <text>I need supplies, brother.</text>
+  </string>
+  <string id="sc_s1_c">
+    <text>I will return, brother.</text>
+  </string>
+  <string id="sc_s2">
+    <text>Then you are welcome here, brother. All who serve the Zone must do their part. Mine is to keep our crusaders supplied.\n\nWeapons, ammunition, provisions—come to me when you need them. When you are prepared, ask for an assignment. There is much work to be done if we are to bring the truth of the Zone to mankind.</text>
+  </string>
+  <string id="sc_s2_a">
+    <text>What can I do to serve our cause?</text>
+  </string>
+  <string id="sc_s2_b">
+    <text>Show me your supplies, brother.</text>
+  </string>
+  <string id="sc_s2_c">
+    <text>I will return when I am prepared.</text>
+  </string>
+  <string id="sc_s3_a">
+    <text>Give me an assignment, brother.</text>
+  </string>
+  <string id="sc_s3_b">
+    <text>I must gather supplies first.</text>
+  </string>
+  <string id="sc_s3_c">
+    <text>I will do my part.</text>
+  </string>
+  <string id="sc_s3_local">
+    <text>You must do your part, brother. Help keep our crusaders supplied and carry the truth of the Zone to those beyond our walls. When you are prepared, ask me for an assignment.</text>
+  </string>
+  <string id="sc_d1_a">
+    <text>Our Father told me to seek you, brother.</text>
+  </string>
+  <string id="sc_d1_b">
+    <text>My equipment needs your attention.</text>
+  </string>
+  <string id="sc_d1_c">
+    <text>I will leave you to your labors, brother.</text>
+  </string>
+  <string id="sc_d2">
+    <text>Then come in, brother. Let me see what you carry.\n\nI maintain the equipment of our crusaders so they may carry out the will of the Masters. Bring yours to me when it needs attention. You must care for what you have been given if it is to serve you well.\n\nAnd if you find proper tools beyond our walls, bring them here. With better instruments, I can do more for our brothers.</text>
+  </string>
+  <string id="sc_d2_a">
+    <text>Our Father said you helped assemble the venerable Generators.</text>
+  </string>
+  <string id="sc_d2_b">
+    <text>What tools do you require?</text>
+  </string>
+  <string id="sc_d2_c">
+    <text>How can I assist your work?</text>
+  </string>
+  <string id="sc_d2_d">
+    <text>Examine my equipment, brother.</text>
+  </string>
+  <string id="sc_d2_e">
+    <text>I will remember, brother.</text>
+  </string>
+  <string id="sc_d3_a">
+    <text>Then I entrust my equipment to your care, brother.</text>
+  </string>
+  <string id="sc_d3_b">
+    <text>Is there work I can undertake for you?</text>
+  </string>
+  <string id="sc_d3_c">
+    <text>Thank you, brother. May your service continue.</text>
+  </string>
+  <string id="sc_d_followup">
+    <text>If you find proper tools beyond our walls, bring them here. With better instruments, I can do more for our brothers.</text>
+  </string>
+  <string id="sc_beckon_title">
+    <text>The Beckoning</text>
+  </string>
+  <string id="sc_beckon_received">
+    <text>Our Father, Chernobog, has summoned me to the laboratory beneath the venerable Generators. I must descend into the lower chambers and speak with him.</text>
+  </string>
+  <string id="sc_beckon_done">
+    <text>Our Father has entrusted me with the Cicatrix to preserve my life in service to the Masters. Its strength must recover in my pack before I wear it on my artifact belt.</text>
+  </string>
+  <string id="sc_brothers_title">
+    <text>Among Brothers</text>
+  </string>
+  <string id="sc_brothers_received">
+    <text>Our Father has sent me to our brothers at the Hospital. Stribog supplies our crusaders and can give me assignments. Dazhbog maintains their equipment. I must speak with both and prepare myself to serve the Zone.</text>
+  </string>
+  <string id="sc_brothers_done">
+    <text>I have spoken with Stribog and Dazhbog. Through their labors, our crusaders remain armed and ready to carry out the will of the Masters. I know where to seek supplies, repairs, and work. Now I must do my part.</text>
+  </string>
+  <string id="sc_marker_stribog">
+    <text>Among Brothers — Meet Stribog</text>
+  </string>
+  <string id="sc_marker_dazhbog">
+    <text>Among Brothers — Meet Dazhbog</text>
+  </string>
+  <string id="sc_c3_and_c4">
+    <text>Take it, brother. It has no strength yet. Keep it in your pack until it has recovered, then place it on your belt.\n\nMay it preserve you in service to the Zone.\n\nOur brothers at the Hospital will help you prepare.\n\nSpeak with Stribog. He supplies our crusaders with weapons, ammunition, and provisions. He can also give you work when you are ready to serve.\n\nYou must meet Dazhbog as well. He served the Masters as an engineer before the Zone was created. He helped assemble the venerable Generators, and now he maintains the equipment of our brothers.\n\nTell them I sent you.</text>
+  </string>
+  <string id="st_af_ztc_faction_force_shield_name">
+    <text>Cicatrix</text>
+  </string>
+  <string id="st_af_ztc_faction_force_shield_descr">
+    <text>A gravitational artifact bonded to every Sin cell fighter at initiation. Worn on the artifact belt, it drags on incoming rounds and bleeds off their velocity before they reach flesh while the field holds charge. Sustained fire frays the pull and drains its charge; when the field collapses, protection fails until the cicatrix knits fully closed again. It recharges only while unequipped in your pack: slowly while whole, faster while broken. On the belt, it reduces bullet damage by 70% but cannot recharge. Carrying it in your pack still feeds the field, but only the belt deploys it. Fused to the bearer, cannot be sold, dropped, or stashed.</text>
+  </string>
+  <string id="st_af_ztc_faction_force_shield_charge">
+    <text>Shield charge</text>
+  </string>
+  <string id="st_af_ztc_faction_force_shield_status_active">
+    <text>active</text>
+  </string>
+  <string id="st_af_ztc_faction_force_shield_status_charging">
+    <text>charging</text>
+  </string>
+  <string id="st_af_ztc_faction_force_shield_status_standby">
+    <text>standby</text>
+  </string>
+  <string id="st_af_ztc_faction_force_shield_status_broken">
+    <text>broken</text>
+  </string>
+  <string id="re_sin_hub_hello">
+    <text>Peace, brother.</text>
+  </string>
+  <string id="re_sin_hub_bar_hello">
+    <text>Come in, brother. A little food and a drink will put strength back into you.</text>
+  </string>
+  <string id="re_sin_hub_doctor_hello">
+    <text>Come closer, brother. Tell me where it hurts.</text>
+  </string>
 </string_table>
