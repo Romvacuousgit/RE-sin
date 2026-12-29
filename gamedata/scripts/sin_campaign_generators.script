@@ -1,7 +1,8 @@
 -- Sin Campaign Generators underground route (v0.1).
 -- Sin-only: stop mutant respawns at the three underground lairs, remove
--- monster squads already assigned there, and disable the four named strong
--- psy fields. Non-Sin playthroughs are unchanged.
+-- monster squads already assigned there, disable the four named strong
+-- psy fields, and cancel fall damage in the Abandoned Substation ladder shaft.
+-- Non-Sin playthroughs are unchanged.
 -- Lair respawn counts stay in the smart configs, so GAMMA conditions stay intact.
 
 local GENERATORS_LEVEL = "l13_generators"
@@ -21,6 +22,24 @@ local PSY_FIELDS = {
 
 local PSY_REAPPLY_MS = 1000
 local next_psy_check = 0
+
+-- Abandoned Substation ladder shaft on l13_generators.
+-- Climable names repeat on other levels, so the guard uses this volume only.
+-- Upper ladder center (-173.18, 24.30, -291.41), y about 17.9 to 30.7
+-- Lower ladder center (-171.84, 11.35, -291.70), y about 5.0 to 17.6
+-- Nearby short ladder at (-177.86, 8.37, -300.82) stays outside this box.
+local SHAFT = {
+    min_x = -177.0,
+    max_x = -168.5,
+    min_y = 4.0,
+    max_y = 32.5,
+    min_z = -295.5,
+    max_z = -287.5,
+}
+
+local shaft_health = nil
+local shaft_limbs = nil
+local shaft_fall_until = 0
 
 local function actor_is_sin()
     if sin_campaign_story and sin_campaign_story.actor_is_sin then
@@ -57,19 +76,30 @@ local function on_try_respawn(smart, flags)
 end
 
 local function is_monster_squad(squad)
-    if not squad then
+    if not squad or type(squad) == "boolean" then
         return false
     end
-    local section = squad.section_name and squad:section_name() or nil
+    local section = nil
+    local ok, name = pcall(function()
+        return squad:section_name()
+    end)
+    if ok then
+        section = name
+    end
     if type(section) == "string" and string.sub(section, 1, 13) == "sin_campaign_" then
         return false
     end
-    if squad.story_id then
+    -- cse_alife_online_offline_group has m_story_id, not story_id.
+    -- get_object_story_id(squad.id) is the Anomaly 1.5.3 lookup.
+    if get_object_story_id and type(squad.id) == "number" and get_object_story_id(squad.id) then
         return false
     end
     local player_id = squad.player_id
     if type(player_id) ~= "string" then
         return false
+    end
+    if is_squad_monster and is_squad_monster[player_id] then
+        return true
     end
     return string.sub(player_id, 1, 8) == "monster_"
 end
@@ -146,12 +176,128 @@ local function on_actor_first_update()
     disable_generators_psy_fields()
 end
 
+local function actor_position()
+    if not db or not db.actor or not db.actor.position then
+        return nil
+    end
+    return db.actor:position()
+end
+
+local function in_substation_shaft()
+    if not level or not level.name or level.name() ~= GENERATORS_LEVEL then
+        return false
+    end
+    local pos = actor_position()
+    if not pos then
+        return false
+    end
+    return pos.x >= SHAFT.min_x and pos.x <= SHAFT.max_x
+        and pos.y >= SHAFT.min_y and pos.y <= SHAFT.max_y
+        and pos.z >= SHAFT.min_z and pos.z <= SHAFT.max_z
+end
+
+local function limb_table()
+    if zzz_player_injuries and type(zzz_player_injuries.health) == "table" then
+        return zzz_player_injuries.health
+    end
+    return nil
+end
+
+local function snapshot_shaft_state()
+    if not db or not db.actor then
+        return
+    end
+    shaft_health = db.actor.health
+    local limbs = limb_table()
+    if not limbs then
+        shaft_limbs = nil
+        return
+    end
+    local copy = {}
+    for part, value in pairs(limbs) do
+        copy[part] = value
+    end
+    shaft_limbs = copy
+end
+
+local function restore_shaft_state()
+    if not db or not db.actor or shaft_health == nil then
+        return
+    end
+    if db.actor.set_health_ex then
+        db.actor:set_health_ex(shaft_health)
+    else
+        db.actor.health = shaft_health
+    end
+    local limbs = limb_table()
+    if limbs and shaft_limbs then
+        for part, value in pairs(shaft_limbs) do
+            limbs[part] = value
+        end
+    end
+end
+
+local function is_fall_hit(s_hit)
+    if not s_hit or not hit or s_hit.type ~= hit.strike then
+        return false
+    end
+    -- Static falls use the actor as DamageInitiator (PHSimpleCharacter::DamageInitiator).
+    local draftsman = s_hit.draftsman
+    if not draftsman then
+        return true
+    end
+    if not db or not db.actor or not db.actor.id or not draftsman.id then
+        return false
+    end
+    return draftsman:id() == db.actor:id()
+end
+
+local function actor_on_before_hit(s_hit, bone_id, flags)
+    if not actor_ready() or not is_fall_hit(s_hit) or not in_substation_shaft() then
+        return
+    end
+    -- Community cancel: zero the hit and reject it. GAMMA's damage balancer
+    -- applies strike damage inside this same callback and ignores callback
+    -- order, because axr_main.make_callback walks handlers with pairs().
+    s_hit.power = 0
+    if flags then
+        flags.ret_value = false
+    end
+    shaft_fall_until = (time_global and time_global() or 0) + 1000
+    -- If GAMMA already applied the hit, put health and limbs back.
+    -- If this handler ran first, the snapshot still matches and GAMMA sees power 0.
+    restore_shaft_state()
+end
+
+local function actor_on_before_death(who_id, flags)
+    if not actor_ready() or not flags then
+        return
+    end
+    local now = time_global and time_global() or 0
+    if now > shaft_fall_until then
+        return
+    end
+    if not in_substation_shaft() then
+        return
+    end
+    flags.ret_value = false
+    restore_shaft_state()
+end
+
 local function on_actor_update()
     if not actor_ready() then
         return
     end
     if not level or not level.name or level.name() ~= GENERATORS_LEVEL then
         return
+    end
+    if in_substation_shaft() then
+        local now = time_global and time_global() or 0
+        if now > shaft_fall_until then
+            snapshot_shaft_state()
+        else
+            restore_shaft_state()
+        end
     end
     local now = time_global and time_global() or 0
     if now < next_psy_check then
@@ -171,5 +317,7 @@ function on_game_start()
     RegisterScriptCallback("on_try_respawn", on_try_respawn)
     RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
     RegisterScriptCallback("actor_on_update", on_actor_update)
+    RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)
+    RegisterScriptCallback("actor_on_before_death", actor_on_before_death)
     RegisterScriptCallback("on_game_load", on_game_load)
 end

@@ -1,25 +1,18 @@
 -- Sin Campaign DXML (v0.1).
--- Exact filename matching and per-profile dialog list callbacks only.
--- No wildcard gameplay XML hooks.
+-- Per-profile dialog list callbacks only. Vanilla XML is not rewritten.
 --
 -- on_specific_character_dialog_list runs during CSpecificCharacter::PreloadAll
 -- inside CALifeSimulator construction, before db.actor exists. Dialogs are
 -- therefore attached for every matching profile. Visibility stays gated by
 -- dialog preconditions, which run later when the actor is present.
-
-local EXACT_XML = {
-    ["gameplay\\dialogs_sin_campaign.xml"] = true,
-    ["gameplay\\dialogs.xml"] = true,
-    ["gameplay\\dialogs_pripyat.xml"] = true,
-    ["gameplay\\dialogs_redforest.xml"] = true,
-    ["gameplay\\dialogs_lostzone_ms.xml"] = true,
-    ["gameplay\\character_desc_pripyat.xml"] = true,
-    ["gameplay\\character_desc_red_forest.xml"] = true,
-    ["gameplay\\character_desc_lostzone_ms.xml"] = true,
-    ["gameplay\\character_desc_sin_campaign.xml"] = true,
-    ["gameplay\\npc_profile_sin_campaign.xml"] = true,
-    ["gameplay\\info_sin_campaign.xml"] = true,
-}
+--
+-- axr_main calls on_game_start for every *.script that defines it.
+-- dxml_core gathers modxml_*.script only to call on_xml_read. This file does
+-- not define on_xml_read, so DXML does not gather it. Dialog attachment still
+-- registers from on_game_start.
+--
+-- Act 1 dialogs attach only to campaign profiles. Vanilla and Re:Done
+-- Chernobog / Stribog / Dazhbog keep their own dialogs.
 
 -- Verified Anomaly 1.5.3 profiles.
 -- Charon: lider_monolith_haron
@@ -33,42 +26,16 @@ local PROFILE_DIALOGS = {
         "sin_campaign_chernobog_act1_intro",
         "sin_campaign_chernobog_act1_repeat",
     },
-    -- Vanilla Chernobog keeps his own forced meet_dialog. Campaign dialogs are
-    -- extra actor options only; Act 1 targets the campaign Chernobog.
-    kat_greh_sabaoth = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
-    },
-    gen_greh_sabaoth = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
-    },
-    sar_greh_sabaoth = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
-    },
-
     sin_campaign_stribog = {
         "sin_campaign_stribog_act1_intro",
         "sin_campaign_stribog_hub",
         "sin_campaign_stribog_act2_briefing",
     },
-    red_greh_trader = {
-        "sin_campaign_stribog_act1_intro",
-        "sin_campaign_stribog_hub",
-        "sin_campaign_stribog_act2_briefing",
-    },
-
     sin_campaign_dazhbog = {
         "sin_campaign_dazhbog_act1_intro",
         "sin_campaign_dazhbog_hub",
         "sin_campaign_dazhbog_tools_gated",
     },
-    red_greh_tech = {
-        "sin_campaign_dazhbog_act1_intro",
-        "sin_campaign_dazhbog_hub",
-    },
-
     sin_campaign_lekobog = {
         "sin_campaign_lekobog_act1_intro",
         "sin_campaign_lekobog_hub",
@@ -108,13 +75,6 @@ local PROFILE_DIALOGS = {
     },
 }
 
-local function normalize_xml_name(xml_file_name)
-    if not xml_file_name then
-        return ""
-    end
-    return string.lower((string.gsub(xml_file_name, "/", "\\")))
-end
-
 local function dialog_already_listed(dialog_list, dialog_id)
     if not dialog_list or not dialog_id then
         return false
@@ -148,14 +108,6 @@ local function append_dialogs(dialog_list, dialog_ids)
     end
 end
 
-local function on_xml_read_exact(xml_file_name, xml_obj)
-    local name = normalize_xml_name(xml_file_name)
-    -- Exact filename match only. Vanilla dialog XML is not mutated.
-    if not EXACT_XML[name] then
-        return
-    end
-end
-
 local function on_specific_character_dialog_list(profile, dialog_list)
     if not profile or not dialog_list then
         return
@@ -166,12 +118,6 @@ local function on_specific_character_dialog_list(profile, dialog_list)
     end
 end
 
--- DXML core auto-calls this function on modxml_*.script files.
-function on_xml_read()
-    RegisterScriptCallback("on_xml_read", on_xml_read_exact)
-end
-
 function on_game_start()
-    RegisterScriptCallback("on_xml_read", on_xml_read_exact)
     RegisterScriptCallback("on_specific_character_dialog_list", on_specific_character_dialog_list)
 end

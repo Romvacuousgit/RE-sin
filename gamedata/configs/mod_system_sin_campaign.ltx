@@ -3,7 +3,13 @@
 ; v0.1 Act 1 opening and Hospital hub.
 ;
 ; This file is auto-loaded by Anomaly as a DLTX patch of system.ltx.
-; It appends campaign files. It does not replace or ship copies of base files.
+; It appends campaign files and defines the campaign NPC spawn sections.
+; DLTX only patches a root config that the engine or a script loads directly.
+; creatures\spawn_sections.ltx is #included by system.ltx, so a
+; mod_spawn_sections_*.ltx patch would be ignored. Community practice is to
+; declare new stalker sections in mod_system_*.ltx.
+; Squad members are posted by exclusive smart-terrain jobs.
+; story_id is read from ini_sys by story_objects.script. No game_story_ids entry.
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
@@ -21,3 +27,41 @@
 
 ; The shield item itself lives in configs/items/items/items_sin_campaign.ltx,
 ; which Anomaly auto-includes through items_*.ltx.
+
+; -----------------------------------------------------------------------------
+; Campaign NPC spawn sections. These must live in system.ltx.
+; -----------------------------------------------------------------------------
+[sin_campaign_chernobog]:stalker
+$spawn                                   = "respawn\sin_campaign_chernobog"
+character_profile                        = sin_campaign_chernobog
+spec_rank                                = regular
+community                                = greh
+story_id                                 = sin_campaign_chernobog
+
+[sin_campaign_stribog]:stalker
+$spawn                                   = "respawn\sin_campaign_stribog"
+character_profile                        = sin_campaign_stribog
+spec_rank                                = regular
+community                                = greh
+story_id                                 = sin_campaign_stribog
+
+[sin_campaign_dazhbog]:stalker
+$spawn                                   = "respawn\sin_campaign_dazhbog"
+character_profile                        = sin_campaign_dazhbog
+spec_rank                                = regular
+community                                = greh
+story_id                                 = sin_campaign_dazhbog
+
+[sin_campaign_lekobog]:stalker
+$spawn                                   = "respawn\sin_campaign_lekobog"
+character_profile                        = sin_campaign_lekobog
+spec_rank                                = regular
+community                                = greh
+story_id                                 = sin_campaign_lekobog
+
+[sin_campaign_kormobog]:stalker
+$spawn                                   = "respawn\sin_campaign_kormobog"
+character_profile                        = sin_campaign_kormobog
+spec_rank                                = regular
+community                                = greh
+story_id                                 = sin_campaign_kormobog
