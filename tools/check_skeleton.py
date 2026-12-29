@@ -793,6 +793,12 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_generators.script must disable the four named Generators psy fields")
         if re.search(r"spawn_num\s*=", text):
             fail(errors, "sin_campaign_generators.script must not override spawn_num")
+        if "actor_on_before_hit" not in text or "hit.strike" not in text:
+            fail(errors, "sin_campaign_generators.script must cancel substation shaft fall damage")
+        if "clmbl#" in text:
+            fail(errors, "sin_campaign_generators.script must not key the shaft guard off climable names")
+        if "ph_crash_speed" in text or "actor.ltx" in text:
+            fail(errors, "sin_campaign_generators.script must not change global fall-damage settings")
 
     shield = GAMEDATA / "scripts" / "sin_campaign_shield.script"
     if shield.exists():

@@ -50,7 +50,8 @@ Runtime hooks, all additive and gone when the mod is disabled:
 | `save_state` / `load_state` | Stores `mdata.sin_campaign` inside the save |
 | `actor_on_first_update` / `actor_on_update` / `on_game_load` | Sin-only story start, spawn retry, shield recharge, psy-field reapply |
 | `on_try_respawn` | Sin-only disable of the three underground Generators lairs |
-| `actor_on_before_hit` | Reduces bullet damage while the charged shield is on the belt |
+| `actor_on_before_hit` | Reduces bullet damage while the charged shield is on the belt. For Sin only, cancels fall damage inside the Abandoned Substation ladder shaft on `l13_generators` |
+| `actor_on_before_death` | Sin-only survival guard if that shaft fall would otherwise kill the player |
 | `ActorMenu_on_item_before_move` | Blocks trading or looting the quest shield |
 | `task_functor` / `task_status_functor` keys | Adds campaign task functors without shipping vanilla task scripts |
 
@@ -217,6 +218,7 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 - [ ] *The Beckoning* appears as a storyline task and points at campaign Chernobog, including while he is offline.
 - [ ] Talking to campaign Chernobog in the underground chamber beneath the Generators explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*.
 - [ ] As Sin, the route through the Abandoned Substation labyrinth is free of the three lair mutant squads and the four named psy fields. As any other faction those mutants and fields remain.
+- [ ] As Sin, descending the Abandoned Substation ladder into the underground chamber does not kill the player. Other ladders and other damage types still apply. Non-Sin players still take the vanilla fall.
 - [ ] With the shield on the belt, bullet hits are reduced and the item condition falls. The shield recharges on the belt without being moved to the backpack. A full drain stops blocking until the condition returns to full. Save/load keeps charge and broken state. The shield cannot be traded.
 - [ ] Hospital hub NPCs appear at their posts, survive local fighting, and stay talkable without teleport locking.
 - [ ] Kormobog can sell food. Dazhbog and Lekobog do not open mechanic or medic services.

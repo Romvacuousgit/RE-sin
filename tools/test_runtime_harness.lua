@@ -225,6 +225,109 @@ if not saw_intro then
     fail("on_game_start did not attach campaign dialogs")
 end
 
+-- Shaft fall guard. Shape check only; not in-game proof.
+hit = { strike = 5, fire_wound = 8 }
+level = {
+    name = function()
+        return "l13_generators"
+    end,
+}
+local actor_pos = { x = -172.5, y = 12.0, z = -291.5 }
+db.actor.id = function()
+    return 0
+end
+db.actor.position = function()
+    return actor_pos
+end
+db.actor.health = 1
+db.actor.set_health_ex = function(self, value)
+    self.health = value
+end
+time_global = function()
+    return 5000
+end
+zzz_player_injuries = {
+    health = { leftleg = 5, rightleg = 5 },
+}
+
+local function fire_hit(s_hit)
+    local flags = { ret_value = true }
+    fire("actor_on_before_hit", s_hit, 0, flags)
+    return flags
+end
+
+-- Snapshot while standing in the shaft, then simulate GAMMA applying the fall
+-- before our handler runs.
+fire("actor_on_update")
+db.actor.health = 0.1
+zzz_player_injuries.health.leftleg = 1
+local fall = {
+    type = hit.strike,
+    power = 1.2,
+    draftsman = db.actor,
+}
+local fall_flags = fire_hit(fall)
+if fall.power ~= 0 or fall_flags.ret_value ~= false then
+    fail("shaft fall was not cancelled")
+end
+if db.actor.health ~= 1 or zzz_player_injuries.health.leftleg ~= 5 then
+    fail("shaft fall did not restore health and limbs after a GAMMA-first hit")
+end
+
+-- GAMMA-after order: our handler zeroes power, then a later handler must see 0.
+db.actor.health = 1
+zzz_player_injuries.health.leftleg = 5
+fire("actor_on_update")
+local ordered = {
+    type = hit.strike,
+    power = 1.2,
+    draftsman = db.actor,
+}
+local ordered_flags = { ret_value = true }
+local handlers = callbacks["actor_on_before_hit"] or {}
+for i = 1, #handlers do
+    handlers[i](ordered, 0, ordered_flags)
+end
+local gamma_damage = ordered.power
+if gamma_damage ~= 0 then
+    fail("shaft fall left power for a later GAMMA handler")
+end
+
+actor_pos = { x = -177.86, y = 8.37, z = -300.82 }
+local other_ladder = {
+    type = hit.strike,
+    power = 0.8,
+    draftsman = db.actor,
+}
+local other_flags = fire_hit(other_ladder)
+if other_ladder.power ~= 0.8 or other_flags.ret_value ~= true then
+    fail("fall damage outside the substation shaft was cancelled")
+end
+
+actor_pos = { x = -172.5, y = 12.0, z = -291.5 }
+local bullet = {
+    type = hit.fire_wound,
+    power = 0.4,
+    draftsman = { id = function() return 44 end },
+}
+local bullet_flags = fire_hit(bullet)
+if bullet.power ~= 0.4 or bullet_flags.ret_value ~= true then
+    fail("non-fall damage inside the shaft was cancelled")
+end
+
+sin_campaign_story.actor_is_sin = function()
+    return false
+end
+local non_sin = {
+    type = hit.strike,
+    power = 0.9,
+    draftsman = db.actor,
+}
+local non_sin_flags = fire_hit(non_sin)
+if non_sin.power ~= 0.9 or non_sin_flags.ret_value ~= true then
+    fail("non-Sin shaft fall was cancelled")
+end
+
 if failures > 0 then
     os.exit(1)
 end
