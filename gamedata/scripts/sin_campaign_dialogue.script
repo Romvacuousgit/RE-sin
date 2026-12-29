@@ -17,13 +17,14 @@ function actor_ready()
 end
 
 function is_sin_monolith_revered(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_monolith_revered")
 end
 
--- start_dialog preconditions run with the NPC as speaker, so actor info
--- portions cannot be expressed as <has_info> on that dialog. Check the actor here.
 function can_chernobog_act1(first_speaker, second_speaker)
-    if not has_info("sin_campaign_act1_beckoning_started") then
+    if not actor_is_sin() then
         return false
     end
     if has_info("sin_campaign_met_chernobog") or has_info("sin_campaign_act1_beckoning_done") then
@@ -33,6 +34,9 @@ function can_chernobog_act1(first_speaker, second_speaker)
 end
 
 function can_chernobog_repeat(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_met_chernobog")
 end
 
@@ -51,46 +55,79 @@ local function hospital_mission_open()
 end
 
 function can_stribog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return hospital_mission_open() and not has_info("sin_campaign_met_stribog")
 end
 
 function can_dazhbog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return hospital_mission_open() and not has_info("sin_campaign_met_dazhbog")
 end
 
 function can_lekobog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return hospital_mission_open() and not has_info("sin_campaign_met_lekobog")
 end
 
 function can_kormobog_intro(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return hospital_mission_open() and not has_info("sin_campaign_met_kormobog")
 end
 
 function can_stribog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_met_stribog")
 end
 
 function can_dazhbog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_met_dazhbog")
 end
 
 function can_dazhbog_tools_gated(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_met_dazhbog")
 end
 
 function can_lekobog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_met_lekobog")
 end
 
 function can_lekobog_tools_gated(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_met_lekobog")
 end
 
 function can_kormobog_hub(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_met_kormobog")
 end
 
 function can_stribog_act2_briefing(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
     return has_info("sin_campaign_act2_briefing_unlocked")
         and not has_info("sin_campaign_act2_briefing_heard")
 end

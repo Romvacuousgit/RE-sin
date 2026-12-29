@@ -16,6 +16,7 @@ Keep every change additive and inside this mod's own package.
 - Do not ship executables or paths that overwrite base Anomaly files.
 - Use the `sin_campaign` prefix for custom files, sections, info portions, save keys, and string IDs.
 - Squad NPCs cannot use `custom_data`. Post them with exclusive smart-terrain jobs and DLTX `![exclusive]` patches.
+- DLTX `mod_<file>_*.ltx` patches apply only to a root config that is loaded directly, such as `system.ltx` or a smart/logic file. Files pulled in with `#include`, including `creatures\spawn_sections.ltx` and `game_story_ids.ltx`, ignore those patches. Declare new NPC spawn sections in `mod_system_*.ltx`.
 - Nothing should persist in the installation after the mod is removed. Saves that used the mod can still reference custom objects, so tests should use a throwaway save.
 
 If a requested behavior needs an invasive global change, skip that part and explain it.

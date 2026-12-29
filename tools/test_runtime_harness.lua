@@ -46,7 +46,19 @@ local objects = {
         end,
     },
     [20] = squad_object(20, "simulation_dog", "monster_predatory_day", 21),
+    -- Empty leftover from the broken build, plus overlapping Re:Done squads.
+    [30] = squad_object(30, "sin_campaign_chernobog_squad", "greh", nil),
+    [40] = squad_object(40, "gen_undeground_sabaoth_squad", "greh", 41),
+    [50] = squad_object(50, "kat_greh_trader_squad", "greh", 51),
+    [60] = squad_object(60, "kat_greh_tech_squad", "greh", 61),
+    [70] = squad_object(70, "gen_undeground_sabaoth_guard_squad", "greh", 71),
 }
+
+objects[30].squad_members = function()
+    return function()
+        return nil
+    end
+end
 
 local function alife_object(id)
     return objects[id]
@@ -64,6 +76,11 @@ SIMBOARD = {
     squads = {
         [10] = true,
         [20] = true,
+        [30] = true,
+        [40] = true,
+        [50] = true,
+        [60] = true,
+        [70] = true,
     },
     smarts_by_names = {
         gen_undeground_smart_mlr_giant = { id = 100 },
@@ -86,6 +103,28 @@ function SIMBOARD:create_squad(smart, section)
     self.squads[id] = true
     created[#created + 1] = squad
     return squad
+end
+
+function SIMBOARD:remove_squad(squad)
+    if squad and squad.remove_squad then
+        squad:remove_squad()
+    end
+end
+
+local original_remove = nil
+-- squad_object.remove_squad marks removed; also drop the SIMBOARD entry.
+local function wrap_remove(squad)
+    local remove = squad.remove_squad
+    function squad:remove_squad()
+        remove(self)
+        SIMBOARD.squads[self.id] = nil
+        objects[self.id] = nil
+    end
+end
+for _, squad in pairs(objects) do
+    if squad.remove_squad then
+        wrap_remove(squad)
+    end
 end
 
 utils_obj = {
@@ -120,6 +159,32 @@ db = {
 
 has_alife_info = function()
     return false
+end
+
+ini_sys = {
+    section_exist = function(_, section)
+        return type(section) == "string" and string.sub(section, 1, 13) == "sin_campaign_"
+    end,
+}
+
+printf = function() end
+
+local queued_events = {}
+function CreateTimeEvent(ev_id, act_id, timer, fn, ...)
+    queued_events[#queued_events + 1] = { fn = fn, args = { ... } }
+end
+
+local function flush_time_events()
+    local pending = queued_events
+    queued_events = {}
+    for i = 1, #pending do
+        local event = pending[i]
+        event.fn(unpack(event.args))
+    end
+end
+
+time_global = function()
+    return 5000
 end
 
 is_squad_monster = {
@@ -186,15 +251,37 @@ local function fire(name, ...)
 end
 
 fire("actor_on_first_update")
+flush_time_events()
+
+if objects[30] and not objects[30].removed then
+    fail("empty leftover Chernobog squad was not removed")
+end
 
 local found_chernobog = false
 for i = 1, #created do
     if created[i]:section_name() == "sin_campaign_chernobog_squad" then
         found_chernobog = true
+        wrap_remove(created[i])
+    elseif created[i].remove_squad then
+        wrap_remove(created[i])
     end
 end
 if not found_chernobog then
     fail("startup did not spawn campaign Chernobog after ignoring id->true squad entries")
+end
+
+flush_time_events()
+if objects[40] and not objects[40].removed then
+    fail("Re:Done gen_undeground_sabaoth_squad was not removed after campaign Chernobog spawned")
+end
+if objects[50] and not objects[50].removed then
+    fail("Re:Done kat_greh_trader_squad was not removed after campaign Stribog spawned")
+end
+if objects[60] and not objects[60].removed then
+    fail("Re:Done kat_greh_tech_squad was not removed after campaign Dazhbog spawned")
+end
+if objects[70] and objects[70].removed then
+    fail("Re:Done bodyguard squad was removed")
 end
 
 if objects[20] and not objects[20].removed then
@@ -225,6 +312,26 @@ if not saw_intro then
     fail("on_game_start did not attach campaign dialogs")
 end
 
+local vanilla_dialogs = { "actor_break_dialog" }
+local vanilla_list = {
+    has = function(_, id)
+        for i = 1, #vanilla_dialogs do
+            if vanilla_dialogs[i] == id then
+                return i
+            end
+        end
+    end,
+    add = function(_, id)
+        vanilla_dialogs[#vanilla_dialogs + 1] = id
+    end,
+}
+fire("on_specific_character_dialog_list", "gen_greh_sabaoth", vanilla_list)
+for i = 1, #vanilla_dialogs do
+    if vanilla_dialogs[i] == "sin_campaign_chernobog_act1_intro" then
+        fail("Act 1 dialogs were attached to Re:Done gen_greh_sabaoth")
+    end
+end
+
 -- Shaft fall guard. Shape check only; not in-game proof.
 hit = { strike = 5, fire_wound = 8 }
 level = {
@@ -242,9 +349,6 @@ end
 db.actor.health = 1
 db.actor.set_health_ex = function(self, value)
     self.health = value
-end
-time_global = function()
-    return 5000
 end
 zzz_player_injuries = {
     health = { leftleg = 5, rightleg = 5 },
@@ -397,6 +501,23 @@ if scanned ~= 11 then
 end
 if profile_calls ~= 1 then
     fail("profile scan called profile_name on a non-stalker object")
+end
+
+-- Uncached fallback scans must not run on every functor call.
+sin_campaign_story.load_state({})
+local throttled = sin_campaign_story.find_chernobog_id()
+if throttled ~= nil then
+    fail("throttled fallback scan returned a stale id, got " .. tostring(throttled))
+end
+if profile_calls ~= 1 then
+    fail("fallback scan ran again inside the throttle window")
+end
+time_global = function()
+    return 9000
+end
+local rescanned = sin_campaign_story.find_chernobog_id()
+if rescanned ~= 11 then
+    fail("fallback scan did not run after the throttle window, got " .. tostring(rescanned))
 end
 
 if failures > 0 then

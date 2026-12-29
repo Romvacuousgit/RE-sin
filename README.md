@@ -27,7 +27,7 @@ This build is meant to be packaged and shared. It should run on other players' A
 **Load order**
 - Enable this mod after the base Anomaly `gamedata`.
 - It only adds prefixed files and DLTX/DXML registrations. It does not replace vanilla files, so it can sit above or below most other additive addons.
-- If another addon also appends the same `![dialogs]`, `![profiles]`, `![info_portions]`, or `![story_ids]` lists, both appends should survive. Confirm the other addon does not occupy story IDs `64110`–`64119`.
+- If another addon also appends the same `![dialogs]`, `![profiles]`, or `![info_portions]` lists, both appends should survive.
 
 **Known conflicts and interactions**
 - Any addon that ships a file with the same relative path as one of this mod's files will hide one of them in MO2. Keep this mod's filenames unique.
@@ -42,13 +42,12 @@ Runtime hooks, all additive and gone when the mod is disabled:
 
 | Hook | Purpose |
 | --- | --- |
-| DLTX `mod_system_sin_campaign.ltx` | Appends campaign dialog, profile, and info-portion files |
-| DLTX `mod_game_story_ids_sin_campaign.ltx` | Appends story IDs `64110`–`64119` |
-| DLTX `mod_spawn_sections_sin_campaign.ltx` | Adds campaign NPC spawn sections |
+| DLTX `mod_system_sin_campaign.ltx` | Appends campaign dialog, profile, and info-portion files, and defines the five campaign NPC spawn sections in `system.ltx` |
 | `items_sin_campaign.ltx`, `squad_descr_sin_campaign.ltx`, `tm_sin_campaign.ltx` | Auto-included new item, squad, and task files |
 | `on_specific_character_dialog_list` | Adds campaign dialog IDs to listed profiles |
 | `save_state` / `load_state` | Stores `mdata.sin_campaign` inside the save |
 | `actor_on_first_update` / `actor_on_update` / `on_game_load` | Sin-only story start, spawn retry, shield recharge, psy-field reapply |
+| `squad_on_first_update` | Sin-only deferred removal of the three Re:Done squads that occupy campaign posts |
 | `on_try_respawn` | Sin-only disable of the three underground Generators lairs |
 | `actor_on_before_hit` | Reduces bullet damage while the charged shield is on the belt. For Sin only, cancels fall damage inside the Abandoned Substation ladder shaft on `l13_generators` |
 | `actor_on_before_death` | Sin-only survival guard if that shaft fall would otherwise kill the player |
@@ -119,22 +118,24 @@ Campaign-owned profiles spawned once through A-Life:
 - `sin_campaign_chernobog` at `gen_undeground_smart_mlr_giant`, posted in the underground chamber beneath the Generators
 - `sin_campaign_stribog`, `sin_campaign_dazhbog`, `sin_campaign_lekobog`, `sin_campaign_kormobog` at `katacomb_smart_terrain`, posted by exclusive smart-terrain jobs
 
-The labyrinth under the Abandoned Substation ends in a chamber under the Generators on `l13_generators`. That chamber is not `l13u_warlab`. Campaign Chernobog waits there. For Sin players only, the three underground mutant lairs stop respawning, existing monster squads on those lairs are removed, and the four named strong psy fields on that floor are disabled. Non-Sin games keep the vanilla or GAMMA mutants and psy fields. Act 1 always targets this campaign Chernobog, even if a vanilla Chernobog is online with a forced Mortal Sin `meet_dialog`.
+The labyrinth under the Abandoned Substation ends in a chamber under the Generators on `l13_generators`. That chamber is not `l13u_warlab`. Campaign Chernobog waits there. For Sin players only, the three underground mutant lairs stop respawning, existing monster squads on those lairs are removed, and the four named strong psy fields on that floor are disabled. Non-Sin games keep the vanilla or GAMMA mutants and psy fields. Act 1 always targets this campaign Chernobog.
+
+If Re:Done is also installed, it can spawn `gen_undeground_sabaoth_squad`, `kat_greh_trader_squad`, and `kat_greh_tech_squad` on the same posts. For a Sin player only, those three squads are removed with `remove_squad()` after the matching campaign NPC exists. Re:Done bodyguards, guards, guides, and every other squad stay. Non-Sin games are unchanged. This mod does not edit Re:Done files and does not require Re:Done.
 
 Vanilla Hospital spawn files still describe Clear Sky / Monolith story NPCs. Lekobog and Kormobog do not exist as named vanilla Hospital NPCs, so v0.1 defines them as campaign profiles.
 
 ### IDs that still need in-game confirmation
 
-- Story ID range `64110`–`64119` is reserved for campaign NPCs and squads. Confirm no other addon occupies that range.
-- Campaign Chernobog always spawns, even if a vanilla Chernobog is online.
+- Campaign Chernobog, Stribog, Dazhbog, Lekobog, and Kormobog spawn from the sections in `mod_system_sin_campaign.ltx`.
 - Confirm the Hospital post coordinates are walkable on a stock 1.5.3 Hospital.
 - Confirm `l13u_warlab` remains locked at a fresh Sin start.
 - Confirm the underground route to `gen_undeground_smart_mlr_giant` is walkable, mutants stay gone for Sin, and the four psy fields are inactive for Sin only.
 - Confirm Chernobog stays at the underground post.
-- Vanilla Stribog / Dazhbog remain at Red Forest (`red_smart_terrain_3_2`). Meeting them there also counts for *Among Brothers*.
+- Vanilla Stribog / Dazhbog remain at Red Forest (`red_smart_terrain_3_2`). Meeting them there does not count for *Among Brothers*.
 - Rabbit's English display name in vanilla 1.5.3 is `Krolik`.
 - Confirm the Wish Granter `.ogg` resolves from `characters_voice\scenario\sarcofag\monolith_call_1` in the local install.
 - Confirm Kormobog's food trade opens and Dazhbog/Lekobog do not offer mechanic or medic services yet.
+- If Re:Done is installed, confirm the three overlapping squads disappear for Sin only after the campaign NPCs exist.
 
 ## Hospital Slavic god NPC roster
 
@@ -152,10 +153,8 @@ Hospital hub: `l11_hospital` / `katacomb_smart_terrain`.
 ```
 gamedata/
   configs/
-    mod_system_sin_campaign.ltx                 DLTX registration
+    mod_system_sin_campaign.ltx                 DLTX registration and NPC spawn sections
     items/items/items_sin_campaign.ltx          Rechargeable Sin shield item
-    mod_game_story_ids_sin_campaign.ltx         DLTX story IDs
-    creatures/mod_spawn_sections_sin_campaign.ltx
     scripts/sin_campaign/*.ltx                  Exclusive job logic
     scripts/katacomb_hospital/smart/mod_katacomb_smart_terrain_sin_campaign.ltx
     scripts/generators/smart/mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx
@@ -193,7 +192,7 @@ python3 tools/package_mo2.py
 
 3. In MO2: **Install a new mod from archive** and select `dist/sin_campaign_v0.1_MO2.zip`.
 4. Enable the mod. Confirm the virtual tree shows `gamedata/scripts/sin_campaign_story.script`.
-5. Start a **new Sin game**, or load an existing Sin save that has not started Act 1.
+5. Start a **new Sin game**. Saves from the earlier build never spawned the campaign NPCs, so a new game is the reliable test. An existing Sin save can recover empty leftover squads, but a new game avoids that broken state.
 6. Do not enable this build on a main save until the checklist below is done.
 
 The `dist/` directory is gitignored.
@@ -207,7 +206,7 @@ python3 tools/check_skeleton.py
 python3 tools/package_mo2.py
 ```
 
-The script verifies Lua 5.1 syntax (`luac` when installed, plus Python structural checks), XML well-formedness, ENG/RUS string-ID sync and cross-references, LTX section sanity, `sin_campaign` prefixing, and the containment audit. Packaging runs the same check and refuses to write a zip if a script writes files, runs console commands, changes `user.ltx` / MCM / global settings, ships executables, leaves `gamedata/` except for the README, or overwrites a base Anomaly file.
+The script verifies Lua 5.1 syntax (`luac` when installed, plus Python structural checks), XML well-formedness, ENG/RUS string-ID sync and cross-references, LTX section sanity, `sin_campaign` prefixing, and the containment audit. It also fails if a `mod_*.ltx` DLTX patch targets an `#included` file such as `spawn_sections.ltx` or `game_story_ids.ltx`, and if a squad NPC section is not defined in a file that reaches `system.ltx`. Packaging runs the same check and refuses to write a zip if a script writes files, runs console commands, changes `user.ltx` / MCM / global settings, ships executables, leaves `gamedata/` except for the README, or overwrites a base Anomaly file.
 
 ## v0.1 in-game verification checklist
 
@@ -216,7 +215,7 @@ Static checks and packaging are not a substitute for an in-game pass. Confirm th
 - [ ] A non-Sin start shows no campaign tasks, PDA note, hub NPCs, or Monolith dialog changes.
 - [ ] A new Sin game waits briefly, plays the Wish Granter cue, and writes a **player** PDA note about a voice under the Generators. The PDA header is translated text, not a raw string key.
 - [ ] *The Beckoning* appears as a storyline task and points at campaign Chernobog, including while he is offline.
-- [ ] Talking to campaign Chernobog in the underground chamber beneath the Generators explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*.
+- [ ] Talking to campaign Chernobog in the underground chamber beneath the Generators explains Sin lore, grants `af_sin_campaign_shield` once, completes *The Beckoning*, and starts *Among Brothers*. If Re:Done is installed, the NPC at that post is campaign Chernobog, not `gen_greh_sabaoth_2`.
 - [ ] As Sin, the route through the Abandoned Substation labyrinth is free of the three lair mutant squads and the four named psy fields. As any other faction those mutants and fields remain.
 - [ ] As Sin, descending the Abandoned Substation ladder into the underground chamber does not kill the player. Other ladders and other damage types still apply. Non-Sin players still take the vanilla fall.
 - [ ] With the shield on the belt, bullet hits are reduced and the item condition falls. The shield recharges on the belt without being moved to the backpack. A full drain stops blocking until the condition returns to full. Save/load keeps charge and broken state. The shield cannot be traded.

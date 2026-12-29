@@ -10,6 +10,9 @@
 -- dxml_core gathers modxml_*.script only to call on_xml_read. This file does
 -- not define on_xml_read, so DXML does not gather it. Dialog attachment still
 -- registers from on_game_start.
+--
+-- Act 1 dialogs attach only to campaign profiles. Vanilla and Re:Done
+-- Chernobog / Stribog / Dazhbog keep their own dialogs.
 
 -- Verified Anomaly 1.5.3 profiles.
 -- Charon: lider_monolith_haron
@@ -23,42 +26,16 @@ local PROFILE_DIALOGS = {
         "sin_campaign_chernobog_act1_intro",
         "sin_campaign_chernobog_act1_repeat",
     },
-    -- Vanilla Chernobog keeps his own forced meet_dialog. Campaign dialogs are
-    -- extra actor options only; Act 1 targets the campaign Chernobog.
-    kat_greh_sabaoth = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
-    },
-    gen_greh_sabaoth = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
-    },
-    sar_greh_sabaoth = {
-        "sin_campaign_chernobog_act1_intro",
-        "sin_campaign_chernobog_act1_repeat",
-    },
-
     sin_campaign_stribog = {
         "sin_campaign_stribog_act1_intro",
         "sin_campaign_stribog_hub",
         "sin_campaign_stribog_act2_briefing",
     },
-    red_greh_trader = {
-        "sin_campaign_stribog_act1_intro",
-        "sin_campaign_stribog_hub",
-        "sin_campaign_stribog_act2_briefing",
-    },
-
     sin_campaign_dazhbog = {
         "sin_campaign_dazhbog_act1_intro",
         "sin_campaign_dazhbog_hub",
         "sin_campaign_dazhbog_tools_gated",
     },
-    red_greh_tech = {
-        "sin_campaign_dazhbog_act1_intro",
-        "sin_campaign_dazhbog_hub",
-    },
-
     sin_campaign_lekobog = {
         "sin_campaign_lekobog_act1_intro",
         "sin_campaign_lekobog_hub",

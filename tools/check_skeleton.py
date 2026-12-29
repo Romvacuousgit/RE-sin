@@ -23,10 +23,8 @@ PREFIX = "sin_campaign"
 REQUIRED_FILES = [
     GAMEDATA / "configs" / "mod_system_sin_campaign.ltx",
     GAMEDATA / "configs" / "items" / "items" / "items_sin_campaign.ltx",
-    GAMEDATA / "configs" / "mod_game_story_ids_sin_campaign.ltx",
     GAMEDATA / "configs" / "misc" / "task" / "tm_sin_campaign.ltx",
     GAMEDATA / "configs" / "misc" / "squad_descr" / "squad_descr_sin_campaign.ltx",
-    GAMEDATA / "configs" / "creatures" / "mod_spawn_sections_sin_campaign.ltx",
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_chernobog.ltx",
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_stribog.ltx",
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_dazhbog.ltx",
@@ -405,6 +403,7 @@ def check_xml_files(errors: list[str]) -> tuple[set[str], set[str]]:
             "sin_campaign_monolith_taskgiver_revered",
             "sin_campaign_act1_delay",
             "sin_campaign_spawn_retry",
+            "sin_campaign_redone_remove",
             "sin_campaign_beckoning_title",
             "sin_campaign_beckoning_descr",
             "sin_campaign_beckoning_target",
@@ -508,6 +507,20 @@ def check_ltx_files(errors: list[str]) -> None:
             fail(errors, "mod_system_sin_campaign.ltx must register info_sin_campaign")
         if "[af_sin_campaign_shield]" in text:
             fail(errors, "mod_system_sin_campaign.ltx must not define the shield item; use items_sin_campaign.ltx")
+        for npc_section in (
+            "sin_campaign_chernobog",
+            "sin_campaign_stribog",
+            "sin_campaign_dazhbog",
+            "sin_campaign_lekobog",
+            "sin_campaign_kormobog",
+        ):
+            if f"[{npc_section}]:stalker" not in text:
+                fail(
+                    errors,
+                    f"mod_system_sin_campaign.ltx must define [{npc_section}]:stalker so the section reaches system.ltx",
+                )
+        if re.search(r"(?m)^\s*custom_data\s*=", text):
+            fail(errors, "mod_system_sin_campaign.ltx must not set custom_data on squad NPCs")
 
     items = GAMEDATA / "configs" / "items" / "items" / "items_sin_campaign.ltx"
     if items.exists():
@@ -529,11 +542,20 @@ def check_ltx_files(errors: list[str]) -> None:
         if "storyline" not in text:
             fail(errors, "tm_sin_campaign.ltx tasks must set storyline")
 
-    spawn = GAMEDATA / "configs" / "creatures" / "mod_spawn_sections_sin_campaign.ltx"
-    if spawn.exists():
-        text = spawn.read_text(encoding="utf-8")
-        if re.search(r"(?m)^\s*custom_data\s*=", text):
-            fail(errors, "mod_spawn_sections_sin_campaign.ltx must not set custom_data on squad NPCs")
+    ignored_spawn = GAMEDATA / "configs" / "creatures" / "mod_spawn_sections_sin_campaign.ltx"
+    if ignored_spawn.exists():
+        fail(
+            errors,
+            "mod_spawn_sections_sin_campaign.ltx is ignored because spawn_sections.ltx is #included; "
+            "define NPC sections in mod_system_sin_campaign.ltx",
+        )
+    ignored_story_ids = GAMEDATA / "configs" / "mod_game_story_ids_sin_campaign.ltx"
+    if ignored_story_ids.exists():
+        fail(
+            errors,
+            "mod_game_story_ids_sin_campaign.ltx is ignored because game_story_ids.ltx is #included; "
+            "story_objects reads story_id from ini_sys",
+        )
 
     hospital_jobs = (
         GAMEDATA / "configs" / "scripts" / "katacomb_hospital" / "smart"
@@ -742,6 +764,20 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "modxml_sin_campaign.script must not use wildcard gameplay hooks")
         if "dialog_list:add" not in text and "dialog_list.add" not in text:
             fail(errors, "modxml_sin_campaign.script must add dialogs through the DXML dialog_list API")
+        for vanilla_profile in (
+            "kat_greh_sabaoth",
+            "gen_greh_sabaoth",
+            "sar_greh_sabaoth",
+            "red_greh_trader",
+            "red_greh_tech",
+        ):
+            if vanilla_profile in text:
+                fail(
+                    errors,
+                    f"modxml_sin_campaign.script must not attach Act 1 dialogs to {vanilla_profile}",
+                )
+        if "lider_monolith_haron" not in text:
+            fail(errors, "modxml_sin_campaign.script must keep the Monolith reverent dialog hooks")
         callback = re.search(
             r"local function on_specific_character_dialog_list\(profile, dialog_list\)(.*?)\nend",
             text,
@@ -775,6 +811,10 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_story.script must call profile_name only on stalkers or traders")
         if re.search(r"npc\.profile_name", text) and "profile_of_online_npc" not in text:
             fail(errors, "sin_campaign_story.script must not call profile_name on every db.storage object")
+        if "FALLBACK_SCAN_MS" not in text or "last_fallback_scan" not in text:
+            fail(errors, "sin_campaign_story.script must throttle uncached db.storage fallback scans")
+        if "red_greh_trader" in text or "red_greh_tech" in text:
+            fail(errors, "sin_campaign_story.script must not fall back to vanilla or Re:Done Stribog/Dazhbog")
 
     hub = GAMEDATA / "scripts" / "sin_campaign_hub.script"
     if hub.exists():
@@ -785,6 +825,21 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_hub.script must not run hub work on actor_on_update")
         if "gen_undeground_smart_mlr_giant" not in text:
             fail(errors, "sin_campaign_hub.script must spawn Chernobog at gen_undeground_smart_mlr_giant")
+        if "section_exist" not in text:
+            fail(errors, "sin_campaign_hub.script must check ini_sys:section_exist before creating a squad")
+        if "SPAWN_RETRY_LIMIT" not in text:
+            fail(errors, "sin_campaign_hub.script must cap spawn retries")
+        if "squad_on_first_update" not in text or "CreateTimeEvent" not in text:
+            fail(errors, "sin_campaign_hub.script must defer Re:Done squad removal through CreateTimeEvent")
+        for squad_section in (
+            "gen_undeground_sabaoth_squad",
+            "kat_greh_trader_squad",
+            "kat_greh_tech_squad",
+        ):
+            if squad_section not in text:
+                fail(errors, f"sin_campaign_hub.script must remove overlapping Re:Done squad {squad_section}")
+        if "remove_squad" not in text:
+            fail(errors, "sin_campaign_hub.script must recover empty campaign squads with remove_squad")
 
     generators = GAMEDATA / "scripts" / "sin_campaign_generators.script"
     if generators.exists():
@@ -831,6 +886,233 @@ def vanilla_gamedata_roots() -> list[Path]:
     if env_root.is_dir():
         roots.append(env_root)
     return roots
+
+
+INCLUDE_RE = re.compile(r'^\s*#include\s+"([^"]+)"', re.I | re.M)
+INI_FILE_RE = re.compile(r"""ini_file\(\s*["']([^"']+)["']""")
+KNOWN_INCLUDED_ONLY = {
+    "spawn_sections.ltx",
+    "game_story_ids.ltx",
+    "game_spawn_story_ids.ltx",
+    "stalkers.ltx",
+    "monsters.ltx",
+    "squad_descr.ltx",
+    "item_base.ltx",
+}
+
+
+def normalize_config_rel(path_text: str) -> str:
+    cleaned = path_text.replace("\\", "/").lstrip("/")
+    if cleaned.lower().startswith("configs/"):
+        return cleaned
+    return "configs/" + cleaned
+
+
+def expand_include(base_file: Path, include_name: str) -> list[Path]:
+    include_rel = include_name.replace("\\", "/")
+    target = (base_file.parent / include_rel).resolve()
+    if "*" not in include_rel:
+        return [target] if target.is_file() else []
+    pattern = Path(include_rel).name
+    folder = target.parent
+    if not folder.is_dir():
+        return []
+    return sorted(folder.glob(pattern))
+
+
+def collect_included_files(start: Path, seen: set[Path] | None = None) -> set[Path]:
+    seen = seen if seen is not None else set()
+    if not start.is_file() or start in seen:
+        return seen
+    seen.add(start)
+    try:
+        text = start.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return seen
+    for match in INCLUDE_RE.finditer(text):
+        for child in expand_include(start, match.group(1)):
+            collect_included_files(child, seen)
+    return seen
+
+
+def vanilla_root_config_rels(vanilla_root: Path) -> set[str]:
+    roots = {"configs/system.ltx", "configs/game.ltx"}
+    scripts_dir = vanilla_root / "scripts"
+    if scripts_dir.is_dir():
+        for script in scripts_dir.glob("*.script"):
+            text = script.read_text(encoding="utf-8", errors="replace")
+            for match in INI_FILE_RE.finditer(text):
+                roots.add(normalize_config_rel(match.group(1)).lower())
+    # Smart terrain and NPC logic files are loaded directly with ini_file.
+    scripts_cfg = vanilla_root / "configs" / "scripts"
+    if scripts_cfg.is_dir():
+        for ltx in scripts_cfg.rglob("*.ltx"):
+            roots.add(ltx.relative_to(vanilla_root).as_posix().lower())
+    return roots
+
+
+def vanilla_included_only_rels(vanilla_root: Path) -> set[str]:
+    roots = vanilla_root_config_rels(vanilla_root)
+    included: set[str] = set()
+    for root_rel in ("configs/system.ltx", "configs/game.ltx"):
+        start = vanilla_root / root_rel
+        for path in collect_included_files(start):
+            rel = path.relative_to(vanilla_root).as_posix().lower()
+            if rel not in roots:
+                included.add(rel)
+    return included
+
+
+def resolve_dltx_target(path: Path) -> Path | None:
+    name = path.name
+    if not name.lower().startswith("mod_") or path.suffix.lower() != ".ltx":
+        return None
+    stem = name[4:-4]
+    suffix = "_" + PREFIX
+    if stem.endswith(suffix):
+        target_name = stem[: -len(suffix)] + ".ltx"
+        return path.parent / target_name
+    parts = stem.split("_")
+    for index in range(len(parts) - 1, 0, -1):
+        candidate = path.parent / ("_".join(parts[:index]) + ".ltx")
+        if candidate.exists():
+            return candidate
+        for vanilla_root in vanilla_gamedata_roots():
+            vanilla_candidate = vanilla_root / candidate.relative_to(GAMEDATA)
+            if vanilla_candidate.is_file():
+                return candidate
+    return None
+
+
+def check_dltx_root_targets(errors: list[str]) -> None:
+    """DLTX mod_*.ltx patches apply only to files loaded as root configs."""
+    vanilla_roots = vanilla_gamedata_roots()
+    included_only: set[str] = set()
+    root_rels: set[str] = set()
+    for vanilla_root in vanilla_roots:
+        included_only |= vanilla_included_only_rels(vanilla_root)
+        root_rels |= vanilla_root_config_rels(vanilla_root)
+
+    for path in iter_gamedata_files():
+        if path.suffix.lower() != ".ltx" or not path.name.lower().startswith("mod_"):
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        target = resolve_dltx_target(path)
+        if target is None:
+            fail(errors, f"{rel}: cannot resolve the DLTX root file this patch targets")
+            continue
+        target_name = target.name.lower()
+        try:
+            target_rel = target.relative_to(GAMEDATA).as_posix().lower()
+        except ValueError:
+            target_rel = target_name
+
+        if target_name in KNOWN_INCLUDED_ONLY or target_rel in included_only:
+            fail(
+                errors,
+                f"{rel}: DLTX patch targets #included file {target_rel}, which Anomaly never loads as a root config",
+            )
+            continue
+
+        if vanilla_roots:
+            vanilla_target = None
+            for vanilla_root in vanilla_roots:
+                candidate = vanilla_root / target.relative_to(GAMEDATA)
+                if candidate.is_file():
+                    vanilla_target = candidate
+                    break
+            if vanilla_target is None:
+                fail(errors, f"{rel}: DLTX target {target_rel} is not a vanilla Anomaly 1.5.3 config")
+                continue
+            if target_rel not in root_rels:
+                fail(
+                    errors,
+                    f"{rel}: DLTX patch must target a root config loaded directly "
+                    f"(system.ltx or a smart/logic config), not {target_rel}",
+                )
+            continue
+
+        under_scripts = "/configs/scripts/" in f"/{target_rel}"
+        if target_name not in {"system.ltx", "game.ltx"} and not under_scripts:
+            fail(
+                errors,
+                f"{rel}: DLTX patch must target system.ltx or a directly loaded smart/logic config",
+            )
+
+
+def campaign_files_reaching_system() -> list[Path]:
+    reaching: list[Path] = []
+    configs = GAMEDATA / "configs"
+    for path in iter_gamedata_files():
+        if path.suffix.lower() != ".ltx":
+            continue
+        name = path.name.lower()
+        if name.startswith("mod_system_") and name.endswith(".ltx"):
+            reaching.append(path)
+            for included in collect_included_files(path):
+                if included != path and included.is_file():
+                    reaching.append(included)
+            continue
+        # These wildcard includes are pulled into system.ltx.
+        if name.startswith("squad_descr_") or name.startswith("items_"):
+            reaching.append(path)
+    return reaching
+
+
+def defined_ltx_sections(path: Path) -> set[str]:
+    sections: set[str] = set()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return sections
+    for raw in text.splitlines():
+        line = strip_ltx_comment(raw).strip()
+        match = LTX_SECTION_RE.match(line)
+        if not match:
+            continue
+        marks, section = match.group(1), match.group(2).strip()
+        if marks:
+            continue
+        sections.add(section)
+    return sections
+
+
+def check_squad_npc_sections(errors: list[str]) -> None:
+    squads = GAMEDATA / "configs" / "misc" / "squad_descr" / "squad_descr_sin_campaign.ltx"
+    if not squads.exists():
+        return
+    npc_sections: list[str] = []
+    for raw in squads.read_text(encoding="utf-8").splitlines():
+        line = strip_ltx_comment(raw).strip()
+        if re.match(r"^npc\s*=", line):
+            value = line.split("=", 1)[1].strip()
+            for item in value.split(","):
+                section = item.strip()
+                if section:
+                    npc_sections.append(section)
+    if not npc_sections:
+        fail(errors, "squad_descr_sin_campaign.ltx lists no npc sections")
+        return
+
+    defined_in: dict[str, list[Path]] = {}
+    for path in iter_gamedata_files():
+        if path.suffix.lower() != ".ltx":
+            continue
+        for section in defined_ltx_sections(path):
+            defined_in.setdefault(section, []).append(path)
+
+    reaching = {path.resolve() for path in campaign_files_reaching_system()}
+    for section in npc_sections:
+        homes = defined_in.get(section) or []
+        if not homes:
+            fail(errors, f"squad npc section [{section}] is not defined in any campaign LTX file")
+            continue
+        if not any(path.resolve() in reaching for path in homes):
+            locations = ", ".join(path.relative_to(ROOT).as_posix() for path in homes)
+            fail(
+                errors,
+                f"squad npc section [{section}] is defined in {locations}, which does not reach system.ltx",
+            )
 
 
 def check_install_containment(errors: list[str]) -> None:
@@ -974,6 +1256,8 @@ def main() -> int:
         check_prefix_filenames(errors)
         check_xml_files(errors)
         check_ltx_files(errors)
+        check_dltx_root_targets(errors)
+        check_squad_npc_sections(errors)
         check_lua_files(errors)
         check_dxml_and_containment(errors)
         check_runtime_shapes(errors)

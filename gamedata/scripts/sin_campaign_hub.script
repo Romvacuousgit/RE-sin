@@ -2,6 +2,8 @@
 -- Spawns campaign squads once through A-Life.
 -- Pins them with scripted_target. Squad LTX sets always_arrived = true.
 -- Exclusive smart jobs post each NPC. No per-update locking, teleporting, release, or destroy.
+-- For Sin only, removes the three Re:Done squads that occupy the same posts,
+-- and only after the matching campaign NPC exists.
 
 local HUB_LEVEL = "l11_hospital"
 local HUB_SMART = "katacomb_smart_terrain"
@@ -9,14 +11,25 @@ local HUB_SMART = "katacomb_smart_terrain"
 local CHERNOBOG_SMART = "gen_undeground_smart_mlr_giant"
 
 local HUB_SQUADS = {
-    { key = "sin_campaign_stribog", section = "sin_campaign_stribog_squad", smart = HUB_SMART, story = "sin_campaign_stribog" },
-    { key = "sin_campaign_dazhbog", section = "sin_campaign_dazhbog_squad", smart = HUB_SMART, story = "sin_campaign_dazhbog" },
-    { key = "sin_campaign_lekobog", section = "sin_campaign_lekobog_squad", smart = HUB_SMART, story = "sin_campaign_lekobog" },
-    { key = "sin_campaign_kormobog", section = "sin_campaign_kormobog_squad", smart = HUB_SMART, story = "sin_campaign_kormobog" },
+    { key = "sin_campaign_stribog", section = "sin_campaign_stribog_squad", smart = HUB_SMART, story = "sin_campaign_stribog", npc = "sin_campaign_stribog" },
+    { key = "sin_campaign_dazhbog", section = "sin_campaign_dazhbog_squad", smart = HUB_SMART, story = "sin_campaign_dazhbog", npc = "sin_campaign_dazhbog" },
+    { key = "sin_campaign_lekobog", section = "sin_campaign_lekobog_squad", smart = HUB_SMART, story = "sin_campaign_lekobog", npc = "sin_campaign_lekobog" },
+    { key = "sin_campaign_kormobog", section = "sin_campaign_kormobog_squad", smart = HUB_SMART, story = "sin_campaign_kormobog", npc = "sin_campaign_kormobog" },
 }
 
+-- Re:Done Collection North posts these three squads on the campaign NPCs.
+-- Bodyguard, guard, guide, and every other Re:Done squad stay untouched.
+local REDONE_OVERLAP = {
+    gen_undeground_sabaoth_squad = "sin_campaign_chernobog",
+    kat_greh_trader_squad = "sin_campaign_stribog",
+    kat_greh_tech_squad = "sin_campaign_dazhbog",
+}
+
+local SPAWN_RETRY_LIMIT = 5
 local spawn_lock = false
 local spawn_retry_scheduled = false
+local spawn_retry_attempts = 0
+local missing_section_logged = {}
 
 local function actor_is_sin()
     if sin_campaign_story and sin_campaign_story.actor_is_sin then
@@ -106,6 +119,14 @@ local function find_squad_by_section(section)
     return nil
 end
 
+local function campaign_npc_exists(npc_section)
+    if not npc_section then
+        return false
+    end
+    local squad = find_squad_by_section(npc_section .. "_squad")
+    return first_member_id(squad) ~= nil
+end
+
 local function pin_squad(squad, smart_name)
     if not squad or not smart_name then
         return
@@ -131,12 +152,56 @@ local function remember_squad(squad, section, key, story)
     end
 end
 
-local function spawn_squad_once(section, smart_name, key, story)
+local function log_missing_section(section)
+    if not section or missing_section_logged[section] then
+        return
+    end
+    missing_section_logged[section] = true
+    if printf then
+        printf("! [sin_campaign] npc section %s does not exist; squad was not created", section)
+    end
+end
+
+local function section_exists(section)
+    if not section then
+        return false
+    end
+    if not ini_sys or not ini_sys.section_exist then
+        return false
+    end
+    local ok, exists = pcall(function()
+        return ini_sys:section_exist(section)
+    end)
+    return ok and exists and true or false
+end
+
+local function remove_empty_squad(squad)
+    if not squad or not squad.remove_squad then
+        return
+    end
+    squad:remove_squad()
+end
+
+local function spawn_squad_once(section, smart_name, key, story, npc_section)
     local existing = find_squad_by_section(section)
     if existing then
-        pin_squad(existing, smart_name)
-        remember_squad(existing, section, key, story)
-        return existing
+        if first_member_id(existing) then
+            pin_squad(existing, smart_name)
+            remember_squad(existing, section, key, story)
+            return existing
+        end
+        -- Broken-build leftovers can leave an empty squad after the NPC
+        -- section failed to spawn. Drop it and create a fresh squad.
+        remove_empty_squad(existing)
+    end
+
+    if not section_exists(section) then
+        log_missing_section(section)
+        return nil
+    end
+    if not section_exists(npc_section) then
+        log_missing_section(npc_section)
+        return nil
     end
 
     if not SIMBOARD or not SIMBOARD.smarts_by_names or not SIMBOARD.smarts_by_names[smart_name] then
@@ -160,19 +225,85 @@ local function spawn_squad_once(section, smart_name, key, story)
     return squad
 end
 
+local function remove_redone_squad_by_id(squad_id)
+    if not actor_is_sin() then
+        return true
+    end
+    if type(squad_id) ~= "number" then
+        return true
+    end
+    local se_squad = alife_object and alife_object(squad_id) or nil
+    local section = section_name_of(se_squad)
+    local campaign_npc = section and REDONE_OVERLAP[section] or nil
+    if not campaign_npc then
+        return true
+    end
+    if not campaign_npc_exists(campaign_npc) then
+        return true
+    end
+    -- Re-check the section after the deferred callback. remove_squad does
+    -- not run on_death.
+    if section_name_of(se_squad) == section and se_squad.remove_squad then
+        se_squad:remove_squad()
+    end
+    return true
+end
+
+local function schedule_redone_removal(se_squad)
+    if not actor_is_sin() or not se_squad or type(se_squad.id) ~= "number" then
+        return
+    end
+    local section = section_name_of(se_squad)
+    if not section or not REDONE_OVERLAP[section] then
+        return
+    end
+    if CreateTimeEvent then
+        CreateTimeEvent(se_squad.id, "sin_campaign_redone_remove", 0, remove_redone_squad_by_id, se_squad.id)
+        return
+    end
+    remove_redone_squad_by_id(se_squad.id)
+end
+
+function clear_overlapping_redone_squads()
+    if not actor_is_sin() then
+        return
+    end
+    if not SIMBOARD or not SIMBOARD.squads then
+        return
+    end
+    local squad_ids = {}
+    for squad_id, _ in pairs(SIMBOARD.squads) do
+        if type(squad_id) == "number" then
+            squad_ids[#squad_ids + 1] = squad_id
+        end
+    end
+    for i = 1, #squad_ids do
+        local se_squad = alife_object and alife_object(squad_ids[i]) or nil
+        schedule_redone_removal(se_squad)
+    end
+end
+
+local function squad_on_first_update(se_squad)
+    if not actor_is_sin() then
+        return
+    end
+    -- Do not remove inside the callback. Defer by squad id and re-check
+    -- section_name when the time event runs.
+    schedule_redone_removal(se_squad)
+end
+
 function ensure_chernobog_spawned()
     if not actor_is_sin() then
         return nil
     end
-    -- Always keep a campaign Chernobog. Vanilla Chernobog may be online with a
-    -- forced Mortal Sin meet_dialog that must not block Act 1.
     local squad = spawn_squad_once(
         "sin_campaign_chernobog_squad",
         CHERNOBOG_SMART,
         "sin_campaign_chernobog",
+        "sin_campaign_chernobog",
         "sin_campaign_chernobog"
     )
-    if squad and db.actor and db.actor.give_info_portion and has_alife_info and not has_alife_info("sin_campaign_chernobog_spawned") then
+    if squad and first_member_id(squad) and db.actor and db.actor.give_info_portion and has_alife_info and not has_alife_info("sin_campaign_chernobog_spawned") then
         db.actor:give_info_portion("sin_campaign_chernobog_spawned")
     end
     return squad
@@ -185,7 +316,7 @@ function ensure_hub_spawned()
     local all_ok = true
     for i = 1, #HUB_SQUADS do
         local entry = HUB_SQUADS[i]
-        local squad = spawn_squad_once(entry.section, entry.smart, entry.key, entry.story)
+        local squad = spawn_squad_once(entry.section, entry.smart, entry.key, entry.story, entry.npc)
         if not squad or not first_member_id(squad) then
             all_ok = false
         end
@@ -206,9 +337,14 @@ function ensure_campaign_spawns()
     spawn_lock = true
     local chernobog = ensure_chernobog_spawned()
     local hub_ok = ensure_hub_spawned()
+    local chernobog_ok = chernobog and first_member_id(chernobog)
     spawn_lock = false
-    if (not chernobog or not hub_ok) and not spawn_retry_scheduled and CreateTimeEvent then
+    if chernobog_ok or hub_ok then
+        clear_overlapping_redone_squads()
+    end
+    if (not chernobog_ok or not hub_ok) and spawn_retry_attempts < SPAWN_RETRY_LIMIT and not spawn_retry_scheduled and CreateTimeEvent then
         spawn_retry_scheduled = true
+        spawn_retry_attempts = spawn_retry_attempts + 1
         CreateTimeEvent("sin_campaign_spawn_retry", "sin_campaign_spawn_retry", 3, function()
             spawn_retry_scheduled = false
             ensure_campaign_spawns()
@@ -221,12 +357,17 @@ local function on_actor_first_update()
     if not actor_is_sin() then
         return
     end
+    spawn_retry_attempts = 0
     if sin_campaign_generators and sin_campaign_generators.clear_underground_monsters then
         sin_campaign_generators.clear_underground_monsters()
     end
     ensure_campaign_spawns()
+    -- Existing saves can already have the Re:Done squads. Catch those here
+    -- after campaign NPCs have been spawned or recovered.
+    clear_overlapping_redone_squads()
 end
 
 function on_game_start()
     RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
+    RegisterScriptCallback("squad_on_first_update", squad_on_first_update)
 end

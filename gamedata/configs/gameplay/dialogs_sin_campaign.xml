@@ -39,7 +39,7 @@
   </dialog>
 
   <dialog id="sin_campaign_chernobog_act1_repeat">
-    <has_info>sin_campaign_met_chernobog</has_info>
+    <precondition>sin_campaign_dialogue.can_chernobog_repeat</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -50,9 +50,7 @@
 
   <!-- Hospital brothers -->
   <dialog id="sin_campaign_stribog_act1_intro">
-    <has_info>sin_campaign_act1_hospital_started</has_info>
-    <dont_has_info>sin_campaign_act1_hospital_done</dont_has_info>
-    <dont_has_info>sin_campaign_met_stribog</dont_has_info>
+    <precondition>sin_campaign_dialogue.can_stribog_intro</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -68,7 +66,7 @@
   </dialog>
 
   <dialog id="sin_campaign_stribog_hub">
-    <has_info>sin_campaign_met_stribog</has_info>
+    <precondition>sin_campaign_dialogue.can_stribog_hub</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -78,8 +76,7 @@
   </dialog>
 
   <dialog id="sin_campaign_stribog_act2_briefing">
-    <has_info>sin_campaign_act2_briefing_unlocked</has_info>
-    <dont_has_info>sin_campaign_act2_briefing_heard</dont_has_info>
+    <precondition>sin_campaign_dialogue.can_stribog_act2_briefing</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -100,9 +97,7 @@
   </dialog>
 
   <dialog id="sin_campaign_dazhbog_act1_intro">
-    <has_info>sin_campaign_act1_hospital_started</has_info>
-    <dont_has_info>sin_campaign_act1_hospital_done</dont_has_info>
-    <dont_has_info>sin_campaign_met_dazhbog</dont_has_info>
+    <precondition>sin_campaign_dialogue.can_dazhbog_intro</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -118,7 +113,7 @@
   </dialog>
 
   <dialog id="sin_campaign_dazhbog_hub">
-    <has_info>sin_campaign_met_dazhbog</has_info>
+    <precondition>sin_campaign_dialogue.can_dazhbog_hub</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -128,7 +123,7 @@
   </dialog>
 
   <dialog id="sin_campaign_dazhbog_tools_gated">
-    <has_info>sin_campaign_met_dazhbog</has_info>
+    <precondition>sin_campaign_dialogue.can_dazhbog_tools_gated</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -138,9 +133,7 @@
   </dialog>
 
   <dialog id="sin_campaign_lekobog_act1_intro">
-    <has_info>sin_campaign_act1_hospital_started</has_info>
-    <dont_has_info>sin_campaign_act1_hospital_done</dont_has_info>
-    <dont_has_info>sin_campaign_met_lekobog</dont_has_info>
+    <precondition>sin_campaign_dialogue.can_lekobog_intro</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -156,7 +149,7 @@
   </dialog>
 
   <dialog id="sin_campaign_lekobog_hub">
-    <has_info>sin_campaign_met_lekobog</has_info>
+    <precondition>sin_campaign_dialogue.can_lekobog_hub</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -166,7 +159,7 @@
   </dialog>
 
   <dialog id="sin_campaign_lekobog_tools_gated">
-    <has_info>sin_campaign_met_lekobog</has_info>
+    <precondition>sin_campaign_dialogue.can_lekobog_tools_gated</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -176,9 +169,7 @@
   </dialog>
 
   <dialog id="sin_campaign_kormobog_act1_intro">
-    <has_info>sin_campaign_act1_hospital_started</has_info>
-    <dont_has_info>sin_campaign_act1_hospital_done</dont_has_info>
-    <dont_has_info>sin_campaign_met_kormobog</dont_has_info>
+    <precondition>sin_campaign_dialogue.can_kormobog_intro</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -194,7 +185,7 @@
   </dialog>
 
   <dialog id="sin_campaign_kormobog_hub">
-    <has_info>sin_campaign_met_kormobog</has_info>
+    <precondition>sin_campaign_dialogue.can_kormobog_hub</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -205,7 +196,7 @@
 
   <!-- Monolith reverent variants. Added only through per-profile DXML hooks. -->
   <dialog id="sin_campaign_monolith_charon_revered">
-    <has_info>sin_campaign_monolith_revered</has_info>
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -220,7 +211,7 @@
   </dialog>
 
   <dialog id="sin_campaign_monolith_rabbit_revered">
-    <has_info>sin_campaign_monolith_revered</has_info>
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -235,7 +226,7 @@
   </dialog>
 
   <dialog id="sin_campaign_monolith_eidolon_revered">
-    <has_info>sin_campaign_monolith_revered</has_info>
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->
@@ -250,7 +241,7 @@
   </dialog>
 
   <dialog id="sin_campaign_monolith_taskgiver_revered">
-    <has_info>sin_campaign_monolith_revered</has_info>
+    <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
     <phrase_list>
       <phrase id="0">
         <!-- PLACEHOLDER: Astra creative pass -->

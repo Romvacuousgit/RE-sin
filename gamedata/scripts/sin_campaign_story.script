@@ -43,6 +43,9 @@ local state = {
 
 local intro_scheduled = false
 local functors_registered = false
+-- Task target functors run constantly. Scan db.storage at most this often.
+local FALLBACK_SCAN_MS = 3000
+local last_fallback_scan = {}
 
 local function has_info(info_id)
     return has_alife_info and has_alife_info(info_id) or false
@@ -499,6 +502,13 @@ local function story_or_profile_id(story_id, profiles)
         return member_id
     end
     if type(profiles) == "table" and db.storage then
+        local scan_key = story_id or ""
+        local now = time_global and time_global() or 0
+        local last = last_fallback_scan[scan_key]
+        if last and (now - last) < FALLBACK_SCAN_MS then
+            return nil
+        end
+        last_fallback_scan[scan_key] = now
         for npc_id, _ in pairs(db.storage) do
             if type(npc_id) == "number" then
                 local npc = level.object_by_id and level.object_by_id(npc_id) or nil
@@ -518,8 +528,7 @@ local function story_or_profile_id(story_id, profiles)
 end
 
 function find_chernobog_id()
-    -- Act 1 always targets the campaign Chernobog, even if a vanilla
-    -- Chernobog is online with a forced Mortal Sin meet_dialog.
+    -- Act 1 always targets the campaign Chernobog.
     return story_or_profile_id("sin_campaign_chernobog", { "sin_campaign_chernobog" })
 end
 
@@ -583,17 +592,11 @@ end
 function functor_hospital_target(task_id, field, cond_string)
     if not has_info(INFO.met_stribog) then
         local npc_id = story_or_profile_id("sin_campaign_stribog", { "sin_campaign_stribog" })
-        if not npc_id then
-            npc_id = story_or_profile_id("red_greh_trader", { "red_greh_trader" })
-        end
         if npc_id then
             return npc_id
         end
     elseif not has_info(INFO.met_dazhbog) then
         local npc_id = story_or_profile_id("sin_campaign_dazhbog", { "sin_campaign_dazhbog" })
-        if not npc_id then
-            npc_id = story_or_profile_id("red_greh_tech", { "red_greh_tech" })
-        end
         if npc_id then
             return npc_id
         end
@@ -745,6 +748,7 @@ end
 
 local function on_game_load()
     intro_scheduled = false
+    last_fallback_scan = {}
     register_functors()
 end
 
