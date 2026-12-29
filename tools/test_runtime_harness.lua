@@ -328,6 +328,77 @@ if non_sin.power ~= 0.9 or non_sin_flags.ret_value ~= true then
     fail("non-Sin shaft fall was cancelled")
 end
 
+-- Quest lookup must ignore non-inventory objects in db.storage and resolve
+-- the campaign squad member even when story ids were never registered.
+if not load_script("sin_campaign_story.script") then
+    os.exit(1)
+end
+local profile_calls = 0
+local crate = {
+    profile_name = function()
+        profile_calls = profile_calls + 1
+        error("ProfileName available only for InventoryOwner")
+    end,
+}
+local chernobog = {
+    is_stalker = function()
+        return true
+    end,
+    is_trader = function()
+        return false
+    end,
+    profile_name = function()
+        profile_calls = profile_calls + 1
+        return "sin_campaign_chernobog"
+    end,
+}
+db.storage = {
+    [7] = {},
+    [11] = {},
+}
+level = level or {}
+level.object_by_id = function(id)
+    if id == 7 then
+        return crate
+    end
+    if id == 11 then
+        return chernobog
+    end
+    return nil
+end
+-- Existing harness member object 11 has no is_stalker. Replace the lookup target.
+objects[11] = {
+    id = 11,
+    section_name = function()
+        return "sin_campaign_chernobog"
+    end,
+}
+-- The startup spawn stores the member. Lookup must return that member and must
+-- not call profile_name on the crate.
+local found = sin_campaign_story.find_chernobog_id()
+if type(found) ~= "number" then
+    fail("find_chernobog_id did not resolve the campaign Chernobog, got " .. tostring(found))
+end
+if profile_calls ~= 0 then
+    fail("profile_name was called even though the squad member was available")
+end
+
+-- Online fallback must skip the crate and accept the stalker.
+for squad_id, _ in pairs(SIMBOARD.squads) do
+    local squad = objects[squad_id]
+    if squad and squad.section_name and squad:section_name() == "sin_campaign_chernobog_squad" then
+        SIMBOARD.squads[squad_id] = nil
+    end
+end
+sin_campaign_story.load_state({})
+local scanned = sin_campaign_story.find_chernobog_id()
+if scanned ~= 11 then
+    fail("online profile scan did not find Chernobog, got " .. tostring(scanned))
+end
+if profile_calls ~= 1 then
+    fail("profile scan called profile_name on a non-stalker object")
+end
+
 if failures > 0 then
     os.exit(1)
 end

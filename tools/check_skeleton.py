@@ -771,6 +771,10 @@ def check_lua_files(errors: list[str]) -> None:
             fail(errors, "sin_campaign_story.script must translate the PDA header before send_tip")
         if "get_story_object_id" not in text and "get_story_se_object" not in text:
             fail(errors, "sin_campaign_story.script must resolve offline story objects for quest targets")
+        if "is_stalker" not in text or "is_trader" not in text:
+            fail(errors, "sin_campaign_story.script must call profile_name only on stalkers or traders")
+        if re.search(r"npc\.profile_name", text) and "profile_of_online_npc" not in text:
+            fail(errors, "sin_campaign_story.script must not call profile_name on every db.storage object")
 
     hub = GAMEDATA / "scripts" / "sin_campaign_hub.script"
     if hub.exists():

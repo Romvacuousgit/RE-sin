@@ -402,6 +402,82 @@ local function alife_id_by_story(story_id)
     return recalled_npc_id(story_id)
 end
 
+local SQUAD_BY_STORY = {
+    sin_campaign_chernobog = "sin_campaign_chernobog_squad",
+    sin_campaign_stribog = "sin_campaign_stribog_squad",
+    sin_campaign_dazhbog = "sin_campaign_dazhbog_squad",
+    sin_campaign_lekobog = "sin_campaign_lekobog_squad",
+    sin_campaign_kormobog = "sin_campaign_kormobog_squad",
+}
+
+local function npc_section_name(se_obj)
+    if not se_obj or type(se_obj) == "boolean" then
+        return nil
+    end
+    local ok, name = pcall(function()
+        return se_obj:section_name()
+    end)
+    if ok and type(name) == "string" then
+        return name
+    end
+    return nil
+end
+
+local function member_id_of_squad(squad)
+    if not squad or squad.squad_members == nil then
+        return nil
+    end
+    for member in squad:squad_members() do
+        if member and type(member.id) == "number" then
+            return member.id
+        end
+    end
+    return nil
+end
+
+local function squad_member_id(squad_section)
+    if not squad_section or not SIMBOARD or not SIMBOARD.squads then
+        return nil
+    end
+    -- SIMBOARD.squads maps squad id -> true. Resolve with alife_object.
+    for squad_id, _ in pairs(SIMBOARD.squads) do
+        if type(squad_id) == "number" then
+            local squad = alife_object and alife_object(squad_id) or nil
+            if npc_section_name(squad) == squad_section then
+                local member_id = member_id_of_squad(squad)
+                if member_id then
+                    return member_id
+                end
+            end
+        end
+    end
+    return nil
+end
+
+local function profile_of_online_npc(npc)
+    -- profile_name is bound on every game_object, but the engine rejects
+    -- non-InventoryOwner objects and logs "ProfileName available only for InventoryOwner".
+    if not npc then
+        return nil
+    end
+    local owner = false
+    if npc.is_stalker and npc:is_stalker() then
+        owner = true
+    elseif npc.is_trader and npc:is_trader() then
+        owner = true
+    end
+    if not owner or not npc.profile_name then
+        return nil
+    end
+    local ok, profile = pcall(function()
+        return npc:profile_name()
+    end)
+    if ok and type(profile) == "string" then
+        return profile
+    end
+    return nil
+end
+
 local function story_or_profile_id(story_id, profiles)
     local offline_id = alife_id_by_story(story_id)
     if offline_id then
@@ -413,12 +489,21 @@ local function story_or_profile_id(story_id, profiles)
             return obj:id()
         end
     end
+    local squad_section = story_id and SQUAD_BY_STORY[story_id] or nil
+    local member_id = squad_member_id(squad_section)
+    if member_id then
+        remember_npc_id(story_id, member_id)
+        if story_objects and story_objects.register and get_object_story_id and not get_object_story_id(member_id) then
+            story_objects.register(member_id, story_id)
+        end
+        return member_id
+    end
     if type(profiles) == "table" and db.storage then
-        for npc_id, stor in pairs(db.storage) do
+        for npc_id, _ in pairs(db.storage) do
             if type(npc_id) == "number" then
                 local npc = level.object_by_id and level.object_by_id(npc_id) or nil
-                if npc and npc.profile_name then
-                    local profile = npc:profile_name()
+                local profile = profile_of_online_npc(npc)
+                if profile then
                     for i = 1, #profiles do
                         if profile == profiles[i] then
                             remember_npc_id(story_id, npc_id)

@@ -186,7 +186,7 @@ function ensure_hub_spawned()
     for i = 1, #HUB_SQUADS do
         local entry = HUB_SQUADS[i]
         local squad = spawn_squad_once(entry.section, entry.smart, entry.key, entry.story)
-        if not squad then
+        if not squad or not first_member_id(squad) then
             all_ok = false
         end
     end
