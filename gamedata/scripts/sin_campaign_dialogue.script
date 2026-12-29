@@ -273,7 +273,7 @@ end
 function stribog_offer_text(first_speaker, second_speaker)
     local descr = ""
     if sin_campaign_tasks and sin_campaign_tasks.preview_job then
-        descr = sin_campaign_tasks.preview_job("stribog") or ""
+        descr = sin_campaign_tasks.preview_job("stribog", first_speaker, second_speaker) or ""
     end
     return fill("sin_campaign_flow_235", { ["generated radiant quest description"] = descr })
 end
@@ -401,7 +401,7 @@ end
 function kormobog_offer_text(first_speaker, second_speaker)
     local descr = ""
     if sin_campaign_tasks and sin_campaign_tasks.preview_job then
-        descr = sin_campaign_tasks.preview_job("kormobog") or ""
+        descr = sin_campaign_tasks.preview_job("kormobog", first_speaker, second_speaker) or ""
     end
     return fill("sin_campaign_flow_188", { ["generated radiant quest description"] = descr })
 end
@@ -458,6 +458,18 @@ end
 
 function can_stribog_handin(first_speaker, second_speaker)
     return can_stribog_hub() and sin_campaign_tasks and sin_campaign_tasks.ready_to_hand_in and sin_campaign_tasks.ready_to_hand_in("stribog")
+end
+
+function decline_stribog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.decline_job then
+        sin_campaign_tasks.decline_job("stribog")
+    end
+end
+
+function decline_kormobog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.decline_job then
+        sin_campaign_tasks.decline_job("kormobog")
+    end
 end
 
 function accept_stribog_job(first_speaker, second_speaker)

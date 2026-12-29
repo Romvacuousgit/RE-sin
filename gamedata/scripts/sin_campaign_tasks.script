@@ -254,25 +254,40 @@ end
 
 local prepared = {}
 local setup_hub_job
+local npc_from_speakers
 
-local function prepare_offer(hub_id)
+local function prepare_offer(hub_id, npc)
     if not hub_id or prepared[hub_id] or not setup_hub_job then
         return
     end
     -- Vanilla dialogs run on_job_descr and fetch_func when the offer is shown,
     -- before the player accepts. Do that once so the generated item is stable.
-    setup_hub_job(hub_id, db.actor)
+    setup_hub_job(hub_id, npc or db.actor)
     prepared[hub_id] = true
 end
 
-function preview_job(who)
+function decline_job(who)
+    local hub_id = pending[who]
+    if not hub_id or active_id(who) then
+        return
+    end
+    if db.actor and save_var then
+        save_var(db.actor, hub_id .. "_fetch", nil)
+        save_var(db.actor, hub_id .. "_fetch_count", nil)
+        save_var(db.actor, hub_id, nil)
+    end
+    prepared[hub_id] = nil
+end
+
+function preview_job(who, first_speaker, second_speaker)
     if not pending[who] or not source_available(pending[who]) then
         pending[who] = choose_source(who)
     end
     if not pending[who] then
         return ""
     end
-    prepare_offer(pending[who])
+    local npc = npc_from_speakers(first_speaker, second_speaker)
+    prepare_offer(pending[who], npc)
     local text = describe_source(pending[who])
     local fetch = db.actor and load_var and load_var(db.actor, pending[who] .. "_fetch") or nil
     if fetch then
@@ -285,7 +300,9 @@ function can_offer(who)
     if active_id(who) then
         return false
     end
-    preview_job(who)
+    if not pending[who] or not source_available(pending[who]) then
+        pending[who] = choose_source(who)
+    end
     return pending[who] ~= nil
 end
 
@@ -293,7 +310,7 @@ function job_active(who)
     return active_id(who) ~= nil
 end
 
-local function npc_from_speakers(first_speaker, second_speaker)
+npc_from_speakers = function(first_speaker, second_speaker)
     if dialogs and dialogs.who_is_npc then
         return dialogs.who_is_npc(first_speaker, second_speaker)
     end
@@ -307,9 +324,11 @@ local function sin_enemy_factions()
     for i = 1, #ENEMY_FACTIONS do
         local faction = ENEMY_FACTIONS[i]
         local enemy = true
-        if game_relations and game_relations.get_community_relation then
-            local rel = game_relations.get_community_relation("greh", faction)
-            if rel and rel ~= "enemy" and rel ~= game_relations.enemy then
+        -- Anomaly 1.5.3: relation_registry.community_relation returns a number.
+        -- xr_conditions treats <= -1000 as enemy.
+        if relation_registry and relation_registry.community_relation then
+            local rel = relation_registry.community_relation("greh", faction)
+            if type(rel) == "number" and rel > -1000 then
                 enemy = false
             end
         end
@@ -342,55 +361,37 @@ local function adapt_ids(text, source, hub_id)
     return text
 end
 
+-- Rewrite only the goodwill faction. Every other source effect stays in place.
+-- A source that paid two factions awards Sin once, at the first amount.
 local function adapt_goodwill(text)
     if type(text) ~= "string" then
         return ""
     end
-    local seen_complete = false
-    local seen_fail = false
-    local parts = {}
-    -- Split condlist entries, not effect arguments. xr_logic entries are comma-separated
-    -- at the top level; effect argument lists use colons and stay inside parentheses.
-    local depth = 0
-    local current = ""
-    for i = 1, #text do
-        local ch = string.sub(text, i, i)
-        if ch == "(" then
-            depth = depth + 1
-            current = current .. ch
-        elseif ch == ")" then
-            depth = depth - 1
-            current = current .. ch
-        elseif ch == "," and depth == 0 then
-            parts[#parts + 1] = current
-            current = ""
-        else
-            current = current .. ch
+    local seen = {}
+    local function rewrite(effect, amount)
+        local kind = effect
+        if seen[kind] then
+            return ""
         end
+        seen[kind] = true
+        return effect .. "(" .. amount .. ":greh)"
     end
-    if current ~= "" then
-        parts[#parts + 1] = current
-    end
-    local out = {}
-    for i = 1, #parts do
-        local token = parts[i]
-        if string.find(token, "complete_task_inc_goodwill", 1, true) or string.find(token, "inc_goodwill_by_tasker", 1, true) then
-            if not seen_complete then
-                local amount = string.match(token, ":(%d+)") or "50"
-                out[#out + 1] = " %=complete_task_inc_goodwill(" .. amount .. ":greh)%"
-                seen_complete = true
-            end
-        elseif string.find(token, "fail_task_dec_goodwill", 1, true) then
-            if not seen_fail then
-                local amount = string.match(token, ":(%d+)") or "25"
-                out[#out + 1] = " %=fail_task_dec_goodwill(" .. amount .. ":greh)%"
-                seen_fail = true
-            end
-        else
-            out[#out + 1] = token
-        end
-    end
-    return table.concat(out, ",")
+    text = string.gsub(text, "complete_task_inc_goodwill%((%d+):[%w_]+%)", function(amount)
+        return rewrite("complete_task_inc_goodwill", amount)
+    end)
+    text = string.gsub(text, "inc_goodwill_by_tasker%((%d+):[%w_]+%)", function(amount)
+        return rewrite("complete_task_inc_goodwill", amount)
+    end)
+    text = string.gsub(text, "fail_task_dec_goodwill%((%d+):[%w_]+%)", function(amount)
+        return rewrite("fail_task_dec_goodwill", amount)
+    end)
+    text = string.gsub(text, "%s%s+", " ")
+    return text
+end
+
+function adapt_task_condlist(text, source, hub_id)
+    text = adapt_ids(text or "", source or "", hub_id or "")
+    return adapt_goodwill(text)
 end
 
 local function pick_food_request(min_n, max_n)
@@ -470,18 +471,18 @@ local function reward_hub_job(hub_id, field, npc)
     run_condlist(text, npc)
 end
 
+local paid_this_run = {}
+
 function sin_campaign_complete_job(actor, npc, args)
     local hub_id = args and args[1]
     if not hub_id or not db.actor then
         return
     end
-    -- task_manager may deliver the completion callback once. Guard the payout.
-    if load_var and load_var(db.actor, hub_id .. "_sin_paid") then
+    -- One payout per acceptance. Cleared when the job is given again.
+    if paid_this_run[hub_id] then
         return
     end
-    if save_var then
-        save_var(db.actor, hub_id .. "_sin_paid", true)
-    end
+    paid_this_run[hub_id] = true
     reward_hub_job(hub_id, "on_complete", npc)
 end
 
@@ -516,6 +517,7 @@ local function give_hub_task(hub_id, npc)
         return true
     end
     local giver = npc and npc.id and npc:id() or nil
+    paid_this_run[hub_id] = nil
     tm:give_task(hub_id, giver)
     return task_live(hub_id)
 end
@@ -559,9 +561,10 @@ function complete_job(who, first_speaker, second_speaker)
         return
     end
     local before = db.actor and db.actor:money() or 0
-    -- Pay through the same condlist task_manager will run, then mark complete.
-    -- The completion effect ignores a second delivery.
-    sin_campaign_complete_job(db.actor, npc_from_speakers(first_speaker, second_speaker), { hub_id })
+    local npc = npc_from_speakers(first_speaker, second_speaker)
+    -- task_manager runs on_complete. Pay now so the hand-in line can show it.
+    -- The completion effect ignores the later engine delivery of the same run.
+    sin_campaign_complete_job(db.actor, npc, { hub_id })
     local tm = manager()
     tm:set_task_completed(hub_id)
     local after = db.actor and db.actor:money() or before
@@ -678,13 +681,17 @@ function handin_lekobog_job(first_speaker, second_speaker)
 end
 
 function functor_job_title(task_id, field, cond_string)
-    local source = resolved_source(task_id)
-    return source and source_field(source, "title") or "sin_campaign_task_generic_descr"
+    if JOBS[task_id] then
+        return task_id .. "_title"
+    end
+    return "sin_campaign_task_generic_descr"
 end
 
 function functor_job_descr(task_id, field, cond_string)
-    local source = resolved_source(task_id)
-    return source and source_field(source, "descr") or "sin_campaign_task_generic_descr"
+    if JOBS[task_id] then
+        return task_id .. "_descr"
+    end
+    return "sin_campaign_task_generic_descr"
 end
 
 function functor_job_target(task_id, field, cond_string, tsk)

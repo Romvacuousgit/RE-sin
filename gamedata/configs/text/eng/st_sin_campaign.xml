@@ -760,4 +760,88 @@ At the workbench, you can repair weapons and armor with the appropriate repair k
     <text>Our Father has sent me to our brothers at the Hospital. I must meet them and learn how I can serve.</text>
   </string>
 
+  <string id="sin_campaign_stribog_bounty_title">
+    <text>Kill a marked enemy of Sin</text>
+  </string>
+  <string id="sin_campaign_stribog_bounty_descr">
+    <text>Find and kill the marked enemy of Sin, then return to Stribog.</text>
+  </string>
+  <string id="sin_campaign_stribog_camp_title">
+    <text>Clear an enemy camp</text>
+  </string>
+  <string id="sin_campaign_stribog_camp_descr">
+    <text>Clear the marked enemy camp, then return to Stribog.</text>
+  </string>
+  <string id="sin_campaign_stribog_docs_title">
+    <text>Retrieve documents</text>
+  </string>
+  <string id="sin_campaign_stribog_docs_descr">
+    <text>Retrieve the documents from the marked stash and bring them to Stribog.</text>
+  </string>
+  <string id="sin_campaign_kormobog_artifact_title">
+    <text>Find an artifact</text>
+  </string>
+  <string id="sin_campaign_kormobog_artifact_descr">
+    <text>Find the requested artifact and bring it to Kormobog.</text>
+  </string>
+  <string id="sin_campaign_kormobog_bounty_title">
+    <text>Kill a marked target</text>
+  </string>
+  <string id="sin_campaign_kormobog_bounty_descr">
+    <text>Find and kill the marked target, then return to Kormobog.</text>
+  </string>
+  <string id="sin_campaign_kormobog_lair_title">
+    <text>Clear a mutant lair</text>
+  </string>
+  <string id="sin_campaign_kormobog_lair_descr">
+    <text>Clear the marked mutant lair, then return to Kormobog.</text>
+  </string>
+  <string id="sin_campaign_kormobog_trophy_title">
+    <text>Bring a mutant trophy</text>
+  </string>
+  <string id="sin_campaign_kormobog_trophy_descr">
+    <text>Bring the requested mutant trophy to Kormobog.</text>
+  </string>
+  <string id="sin_campaign_kormobog_docs_title">
+    <text>Retrieve encrypted documents</text>
+  </string>
+  <string id="sin_campaign_kormobog_docs_descr">
+    <text>Retrieve the encrypted documents and bring them to Kormobog.</text>
+  </string>
+  <string id="sin_campaign_kormobog_meat_title">
+    <text>Bring mutant meat</text>
+  </string>
+  <string id="sin_campaign_kormobog_meat_descr">
+    <text>Bring the requested mutant meat to Kormobog.</text>
+  </string>
+  <string id="sin_campaign_kormobog_food_title">
+    <text>Bring food and drink</text>
+  </string>
+  <string id="sin_campaign_kormobog_food_descr">
+    <text>Bring the requested food and drink to Kormobog.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_1_title">
+    <text>Basic tools</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_1_descr">
+    <text>Find the basic tools and bring them to Dazhbog.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_2_title">
+    <text>Advanced tools</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_2_descr">
+    <text>Find the advanced tools and bring them to Dazhbog.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_3_title">
+    <text>Expert tools</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_3_descr">
+    <text>Find the expert tools and bring them to Dazhbog.</text>
+  </string>
+  <string id="sin_campaign_lekobog_drugkit_title">
+    <text>Drug-making kit</text>
+  </string>
+  <string id="sin_campaign_lekobog_drugkit_descr">
+    <text>Find a drug-making kit and bring it to Lekobog.</text>
+  </string>
 </string_table>

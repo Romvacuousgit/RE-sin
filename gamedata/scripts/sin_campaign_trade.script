@@ -212,6 +212,12 @@ local function filter_entries(entries, keep_fn)
     return out
 end
 
+local function blank_trade(value)
+    return value == nil or value == ""
+end
+
+-- Blank entries are NO TRADE. A later blank must not erase a priced entry
+-- the primary trader already sells. A primary blank stays blank.
 local function merge_entries(primary, extra)
     local seen = {}
     local out = {}
@@ -224,8 +230,10 @@ local function merge_entries(primary, extra)
         if not index then
             seen[extra[i].key] = #out + 1
             out[#out + 1] = { key = extra[i].key, value = extra[i].value }
-        elseif extra[i].value == nil or extra[i].value == "" then
-            out[index].value = extra[i].value
+        elseif blank_trade(out[index].value) then
+            -- Primary already refused this item. Keep the refusal.
+        elseif blank_trade(extra[i].value) then
+            -- Extra refuses an item the primary prices. Keep the primary price.
         end
     end
     return out
@@ -279,28 +287,48 @@ local function build_dazhbog()
     end
     local lines = {}
     copy_trader_header(sid, lines)
-    local buy = filter_entries(section_lines(sid, "trade_generic_buy"), function(key)
+    local buy = filter_entries(section_lines(sid, "trade_generic_buy"), function(key, value)
+        if blank_trade(value) then
+            return true
+        end
         return is_tobacco(key) or not is_food_drink_or_medical(key)
     end)
-    local sell = filter_entries(section_lines(sid, "trade_generic_sell"), function(key)
-        if is_loner_armor(key) then
+    local sell = filter_entries(section_lines(sid, "trade_generic_sell"), function(key, value)
+        if is_loner_armor(key) and not blank_trade(value) then
             return false
         end
+        if blank_trade(value) then
+            return true
+        end
         return is_tobacco(key) or not is_food_drink_or_medical(key)
     end)
-    local sold_armor = false
+    -- Sin armor uses the sell price of the Loner armor it replaces.
+    local armor_price = nil
     local sid_sell = section_lines(sid, "trade_generic_sell")
     for i = 1, #sid_sell do
-        if is_body_armor(sid_sell[i].key) then
-            sold_armor = true
+        if is_body_armor(sid_sell[i].key) and not blank_trade(sid_sell[i].value) then
+            armor_price = sid_sell[i].value
         end
     end
-    if sold_armor then
-        sell = merge_entries(sell, sin_armor_for_tier(1))
+    if armor_price then
+        local armor = sin_armor_for_tier(1)
+        local priced = {}
+        for i = 1, #armor do
+            priced[#priced + 1] = { key = armor[i].key, value = armor_price }
+        end
+        sell = merge_entries(sell, priced)
     end
     if mech then
-        buy = merge_entries(buy, section_lines(mech, "trade_generic_buy"))
-        sell = merge_entries(sell, section_lines(mech, "trade_generic_sell"))
+        -- Add mechanic items Sidorovich does not already list. Do not import
+        -- the mechanic blacklist: those blank weapon entries would block his guns.
+        local mech_buy = filter_entries(section_lines(mech, "trade_generic_buy"), function(_, value)
+            return not blank_trade(value)
+        end)
+        local mech_sell = filter_entries(section_lines(mech, "trade_generic_sell"), function(_, value)
+            return not blank_trade(value)
+        end)
+        buy = merge_entries(buy, mech_buy)
+        sell = merge_entries(sell, mech_sell)
     end
     append_section(lines, "trade_generic_buy", buy)
     append_section(lines, "trade_generic_sell", sell)
@@ -382,7 +410,11 @@ local function rebuild()
     derived_text.lekobog = build_filtered("items\\trade\\trade_generic_medic.ltx", function()
         return true
     end)
-    derived_text.kormobog = build_filtered("items\\trade\\trade_generic_barman.ltx", function(key)
+    derived_text.kormobog = build_filtered("items\\trade\\trade_generic_barman.ltx", function(key, value)
+        -- Keep the barman's explicit no-trade blanks, and otherwise only food and drink.
+        if blank_trade(value) then
+            return true
+        end
         return is_food_or_drink(key)
     end)
     derived.dazhbog = make_ini(derived_text.dazhbog)
@@ -404,6 +436,11 @@ end
 
 local function kind_for_npc(npc)
     if not npc or not npc.profile_name then
+        return nil
+    end
+    -- profile_name is only valid on InventoryOwner objects.
+    local owner = (npc.is_stalker and npc:is_stalker()) or (npc.is_trader and npc:is_trader())
+    if not owner then
         return nil
     end
     local profile = npc:profile_name()
@@ -503,11 +540,8 @@ local function apply_derived(npc, kind, restock)
             npc:buy_supplies(ini, section)
         end
     end
-    filter_npc_stock(npc, kind)
-    if axr_trade_manager and axr_trade_manager.trader_on_restock then
-        -- GAMMA hook, if the installed scripts expose it. Hub filenames keep
-        -- the Sidorovich / medic / barman classification in the stub names.
-    end
+    -- Do not strip inventory here. buy_supplies already uses the derived list,
+    -- and deleting items would remove the NPC's own gear and goods the player sold.
 end
 
 local function install_adapter()
@@ -569,7 +603,8 @@ local function npc_by_profile(profile)
     for npc_id, _ in pairs(db.storage) do
         if type(npc_id) == "number" then
             local npc = level.object_by_id and level.object_by_id(npc_id) or nil
-            if npc and npc.profile_name and npc:profile_name() == profile then
+            local owner = npc and ((npc.is_stalker and npc:is_stalker()) or (npc.is_trader and npc:is_trader()))
+            if owner and npc.profile_name and npc:profile_name() == profile then
                 return npc
             end
         end

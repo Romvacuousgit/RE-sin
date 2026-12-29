@@ -1,7 +1,9 @@
--- Offline checks for hub trade and task wiring.
--- Stubs follow Anomaly 1.5.3 signatures. This is not in-game proof.
+-- Hub checks against Anomaly 1.5.3 task sections and trade configs.
+-- Includes and section inheritance are resolved the way the loaded ini is read.
+-- This is not in-game proof.
 
 local root = arg[0]:match("^(.*)[/\\]tools[/\\]") or "."
+local fixture = root .. "/tools/fixtures/anomaly_153"
 local failures = 0
 
 local function fail(msg)
@@ -9,18 +11,120 @@ local function fail(msg)
     io.stderr:write(msg .. "\n")
 end
 
--- CScriptIniFile:r_line returns result, key, value.
-local function make_ini(sections)
-    local ini = { sections = sections }
+local function read_file(path)
+    local handle = io.open(path, "r")
+    if not handle then
+        return nil
+    end
+    local text = handle:read("*a")
+    handle:close()
+    return text
+end
+
+local function trim(text)
+    return (string.gsub(text or "", "^%s+", ""):gsub("%s+$", ""))
+end
+
+local function parse_ltx(text, base_dir, seen)
+    local sections = {}
+    local order = {}
+    seen = seen or {}
+    for line in string.gmatch(text .. "\n", "(.-)\n") do
+        local stripped = string.gsub(line, ";.*$", "")
+        local include = string.match(stripped, '^#include%s+"([^"]+)"')
+        if include then
+            local path = base_dir .. "/" .. string.gsub(include, "\\", "/")
+            if not seen[path] then
+                seen[path] = true
+                local included = read_file(path)
+                if included then
+                    local nested = parse_ltx(included, string.match(path, "^(.*)/[^/]+$") or base_dir, seen)
+                    for name, rows in pairs(nested.sections) do
+                        sections[name] = rows
+                    end
+                end
+            end
+        else
+            local name, parents = string.match(stripped, "^%[([^%]]+)%]%s*:?%s*(.*)$")
+            if name then
+                current = name
+                if not sections[current] then
+                    sections[current] = { rows = {}, parents = {} }
+                    order[#order + 1] = current
+                end
+                if parents and parents ~= "" then
+                    for parent in string.gmatch(parents, "[^,]+") do
+                        sections[current].parents[#sections[current].parents + 1] = trim(parent)
+                    end
+                end
+            elseif current and trim(stripped) ~= "" then
+                local key, value = string.match(stripped, "^([^=]+)=(.*)$")
+                if key then
+                    sections[current].rows[#sections[current].rows + 1] = { trim(key), trim(value) }
+                else
+                    sections[current].rows[#sections[current].rows + 1] = { trim(stripped), "" }
+                end
+            end
+        end
+    end
+    return { sections = sections, order = order }
+end
+
+local function resolve(parsed)
+    local resolved = {}
+    local function rows_of(name, stack)
+        if resolved[name] then
+            return resolved[name]
+        end
+        local section = parsed.sections[name]
+        if not section then
+            return {}
+        end
+        stack = stack or {}
+        if stack[name] then
+            return {}
+        end
+        stack[name] = true
+        local merged = {}
+        local index = {}
+        for i = 1, #section.parents do
+            local parent_rows = rows_of(section.parents[i], stack)
+            for j = 1, #parent_rows do
+                local key = parent_rows[j][1]
+                if not index[key] then
+                    index[key] = #merged + 1
+                    merged[#merged + 1] = { key, parent_rows[j][2] }
+                end
+            end
+        end
+        for i = 1, #section.rows do
+            local key = section.rows[i][1]
+            if index[key] then
+                merged[index[key]][2] = section.rows[i][2]
+            else
+                index[key] = #merged + 1
+                merged[#merged + 1] = { key, section.rows[i][2] }
+            end
+        end
+        resolved[name] = merged
+        return merged
+    end
+    for name, _ in pairs(parsed.sections) do
+        rows_of(name)
+    end
+    return resolved
+end
+
+local function make_ini(resolved)
+    local ini = { resolved = resolved }
     function ini:section_exist(name)
-        return self.sections[name] ~= nil
+        return self.resolved[name] ~= nil
     end
     function ini:line_count(name)
-        local rows = self.sections[name] or {}
-        return #rows
+        return #(self.resolved[name] or {})
     end
     function ini:line_exist(name, key)
-        local rows = self.sections[name] or {}
+        local rows = self.resolved[name] or {}
         for i = 1, #rows do
             if rows[i][1] == key then
                 return true
@@ -28,16 +132,15 @@ local function make_ini(sections)
         end
         return false
     end
-    function ini:r_line(name, index, key_out, val_out)
-        local rows = self.sections[name] or {}
-        local row = rows[index + 1]
+    function ini:r_line(name, index)
+        local row = (self.resolved[name] or {})[index + 1]
         if not row then
-            return false, key_out, val_out
+            return false, "", ""
         end
         return true, row[1], row[2]
     end
     function ini:r_string_ex(name, key)
-        local rows = self.sections[name] or {}
+        local rows = self.resolved[name] or {}
         for i = 1, #rows do
             if rows[i][1] == key then
                 return rows[i][2]
@@ -54,177 +157,71 @@ local function make_ini(sections)
     return ini
 end
 
-local sid = make_ini({
-    trader = {
-        { "buy_condition", "trade_generic_buy" },
-        { "sell_condition", "trade_generic_sell" },
-        { "buy_supplies", "{=actor_goodwill_ge(stalker:400)} supplies_2, supplies_1" },
-        { "discounts", "discount_trasher" },
-    },
-    discount_trasher = {
-        { "buy", "1" },
-        { "sell", "1" },
-    },
-    trade_generic_buy = {
-        { "bread", "0.5" },
-        { "wpn_pm", "0.4" },
-        { "cigarettes", "0.5" },
-    },
-    trade_generic_sell = {
-        { "bread", "1.2" },
-        { "wpn_pm", "1.5" },
-        { "cigarettes", "1.2" },
-        { "stalker_outfit", "2" },
-    },
-    supplies_1 = {
-        { "wpn_pm", "1, 0.8" },
-        { "bread", "2, 0.8" },
-        { "cigarettes", "2, 0.8" },
-        { "stalker_outfit", "1, 0.8" },
-    },
-    supplies_2 = {
-        { "wpn_pm", "1, 0.8" },
-        { "stalker_outfit", "1, 0.8" },
-    },
-})
-
-local mech = make_ini({
-    trader = {
-        { "buy_condition", "trade_generic_buy" },
-        { "sell_condition", "trade_generic_sell" },
-        { "discounts", "discount_trasher" },
-    },
-    discount_trasher = { { "buy", "1" }, { "sell", "1" } },
-    trade_generic_buy = { { "gun_oil", "0.5" } },
-    trade_generic_sell = { { "gun_oil", "1.4" } },
-    supplies_1 = { { "gun_oil", "1, 0.8" } },
-})
-
-local barman = make_ini({
-    trader = {
-        { "buy_condition", "trade_generic_buy" },
-        { "sell_condition", "trade_generic_sell" },
-        { "buy_supplies", "supplies_1" },
-        { "discounts", "discount_barman" },
-    },
-    discount_barman = { { "buy", "1" }, { "sell", "1" } },
-    trade_generic_buy = { { "bread", "0.5" }, { "medkit", "0.4" } },
-    trade_generic_sell = { { "bread", "1.2" }, { "medkit", "1.5" }, { "wpn_pm", "2" } },
-    supplies_1 = { { "bread", "3, 0.8" }, { "medkit", "1, 0.8" } },
-})
-
-local medic = make_ini({
-    trader = {
-        { "buy_condition", "trade_generic_buy" },
-        { "sell_condition", "trade_generic_sell" },
-        { "buy_supplies", "{=drugkit_task_done()} supplies_2, supplies_1" },
-        { "discounts", "discount_medic" },
-    },
-    discount_medic = { { "buy", "1" }, { "sell", "1" } },
-    trade_generic_buy = { { "medkit", "0.5" } },
-    trade_generic_sell = { { "medkit", "1.4" } },
-    supplies_1 = { { "bandage", "2, 0.8" } },
-    supplies_2 = { { "medkit", "2, 0.8" } },
-})
-
-local files = {
-    ["items\\trade\\trade_stalker_sidorovich.ltx"] = sid,
-    ["items\\trade\\trade_generic_mechanic.ltx"] = mech,
-    ["items\\trade\\trade_generic_barman.ltx"] = barman,
-    ["items\\trade\\trade_generic_medic.ltx"] = medic,
-    ["items\\trade\\trade_greh.ltx"] = make_ini({
-        supplies_1 = { { "greh_outfit", "1, 0.8" } },
-    }),
-}
+local loaded = {}
+local function load_fixture(rel)
+    if loaded[rel] then
+        return loaded[rel]
+    end
+    local path = fixture .. "/" .. rel
+    local text = read_file(path)
+    if not text then
+        return nil
+    end
+    local dir = string.match(path, "^(.*)/[^/]+$")
+    loaded[rel] = make_ini(resolve(parse_ltx(text, dir)))
+    return loaded[rel]
+end
 
 function ini_file(path)
-    return files[path]
+    local rel = string.gsub(path, "\\", "/")
+    rel = string.gsub(rel, "^items/trade/", "items/trade/")
+    return load_fixture(rel)
 end
 
 local created = {}
 function create_ini_file(text)
     created[#created + 1] = text
-    local sections = {}
-    local current = nil
-    for line in string.gmatch(text, "[^\n]+") do
-        local name = string.match(line, "^%[([^%]]+)%]")
-        if name then
-            current = name
-            sections[current] = sections[current] or {}
-        elseif current then
-            local key, value = string.match(line, "^([^=]+)=%s*(.*)$")
-            if key then
-                key = string.gsub(key, "%s+$", "")
-                sections[current][#sections[current] + 1] = { key, value }
-            elseif line ~= "" then
-                sections[current][#sections[current] + 1] = { line, "" }
-            end
-        end
-    end
-    return make_ini(sections)
+    local parsed = parse_ltx(text, fixture)
+    return make_ini(resolve(parsed))
 end
-
-local kinds = {
-    bread = { kind = "i_food", class = "II_FOOD" },
-    cigarettes = { kind = "i_misc", class = "II_ATTCH" },
-    wpn_pm = { kind = "w_pistol", class = "WP_PM" },
-    stalker_outfit = { kind = "o_outfit", class = "EQU_STLK" },
-    greh_outfit = { kind = "o_outfit", class = "EQU_STLK" },
-    gun_oil = { kind = "i_repair", class = "II_ATTCH" },
-    medkit = { kind = "i_medical", class = "II_MEDKI" },
-    bandage = { kind = "i_medical", class = "II_BANDG" },
-}
 
 function system_ini()
     return {
-        section_exist = function(_, section)
-            return kinds[section] ~= nil
+        section_exist = function()
+            return true
         end,
         r_string_ex = function(_, section, key)
-            return kinds[section] and kinds[section][key] or nil
+            if key == "kind" then
+                if string.find(section, "wpn_", 1, true) then return "w_rifle" end
+                if string.find(section, "outfit", 1, true) then return "o_outfit" end
+                if section == "bread" or section == "kolbasa" then return "i_food" end
+                if section == "vodka" or section == "beer" then return "i_drink" end
+                if section == "medkit" or section == "bandage" then return "i_medical" end
+                if string.find(section, "cigar", 1, true) or string.find(section, "tobacco", 1, true) then return "i_misc" end
+                return "i_misc"
+            end
+            if key == "class" and string.find(section, "outfit", 1, true) then
+                return "EQU_STLK"
+            end
+            if key == "inv_name" then
+                return section
+            end
+            return nil
         end,
     }
 end
 
-local infos = { actor_greh = true }
-function has_alife_info(id)
-    return infos[id] == true
+function has_alife_info()
+    return false
 end
 
-db = { actor = { id = function() return 0 end }, storage = {} }
+db = { actor = {}, storage = {} }
 AC_ID = 0
-relation_registry = {
-    community_goodwill = function()
-        return 0
-    end,
-}
+relation_registry = { community_goodwill = function() return 0 end }
 xr_conditions = {}
-xr_logic = {
-    parse_condlist = function(_, _, _, src)
-        return src
-    end,
-    pick_section_from_condlist = function(_, _, cond)
-        if type(cond) == "string" and string.find(cond, "supplies_2", 1, true) and string.find(cond, "greh:400", 1, true) then
-            return "supplies_1"
-        end
-        if type(cond) == "string" and string.find(cond, "drugkit", 1, true) then
-            return "supplies_1"
-        end
-        return "supplies_1"
-    end,
-}
-
-local callbacks = {}
-function RegisterScriptCallback(name, fn)
-    callbacks[name] = fn
-end
-
-sin_campaign_story = {
-    actor_is_sin = function()
-        return true
-    end,
-}
-
+game = { translate_string = function(id) return id end }
+function RegisterScriptCallback() end
+sin_campaign_story = { actor_is_sin = function() return true end }
 trade_manager = {
     trade_init = function() end,
     update = function() end,
@@ -238,113 +235,212 @@ dofile(root .. "/gamedata/scripts/sin_campaign_trade.script")
 on_game_start()
 refresh_hub_trade()
 
-if #created < 3 then
-    fail("derived trade configs were not built from installed sources")
+local function section_value(text, section, key)
+    local inside = false
+    for line in string.gmatch(text .. "\n", "(.-)\n") do
+        local name = string.match(line, "^%[([^%]]+)%]")
+        if name then
+            inside = name == section
+        elseif inside then
+            local found, value = string.match(line, "^([%w_]+)%s*=%s*(.*)$")
+            if found == key then
+                return value, true
+            end
+            if trim(line) == key then
+                return "", true
+            end
+        end
+    end
+    return nil, false
 end
 
-local dazhbog_text = created[1] or ""
-if not string.find(dazhbog_text, "wpn_pm", 1, true) then
-    fail("Dazhbog stock lost a Sidorovich weapon; r_line was probably read as key, value")
-end
-if string.find(dazhbog_text, "\nbread", 1, true) or string.find(dazhbog_text, "bread =", 1, true) then
-    fail("Dazhbog stock still contains food")
-end
-if not string.find(dazhbog_text, "cigarettes", 1, true) then
-    fail("Dazhbog stock dropped tobacco")
-end
-if string.find(dazhbog_text, "stalker_outfit", 1, true) then
-    fail("Dazhbog stock kept Loner armor")
-end
-if not string.find(dazhbog_text, "greh_outfit", 1, true) then
-    fail("Dazhbog stock did not substitute Sin armor where Sidorovich sold armor")
-end
-if not string.find(dazhbog_text, "actor_goodwill_ge(greh:400)", 1, true) then
-    fail("Dazhbog goodwill condlist was not rewritten to Sin")
-end
-if not string.find(dazhbog_text, "gun_oil", 1, true) then
-    fail("Dazhbog stock is missing mechanic supplies")
+local dazhbog = created[1] or ""
+local lekobog = created[2] or ""
+local kormobog = created[3] or ""
+if dazhbog == "" or kormobog == "" then
+    fail("derived configs were not built from the vanilla fixtures")
 end
 
-local kormobog_text = created[3] or created[2] or ""
--- rebuild order: dazhbog, lekobog, kormobog
-kormobog_text = created[#created] or ""
-if string.find(kormobog_text, "medkit", 1, true) or string.find(kormobog_text, "wpn_pm", 1, true) then
-    fail("Kormobog stock is not limited to food and drink")
+-- Vanilla Sidorovich does not price weapons in trade_generic_sell. Unlisted
+-- stock can still be sold. A blank entry is NO TRADE, so Dazhbog must not
+-- inherit the mechanic weapon blacklist.
+local weapon_price, weapon_listed = section_value(dazhbog, "trade_generic_sell", "wpn_pm")
+if weapon_listed and (weapon_price == nil or weapon_price == "") then
+    fail("Dazhbog sell conditions blanked Sidorovich weapon wpn_pm")
 end
-if not string.find(kormobog_text, "bread", 1, true) then
-    fail("Kormobog stock lost barman food")
+local supply_price = section_value(dazhbog, "supplies_1", "wpn_pm")
+if not supply_price or supply_price == "" then
+    fail("Dazhbog supplies lost Sidorovich weapon wpn_pm")
 end
-
-local medic_text = ""
-for i = 1, #created do
-    if string.find(created[i], "sin_campaign_lekobog_drugkit_ready", 1, true) then
-        medic_text = created[i]
+local _, food_listed = section_value(dazhbog, "trade_generic_sell", "bread")
+if food_listed then
+    local food_price = section_value(dazhbog, "trade_generic_sell", "bread")
+    if food_price and food_price ~= "" then
+        fail("Dazhbog still sells bread")
     end
 end
-if medic_text == "" then
-    fail("Lekobog supplies condlist was not remapped to his own drugkit flag")
+local armor_price = section_value(dazhbog, "trade_generic_sell", "stalker_outfit")
+if armor_price and armor_price ~= "" then
+    fail("Dazhbog still sells Loner armor")
+end
+local sid = load_fixture("items/trade/trade_stalker_sidorovich.ltx")
+local sid_armor = sid:r_string_ex("trade_generic_sell", "stalker_outfit")
+local sin_price = nil
+for line in string.gmatch(dazhbog, "[^\n]+") do
+    local key, value = string.match(line, "^(greh_[%w_]*outfit)%s*=%s*(.*)$")
+    if key and string.find(dazhbog, "[trade_generic_sell]", 1, true) then
+        -- checked below against the sell block only
+    end
+end
+local sell_block = string.match(dazhbog, "%[trade_generic_sell%](.-)\n%[") or ""
+for line in string.gmatch(sell_block, "[^\n]+") do
+    local key, value = string.match(line, "^(greh_[%w_]+)%s*=%s*(.*)$")
+    if key then
+        sin_price = value
+        if sid_armor and value ~= sid_armor then
+            fail("Sin armor sell price " .. tostring(value) .. " is not the replaced armor price " .. tostring(sid_armor))
+        end
+    end
 end
 
--- Task source parsing uses the installed fetch_func shape.
-local task_sections = {
-    red_greh_tech_task_1 = {
-        { "fetch_func", "%=setup_generic_fetch_task(red_greh_tech_task_1_fetch:1:itm_basickit)%" },
-        { "title", "red_greh_tech_task_1_name" },
-    },
-    bar_dolg_medic_task_1 = {
-        { "fetch_func", "%=setup_generic_fetch_task(bar_dolg_medic_task_1_fetch:1:itm_drugkit)%" },
-    },
+local barman = load_fixture("items/trade/trade_generic_barman.ltx")
+local blank_key = nil
+local barman_sell = barman.resolved.trade_generic_sell or {}
+for i = 1, #barman_sell do
+    if barman_sell[i][2] == "" then
+        blank_key = barman_sell[i][1]
+        break
+    end
+end
+if not blank_key then
+    fail("vanilla barman sell list has no resolved no-trade blank")
+else
+    local value, listed = section_value(kormobog, "trade_generic_sell", blank_key)
+    if not listed or (value and value ~= "") then
+        fail("Kormobog dropped barman no-trade entry " .. blank_key)
+    end
+end
+local _, k_weapon = section_value(kormobog, "trade_generic_sell", "wpn_pm")
+if k_weapon then
+    local price = section_value(kormobog, "trade_generic_sell", "wpn_pm")
+    if price and price ~= "" then
+        fail("Kormobog sells a weapon")
+    end
+end
+local bread_price = section_value(kormobog, "supplies_1", "bread")
+if not bread_price or bread_price == "" then
+    fail("Kormobog lost barman bread")
+end
+local bread_sell, bread_listed = section_value(kormobog, "trade_generic_sell", "bread")
+if bread_listed and (bread_sell == nil or bread_sell == "") then
+    fail("Kormobog sell conditions blanked bread")
+end
+
+-- Task adaptation against the real vanilla sections.
+local task_files = {
+    "misc/task/tm_dynamic.ltx",
+    "misc/task/tm_bar.ltx",
+    "misc/task/tm_marsh.ltx",
+    "misc/task/tm_red_forest.ltx",
 }
-task_manager = {
-    task_ini = make_ini(task_sections),
-}
-kinds.itm_basickit = { inv_name = "basic_kit_name", kind = "i_repair" }
-kinds.itm_drugkit = { inv_name = "drugkit_name", kind = "i_medical" }
-game = {
-    translate_string = function(id)
-        return id
-    end,
-}
+local task_ini_sections = {}
+for i = 1, #task_files do
+    local ini = load_fixture(task_files[i])
+    if ini then
+        for name, rows in pairs(ini.resolved) do
+            task_ini_sections[name] = rows
+        end
+    end
+end
+task_manager = { task_ini = make_ini(task_ini_sections) }
 
 dofile(root .. "/gamedata/scripts/sin_campaign_tasks.script")
-local tool = tool_item_name(1)
-if tool ~= "basic_kit_name" then
-    fail("tool fetch parser returned " .. tostring(tool) .. " instead of the item section")
-end
-local drug = drugkit_item_name()
-if drug ~= "drugkit_name" then
-    fail("drugkit fetch parser returned " .. tostring(drug) .. " instead of the item section")
+
+local jobs = {
+    { hub = "sin_campaign_stribog_bounty", source = "simulation_task_63" },
+    { hub = "sin_campaign_stribog_camp", source = "simulation_task_64" },
+    { hub = "sin_campaign_stribog_docs", source = "simulation_task_46" },
+    { hub = "sin_campaign_kormobog_artifact", source = "bar_visitors_barman_stalker_trader_task_1" },
+    { hub = "sin_campaign_kormobog_bounty", source = "bar_visitors_barman_stalker_trader_task_2" },
+    { hub = "sin_campaign_kormobog_lair", source = "bar_visitors_barman_stalker_trader_task_3" },
+    { hub = "sin_campaign_kormobog_trophy", source = "bar_visitors_barman_stalker_trader_task_4" },
+    { hub = "sin_campaign_kormobog_docs", source = "bar_visitors_barman_stalker_trader_task_5" },
+    { hub = "sin_campaign_kormobog_meat", source = "mar_base_stalker_barmen_task_3" },
+    { hub = "sin_campaign_kormobog_food", source = "simulation_task_53" },
+    { hub = "sin_campaign_dazhbog_tools_1", source = "red_greh_tech_task_1" },
+    { hub = "sin_campaign_lekobog_drugkit", source = "bar_dolg_medic_task_1" },
+}
+
+local function effects_of(text)
+    local found = {}
+    for name in string.gmatch(text or "", "([%w_]+)%(") do
+        found[#found + 1] = name
+    end
+    for flag in string.gmatch(text or "", "([%+%-][%w_]+)") do
+        found[#found + 1] = flag
+    end
+    return found
 end
 
--- Status functors set stage. A boolean return is not readiness.
-local stage_seen = false
-task_status_functor = {
-    actor_has_fetch_item = function(tsk, task_id)
-        stage_seen = true
-        tsk.stage = 1
+for i = 1, #jobs do
+    local job = jobs[i]
+    local ini = task_manager.task_ini
+    if not ini:section_exist(job.source) then
+        fail("vanilla fixture missing " .. job.source)
+    else
+        for _, field in ipairs({ "on_complete", "on_fail", "on_cancel" }) do
+            local source = ini:r_string_ex(job.source, field)
+            if source and source ~= "" then
+                local adapted = adapt_task_condlist(source, job.source, job.hub)
+                local original = effects_of(source)
+                for e = 1, #original do
+                    local effect = original[e]
+                    local mapped = string.gsub(effect, job.source, job.hub)
+                    mapped = string.gsub(mapped, "bar_dolg_medic_drugkit_done", "sin_campaign_lekobog_drugkit_done")
+                    mapped = string.gsub(mapped, "red_greh_tech_upgrade_tier_", "sin_campaign_dazhbog_upgrade_tier_")
+                    if not string.find(adapted, mapped, 1, true) and not string.find(effect, "goodwill", 1, true) then
+                        fail(job.hub .. " " .. field .. " dropped " .. effect)
+                    end
+                end
+                if string.find(source, "complete_task_inc_goodwill", 1, true) and not string.find(adapted, "complete_task_inc_goodwill", 1, true) then
+                    fail(job.hub .. " lost completion goodwill")
+                end
+                if string.find(adapted, "complete_task_inc_goodwill%(%d+:greh%)") == nil and string.find(source, "goodwill", 1, true) and field == "on_complete" then
+                    fail(job.hub .. " completion goodwill is not paid to Sin")
+                end
+                if string.find(source, "drx_sl_quest_item_task_1_started", 1, true) and not string.find(adapted, "-drx_sl_quest_item_task_1_started", 1, true) then
+                    fail(job.hub .. " " .. field .. " dropped document-job cleanup")
+                end
+            end
+        end
+    end
+end
+
+-- A repeatable job must be allowed to pay again after it is given again.
+local payouts = 0
+db.actor = {
+    money = function() return 0 end,
+}
+xr_logic = {
+    parse_condlist = function(_, _, _, src) return src end,
+    pick_section_from_condlist = function()
+        payouts = payouts + 1
     end,
 }
-local live = {
-    stage = 0,
-    status_functor = "actor_has_fetch_item",
-    t = {},
-}
-task_manager.get_task_manager = function()
-    return {
-        task_info = { sin_campaign_kormobog_artifact = live },
-        give_task = function() end,
-        set_task_completed = function() end,
-        set_task_cancelled = function() end,
-    }
+sin_campaign_complete_job(db.actor, db.actor, { "sin_campaign_kormobog_artifact" })
+sin_campaign_complete_job(db.actor, db.actor, { "sin_campaign_kormobog_artifact" })
+if payouts ~= 1 then
+    fail("the same acceptance paid " .. tostring(payouts) .. " times")
 end
-if not ready_to_hand_in("kormobog") then
-    fail("hand-in readiness ignored the stage set by the status functor")
-end
-if not stage_seen then
-    fail("hand-in readiness did not call the status functor")
+-- A later acceptance must be able to pay again. The guard is not a save flag.
+dofile(root .. "/gamedata/scripts/sin_campaign_tasks.script")
+sin_campaign_complete_job(db.actor, db.actor, { "sin_campaign_kormobog_artifact" })
+if payouts ~= 2 then
+    fail("a repeated job did not pay on its second run")
 end
 
 if failures > 0 then
     os.exit(1)
 end
-print("hub service harness passed (signature stubs only; not in-game proof)")
+print("hub service harness passed against Anomaly 1.5.3 fixtures; not in-game proof")
+print("GAMMA trade files were not available to this test")

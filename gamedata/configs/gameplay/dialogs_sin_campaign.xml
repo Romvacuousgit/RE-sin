@@ -209,6 +209,7 @@
       </phrase>
       <phrase id="7">
         <text>sin_campaign_flow_139</text>
+        <action>sin_campaign_dialogue.decline_stribog_job</action>
       </phrase>
       <phrase id="8">
         <text>sin_campaign_flow_238</text>
@@ -522,11 +523,10 @@
     </phrase_list>
   </dialog>
   <dialog id="sin_campaign_lekobog_greet">
-    <precondition>sin_campaign_dialogue.actor_ready</precondition>
+    <precondition>sin_campaign_dialogue.can_lekobog_later</precondition>
     <phrase_list>
       <phrase id="0">
         <text>sin_campaign_flow_104</text>
-        <action>sin_campaign_dialogue.meet_lekobog</action>
       </phrase>
     </phrase_list>
   </dialog>
@@ -688,11 +688,10 @@
     </phrase_list>
   </dialog>
   <dialog id="sin_campaign_kormobog_greet">
-    <precondition>sin_campaign_dialogue.actor_ready</precondition>
+    <precondition>sin_campaign_dialogue.can_kormobog_later</precondition>
     <phrase_list>
       <phrase id="0">
         <text>sin_campaign_flow_99</text>
-        <action>sin_campaign_dialogue.meet_kormobog</action>
       </phrase>
     </phrase_list>
   </dialog>
@@ -785,6 +784,7 @@
       </phrase>
       <phrase id="4">
         <text>sin_campaign_flow_139</text>
+        <action>sin_campaign_dialogue.decline_kormobog_job</action>
       </phrase>
       <phrase id="5">
         <text>sin_campaign_flow_190</text>

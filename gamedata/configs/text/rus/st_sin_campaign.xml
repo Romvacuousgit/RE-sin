@@ -760,4 +760,88 @@
     <text>Наш Отец послал меня к нашим братьям в Госпиталь. Я должен встретить их и узнать, как я могу служить.</text>
   </string>
 
+  <string id="sin_campaign_stribog_bounty_title">
+    <text>Убить отмеченного врага Греха</text>
+  </string>
+  <string id="sin_campaign_stribog_bounty_descr">
+    <text>Найдите и убейте отмеченного врага Греха, затем вернитесь к Стрибогу.</text>
+  </string>
+  <string id="sin_campaign_stribog_camp_title">
+    <text>Зачистить вражеский лагерь</text>
+  </string>
+  <string id="sin_campaign_stribog_camp_descr">
+    <text>Зачистите отмеченный вражеский лагерь и вернитесь к Стрибогу.</text>
+  </string>
+  <string id="sin_campaign_stribog_docs_title">
+    <text>Добыть документы</text>
+  </string>
+  <string id="sin_campaign_stribog_docs_descr">
+    <text>Добудьте документы из отмеченного тайника и принесите их Стрибогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_artifact_title">
+    <text>Найти артефакт</text>
+  </string>
+  <string id="sin_campaign_kormobog_artifact_descr">
+    <text>Найдите нужный артефакт и принесите его Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_bounty_title">
+    <text>Убить отмеченную цель</text>
+  </string>
+  <string id="sin_campaign_kormobog_bounty_descr">
+    <text>Найдите и убейте отмеченную цель, затем вернитесь к Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_lair_title">
+    <text>Зачистить логово мутантов</text>
+  </string>
+  <string id="sin_campaign_kormobog_lair_descr">
+    <text>Зачистите отмеченное логово мутантов и вернитесь к Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_trophy_title">
+    <text>Принести трофей мутанта</text>
+  </string>
+  <string id="sin_campaign_kormobog_trophy_descr">
+    <text>Принесите нужный трофей мутанта Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_docs_title">
+    <text>Добыть зашифрованные документы</text>
+  </string>
+  <string id="sin_campaign_kormobog_docs_descr">
+    <text>Добудьте зашифрованные документы и принесите их Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_meat_title">
+    <text>Принести мясо мутанта</text>
+  </string>
+  <string id="sin_campaign_kormobog_meat_descr">
+    <text>Принесите нужное мясо мутанта Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_food_title">
+    <text>Принести еду и питьё</text>
+  </string>
+  <string id="sin_campaign_kormobog_food_descr">
+    <text>Принесите нужную еду и питьё Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_1_title">
+    <text>Базовые инструменты</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_1_descr">
+    <text>Найдите базовые инструменты и принесите их Дажбогу.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_2_title">
+    <text>Продвинутые инструменты</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_2_descr">
+    <text>Найдите продвинутые инструменты и принесите их Дажбогу.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_3_title">
+    <text>Экспертные инструменты</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_3_descr">
+    <text>Найдите экспертные инструменты и принесите их Дажбогу.</text>
+  </string>
+  <string id="sin_campaign_lekobog_drugkit_title">
+    <text>Набор для изготовления препаратов</text>
+  </string>
+  <string id="sin_campaign_lekobog_drugkit_descr">
+    <text>Найдите набор для изготовления препаратов и принесите его Лекобогу.</text>
+  </string>
 </string_table>
