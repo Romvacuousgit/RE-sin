@@ -74,6 +74,40 @@ local function shield_done()
     return has_info("sin_campaign_shield_granted")
 end
 
+local chern_held_dialog = nil
+
+function chern_dialog_wanted(dialog_id)
+    if dialog_id == "sin_campaign_chernobog_greet_ready" then
+        return can_chern_greet_ready()
+    end
+    if dialog_id == "sin_campaign_chernobog_greet_done" then
+        return can_chern_greet_done()
+    end
+    if dialog_id == "sin_campaign_chernobog_greet_shield" then
+        return can_chern_greet_shield()
+    end
+    if dialog_id == "sin_campaign_chernobog_greet_service" then
+        return can_chern_greet_service()
+    end
+    return dialog_id == "sin_campaign_chernobog_greet_open"
+end
+
+local function current_chern_dialog()
+    if can_chern_greet_ready() then
+        return "sin_campaign_chernobog_greet_ready"
+    end
+    if can_chern_greet_done() then
+        return "sin_campaign_chernobog_greet_done"
+    end
+    if can_chern_greet_shield() then
+        return "sin_campaign_chernobog_greet_shield"
+    end
+    if can_chern_greet_service() then
+        return "sin_campaign_chernobog_greet_service"
+    end
+    return "sin_campaign_chernobog_greet_open"
+end
+
 function chern_greet_text(first_speaker, second_speaker)
     if can_chern_greet_ready() then
         return translated("sin_campaign_flow_15")
@@ -799,6 +833,22 @@ function repay_debt(first_speaker, second_speaker)
     end
 end
 
+local function register_chern_dialog()
+    if not xr_conditions then
+        return
+    end
+    xr_conditions.sin_campaign_chern_dialog = function(actor, npc, p)
+        local want = p and p[1]
+        local talking = npc and npc.is_talking and npc:is_talking()
+        if talking and chern_held_dialog then
+            return chern_held_dialog == want
+        end
+        chern_held_dialog = current_chern_dialog()
+        return chern_held_dialog == want
+    end
+end
+
 function on_game_start()
+    register_chern_dialog()
     -- Dialog functions are invoked by the engine from XML.
 end

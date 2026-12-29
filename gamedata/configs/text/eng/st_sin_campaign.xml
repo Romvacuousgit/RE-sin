@@ -779,10 +779,10 @@ At the workbench, you can repair weapons and armor with the appropriate repair k
     <text>Retrieve the documents from the marked stash and bring them to Stribog.</text>
   </string>
   <string id="sin_campaign_kormobog_artifact_title">
-    <text>Find an artifact</text>
+    <text>Find an artifact: %s</text>
   </string>
   <string id="sin_campaign_kormobog_artifact_descr">
-    <text>Find the requested artifact and bring it to Kormobog.</text>
+    <text>Find the requested artifact and bring it to Kormobog: %s.</text>
   </string>
   <string id="sin_campaign_kormobog_bounty_title">
     <text>Kill a marked target</text>
@@ -797,10 +797,10 @@ At the workbench, you can repair weapons and armor with the appropriate repair k
     <text>Clear the marked mutant lair, then return to Kormobog.</text>
   </string>
   <string id="sin_campaign_kormobog_trophy_title">
-    <text>Bring a mutant trophy</text>
+    <text>Bring a mutant trophy: %s</text>
   </string>
   <string id="sin_campaign_kormobog_trophy_descr">
-    <text>Bring the requested mutant trophy to Kormobog.</text>
+    <text>Bring the requested mutant trophy to Kormobog: %s.</text>
   </string>
   <string id="sin_campaign_kormobog_docs_title">
     <text>Retrieve encrypted documents</text>
@@ -809,39 +809,39 @@ At the workbench, you can repair weapons and armor with the appropriate repair k
     <text>Retrieve the encrypted documents and bring them to Kormobog.</text>
   </string>
   <string id="sin_campaign_kormobog_meat_title">
-    <text>Bring mutant meat</text>
+    <text>Bring mutant meat: %s</text>
   </string>
   <string id="sin_campaign_kormobog_meat_descr">
-    <text>Bring the requested mutant meat to Kormobog.</text>
+    <text>Bring the requested mutant meat to Kormobog: %s.</text>
   </string>
   <string id="sin_campaign_kormobog_food_title">
-    <text>Bring food and drink</text>
+    <text>Bring food and drink: %s</text>
   </string>
   <string id="sin_campaign_kormobog_food_descr">
-    <text>Bring the requested food and drink to Kormobog.</text>
+    <text>Bring the requested food and drink to Kormobog: %s.</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_1_title">
-    <text>Basic tools</text>
+    <text>Basic tools: %s</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_1_descr">
-    <text>Find the basic tools and bring them to Dazhbog.</text>
+    <text>Find the basic tools and bring them to Dazhbog: %s.</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_2_title">
-    <text>Advanced tools</text>
+    <text>Advanced tools: %s</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_2_descr">
-    <text>Find the advanced tools and bring them to Dazhbog.</text>
+    <text>Find the advanced tools and bring them to Dazhbog: %s.</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_3_title">
-    <text>Expert tools</text>
+    <text>Expert tools: %s</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_3_descr">
-    <text>Find the expert tools and bring them to Dazhbog.</text>
+    <text>Find the expert tools and bring them to Dazhbog: %s.</text>
   </string>
   <string id="sin_campaign_lekobog_drugkit_title">
-    <text>Drug-making kit</text>
+    <text>Drug-making kit: %s</text>
   </string>
   <string id="sin_campaign_lekobog_drugkit_descr">
-    <text>Find a drug-making kit and bring it to Lekobog.</text>
+    <text>Find a drug-making kit and bring it to Lekobog: %s.</text>
   </string>
 </string_table>

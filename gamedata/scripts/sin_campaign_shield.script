@@ -197,8 +197,8 @@ local function actor_on_before_hit(s_hit, bone_id, flags)
     if not actor_is_sin() or not shield.granted then
         return
     end
-    -- A broken or still-recharging shield blocks nothing until it is full again.
-    if shield.broken or shield.charge < 1 then
+    -- A broken or empty shield blocks nothing. A partial charge still blocks.
+    if shield.broken or shield.charge <= 0 then
         return
     end
     if not on_belt() then

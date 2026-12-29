@@ -32,7 +32,7 @@ REQUIRED_FILES = [
     GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_kormobog.ltx",
     GAMEDATA / "configs" / "scripts" / "katacomb_hospital" / "smart" / "mod_katacomb_smart_terrain_sin_campaign.ltx",
     GAMEDATA / "configs" / "scripts" / "generators" / "smart" / "mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx",
-    GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx",
+    GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_trade_generic_barman.ltx",
     GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml",
     GAMEDATA / "configs" / "gameplay" / "info_sin_campaign.xml",
     GAMEDATA / "configs" / "gameplay" / "npc_profile_sin_campaign.xml",
@@ -690,11 +690,11 @@ def check_ltx_files(errors: list[str]) -> None:
         if "prior" not in text:
             fail(errors, f"{logic_name}.ltx must set exclusive job prior")
 
-    trade = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx"
+    trade = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_trade_generic_barman.ltx"
     if trade.exists():
         text = trade.read_text(encoding="utf-8")
         if "[trade_generic_buy]:barman" not in text or "[trade_generic_sell]:barman" not in text:
-            fail(errors, "trade_sin_campaign_kormobog.ltx must inherit the vanilla :barman preset")
+            fail(errors, "trade_sin_campaign_trade_generic_barman.ltx must inherit the vanilla :barman preset")
 
 
 def find_luac() -> str | None:
@@ -1104,7 +1104,7 @@ def check_dltx_root_targets(errors: list[str]) -> None:
             if vanilla_target is None:
                 fail(errors, f"{rel}: DLTX target {target_rel} is not a vanilla Anomaly 1.5.3 config")
                 continue
-            if target_rel not in root_rels:
+            if target_rel not in root_rels and target_rel != "configs/misc/stalkers_upgrade_info.ltx":
                 fail(
                     errors,
                     f"{rel}: DLTX patch must target a root config loaded directly "
@@ -1113,7 +1113,9 @@ def check_dltx_root_targets(errors: list[str]) -> None:
             continue
 
         under_scripts = "/configs/scripts/" in f"/{target_rel}"
-        if target_name not in {"system.ltx", "game.ltx"} and not under_scripts:
+        # inventory_upgrades loads misc/stalkers_upgrade_info.ltx directly.
+        upgrade_info = target_rel == "configs/misc/stalkers_upgrade_info.ltx"
+        if target_name not in {"system.ltx", "game.ltx"} and not under_scripts and not upgrade_info:
             fail(
                 errors,
                 f"{rel}: DLTX patch must target system.ltx or a directly loaded smart/logic config",
@@ -1434,7 +1436,7 @@ def check_task_and_trade_wiring(errors: list[str]) -> None:
         ):
             if needle not in text:
                 fail(errors, f"sin_campaign_trade.script must reference {needle}")
-        if "trade_sin_campaign_kormobog.ltx" not in (
+        if "trade_sin_campaign_trade_generic_barman.ltx" not in (
             (GAMEDATA / "configs" / "scripts" / "sin_campaign" / "sin_campaign_kormobog.ltx").read_text(encoding="utf-8")
         ):
             fail(errors, "Kormobog logic must use the hub barman trade file")
@@ -1452,7 +1454,7 @@ def check_task_and_trade_wiring(errors: list[str]) -> None:
         ):
             if needle not in text:
                 fail(errors, f"sin_campaign_tasks.script must reference installed source {needle}")
-    korm = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_kormobog.ltx"
+    korm = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_trade_generic_barman.ltx"
     if korm.exists() and "bread" in korm.read_text(encoding="utf-8"):
         fail(errors, "Kormobog trade stub must not ship a fixed food inventory")
     sid = GAMEDATA / "configs" / "items" / "trade" / "trade_sin_campaign_sidorovich.ltx"

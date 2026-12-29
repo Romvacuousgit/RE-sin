@@ -22,7 +22,7 @@ local HUB = {
     },
     kormobog = {
         profile = "sin_campaign_kormobog",
-        cfg = "items\\trade\\trade_sin_campaign_kormobog.ltx",
+        cfg = "items\\trade\\trade_sin_campaign_trade_generic_barman.ltx",
         source = "items\\trade\\trade_generic_barman.ltx",
         kind = "barman",
     },
@@ -111,7 +111,34 @@ local TOBACCO = {
     tobacco = true,
 }
 
+local preset_sets = nil
+
+local function load_preset_sets()
+    if preset_sets then
+        return preset_sets
+    end
+    preset_sets = { food = {}, drinks = {}, drugs = {}, cigs = {} }
+    local ini = load_ini("items\\trade\\presets\\trade_presets.ltx")
+    if not ini then
+        return preset_sets
+    end
+    for name, _ in pairs(preset_sets) do
+        local rows = section_lines(ini, name)
+        for i = 1, #rows do
+            preset_sets[name][rows[i].key] = true
+        end
+    end
+    return preset_sets
+end
+
 local function is_tobacco(section)
+    if section == "marijuana" or section == "joint" then
+        return false
+    end
+    local presets = load_preset_sets()
+    if presets.cigs[section] then
+        return true
+    end
     if TOBACCO[section] then
         return true
     end
@@ -124,26 +151,35 @@ local function is_tobacco(section)
     return false
 end
 
+local function is_food_or_drink(section)
+    if is_tobacco(section) or section == "marijuana" or section == "joint" then
+        return false
+    end
+    local presets = load_preset_sets()
+    if presets.food[section] or presets.drinks[section] then
+        return true
+    end
+    local kind = item_kind(section)
+    return kind == "i_food" or kind == "i_drink" or kind == "i_mutant_cooked" or kind == "i_mutant_raw"
+end
+
+function is_food_or_drink_item(section)
+    return is_food_or_drink(section)
+end
+
 local function is_food_drink_or_medical(section)
     if is_tobacco(section) then
         return false
     end
-    local kind = item_kind(section)
-    if kind == "i_food" or kind == "i_drink" or kind == "i_mutant_food" then
+    if is_food_or_drink(section) then
         return true
     end
-    if kind == "i_medical" or kind == "i_drug" then
+    local presets = load_preset_sets()
+    if presets.drugs[section] or section == "marijuana" or section == "joint" then
         return true
     end
-    return false
-end
-
-local function is_food_or_drink(section)
-    if is_tobacco(section) then
-        return false
-    end
     local kind = item_kind(section)
-    return kind == "i_food" or kind == "i_drink" or kind == "i_mutant_food"
+    return kind == "i_medical" or kind == "i_drug"
 end
 
 local function is_body_armor(section)
@@ -287,21 +323,22 @@ local function build_dazhbog()
     end
     local lines = {}
     copy_trader_header(sid, lines)
-    local buy = filter_entries(section_lines(sid, "trade_generic_buy"), function(key, value)
-        if blank_trade(value) then
-            return true
+    local function block_excluded(entries, block_armor)
+        local out = {}
+        for i = 1, #entries do
+            local key = entries[i].key
+            local value = entries[i].value
+            local blocked = is_food_drink_or_medical(key) or (block_armor and is_loner_armor(key))
+            if blocked and not blank_trade(value) then
+                out[#out + 1] = { key = key, value = "" }
+            else
+                out[#out + 1] = { key = key, value = value }
+            end
         end
-        return is_tobacco(key) or not is_food_drink_or_medical(key)
-    end)
-    local sell = filter_entries(section_lines(sid, "trade_generic_sell"), function(key, value)
-        if is_loner_armor(key) and not blank_trade(value) then
-            return false
-        end
-        if blank_trade(value) then
-            return true
-        end
-        return is_tobacco(key) or not is_food_drink_or_medical(key)
-    end)
+        return out
+    end
+    local buy = block_excluded(section_lines(sid, "trade_generic_buy"), false)
+    local sell = block_excluded(section_lines(sid, "trade_generic_sell"), true)
     -- Sin armor uses the sell price of the Loner armor it replaces.
     local armor_price = nil
     local sid_sell = section_lines(sid, "trade_generic_sell")
@@ -402,7 +439,55 @@ local function register_cond()
         xr_conditions.sin_campaign_lekobog_drugkit_ready = function()
             return sin_campaign_lekobog_drugkit_ready()
         end
+        xr_conditions.sin_campaign_supply_tier = function(actor, npc, p)
+            local want = p and tonumber(p[1])
+            local kind = kind_for_npc(npc)
+            local ini = kind and hub_config(kind) or nil
+            if not want or not ini or not db.actor then
+                return want == 1
+            end
+            local supplies = ini:r_string_ex("trader", "buy_supplies")
+            local picked = "supplies_1"
+            if supplies and xr_logic then
+                local condlist = xr_logic.parse_condlist(npc, "trader", "buy_supplies", supplies)
+                picked = xr_logic.pick_section_from_condlist(db.actor, npc, condlist) or picked
+            end
+            return picked == ("supplies_" .. tostring(want))
+        end
     end
+end
+
+local function build_kormobog()
+    local source = load_ini("items\\trade\\trade_generic_barman.ltx")
+    if not source then
+        return nil
+    end
+    local lines = {}
+    copy_trader_header(source, lines)
+    -- Keep the barman's buy prices, including artifacts and mutant parts.
+    append_section(lines, "trade_generic_buy", section_lines(source, "trade_generic_buy"))
+    local sell = {}
+    local sold = section_lines(source, "trade_generic_sell")
+    for i = 1, #sold do
+        local key = sold[i].key
+        local value = sold[i].value
+        if blank_trade(value) or is_food_or_drink(key) then
+            sell[#sell + 1] = { key = key, value = value }
+        else
+            -- Absent entries sell at the default price. Blank means no trade.
+            sell[#sell + 1] = { key = key, value = "" }
+        end
+    end
+    append_section(lines, "trade_generic_sell", sell)
+    for tier = 1, 8 do
+        local section = "supplies_" .. tier
+        if source:section_exist(section) then
+            append_section(lines, section, filter_entries(section_lines(source, section), function(key)
+                return is_food_or_drink(key)
+            end))
+        end
+    end
+    return table.concat(lines, "\n")
 end
 
 local function rebuild()
@@ -410,13 +495,7 @@ local function rebuild()
     derived_text.lekobog = build_filtered("items\\trade\\trade_generic_medic.ltx", function()
         return true
     end)
-    derived_text.kormobog = build_filtered("items\\trade\\trade_generic_barman.ltx", function(key, value)
-        -- Keep the barman's explicit no-trade blanks, and otherwise only food and drink.
-        if blank_trade(value) then
-            return true
-        end
-        return is_food_or_drink(key)
-    end)
+    derived_text.kormobog = build_kormobog()
     derived.dazhbog = make_ini(derived_text.dazhbog)
     derived.lekobog = make_ini(derived_text.lekobog)
     derived.kormobog = make_ini(derived_text.kormobog)
@@ -515,12 +594,15 @@ local function filter_npc_stock(npc, kind)
     end
 end
 
+local blank_excluded_offers
+
 local function apply_derived(npc, kind, restock)
     local ini = hub_config(kind)
     if not npc or not ini then
         return
     end
-    if trade_manager and trade_manager.setup_buy_sell_conditions and npc.id then
+    local profile = trade_manager and trade_manager.get_trade_profile and npc.id and trade_manager.get_trade_profile(npc:id()) or nil
+    if profile and trade_manager.setup_buy_sell_conditions then
         trade_manager.setup_buy_sell_conditions(npc, npc:id(), ini)
     else
         npc:buy_condition(ini, "trade_generic_buy")
@@ -540,8 +622,58 @@ local function apply_derived(npc, kind, restock)
             npc:buy_supplies(ini, section)
         end
     end
-    -- Do not strip inventory here. buy_supplies already uses the derived list,
-    -- and deleting items would remove the NPC's own gear and goods the player sold.
+    -- Injected or leftover excluded stock stays in inventory, but a blank
+    -- sell entry keeps it from being offered. Gear and player-sold goods stay.
+    blank_excluded_offers(npc, kind)
+end
+
+blank_excluded_offers = function(npc, kind)
+    if not npc or not npc.iterate_inventory or not npc.sell_condition then
+        return
+    end
+    local ini = hub_config(kind)
+    if not ini then
+        return
+    end
+    local extra = {}
+    npc:iterate_inventory(function(_, item)
+        local section = item:section()
+        if section and not keep_stock(kind, section) then
+            local listed = ini:line_exist("trade_generic_sell", section)
+            local value = listed and ini:r_string_ex("trade_generic_sell", section) or nil
+            if not listed or (value and value ~= "") then
+                extra[section] = true
+            end
+        end
+    end, npc)
+    local any = false
+    for _, _ in pairs(extra) do
+        any = true
+    end
+    if not any then
+        return
+    end
+    local text = derived_text[kind] or ""
+    for section, _ in pairs(extra) do
+        text = text .. "\n" .. section
+    end
+    -- Rebuild from the derived text, then blank the excluded sections in sell.
+    local rebuilt = derived_text[kind] or ""
+    local sell_at = string.find(rebuilt, "[trade_generic_sell]", 1, true)
+    if not sell_at then
+        return
+    end
+    local insert = ""
+    for section, _ in pairs(extra) do
+        insert = insert .. section .. "\n"
+    end
+    local next_section = string.find(rebuilt, "\n[", sell_at + 1, true) or (#rebuilt + 1)
+    rebuilt = string.sub(rebuilt, 1, next_section - 1) .. "\n" .. insert .. string.sub(rebuilt, next_section)
+    local fresh = make_ini(rebuilt)
+    if fresh then
+        derived[kind] = fresh
+        npc:sell_condition(fresh, "trade_generic_sell")
+    end
 end
 
 local function install_adapter()

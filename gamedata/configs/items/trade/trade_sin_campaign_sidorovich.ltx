@@ -7,7 +7,7 @@
 [trader]
 buy_condition                            = trade_generic_buy
 sell_condition                           = trade_generic_sell
-buy_supplies                             = supplies_1
+buy_supplies                             = {=sin_campaign_supply_tier(5)} supplies_5, {=sin_campaign_supply_tier(4)} supplies_4, {=sin_campaign_supply_tier(3)} supplies_3, {=sin_campaign_supply_tier(2)} supplies_2, supplies_1
 buy_item_condition_factor                = 0.50
 buy_item_exponent                        = 2.25
 sell_item_exponent                       = 0.75
@@ -16,3 +16,7 @@ discounts                                = discount_trasher
 [trade_generic_buy]
 [trade_generic_sell]
 [supplies_1]
+[supplies_2]
+[supplies_3]
+[supplies_4]
+[supplies_5]

@@ -159,7 +159,7 @@ gamedata/
     scripts/sin_campaign/*.ltx                  Exclusive job logic
     scripts/katacomb_hospital/smart/mod_katacomb_smart_terrain_sin_campaign.ltx
     scripts/generators/smart/mod_gen_undeground_smart_mlr_giant_sin_campaign.ltx
-    items/trade/trade_sin_campaign_kormobog.ltx
+    items/trade/trade_sin_campaign_trade_generic_barman.ltx
     misc/squad_descr/squad_descr_sin_campaign.ltx
     misc/task/tm_sin_campaign.ltx               Act 1 storyline tasks
     gameplay/dialogs_sin_campaign.xml

@@ -291,7 +291,12 @@ function preview_job(who, first_speaker, second_speaker)
     local text = describe_source(pending[who])
     local fetch = db.actor and load_var and load_var(db.actor, pending[who] .. "_fetch") or nil
     if fetch then
-        text = text .. " (" .. item_name(fetch) .. ")"
+        local count = load_var and load_var(db.actor, pending[who] .. "_fetch_count") or 1
+        local label = item_name(fetch)
+        if tonumber(count) and tonumber(count) > 1 then
+            label = label .. " x" .. tostring(count)
+        end
+        text = text .. " (" .. label .. ")"
     end
     return text
 end
@@ -376,15 +381,28 @@ local function adapt_goodwill(text)
         seen[kind] = true
         return effect .. "(" .. amount .. ":greh)"
     end
+    -- Drop the condlist marker with a duplicate effect, otherwise a bare "=" remains.
     text = string.gsub(text, "complete_task_inc_goodwill%((%d+):[%w_]+%)", function(amount)
+        if seen.complete_task_inc_goodwill then
+            return ""
+        end
         return rewrite("complete_task_inc_goodwill", amount)
     end)
     text = string.gsub(text, "inc_goodwill_by_tasker%((%d+):[%w_]+%)", function(amount)
+        if seen.complete_task_inc_goodwill then
+            return ""
+        end
         return rewrite("complete_task_inc_goodwill", amount)
     end)
     text = string.gsub(text, "fail_task_dec_goodwill%((%d+):[%w_]+%)", function(amount)
+        if seen.fail_task_dec_goodwill then
+            return ""
+        end
         return rewrite("fail_task_dec_goodwill", amount)
     end)
+    -- A removed duplicate leaves its "=" behind. Drop those empty markers.
+    text = string.gsub(text, "=%s*=", "=")
+    text = string.gsub(text, "=%s*%%", "%%")
     text = string.gsub(text, "%s%s+", " ")
     return text
 end
@@ -405,9 +423,15 @@ local function pick_food_request(min_n, max_n)
                 for i = 0, count - 1 do
                     local result, key = ini:r_line(section, i, "", "")
                     if result and key and key ~= "" and system_ini and system_ini():section_exist(key) then
-                        local kind = system_ini():r_string_ex(key, "kind")
-                        if kind == "i_food" or kind == "i_drink" then
-                            items[#items + 1] = key
+                        if sin_campaign_trade and sin_campaign_trade.is_food_or_drink_item then
+                            if sin_campaign_trade.is_food_or_drink_item(key) then
+                                items[#items + 1] = key
+                            end
+                        else
+                            local kind = system_ini():r_string_ex(key, "kind")
+                            if kind == "i_food" or kind == "i_drink" or kind == "i_mutant_cooked" or kind == "i_mutant_raw" then
+                                items[#items + 1] = key
+                            end
                         end
                     end
                 end
@@ -435,14 +459,23 @@ setup_hub_job = function(hub_id, npc)
     setup = adapt_ids(setup, source, hub_id)
     if string.find(setup, "setup_bounty_task", 1, true) then
         local factions = sin_enemy_factions()
-        local args = hub_id .. ":false:false"
+        -- p[2] scan mode and p[3] range come from the installed source.
+        local _, range = string.match(setup, "setup_bounty_task%([^:]+:([%w_]+):([%w_]+)")
+        -- Scan the explicit Sin-enemy list. Keep the source range flag.
+        local args = hub_id .. ":false:" .. (range or "false")
         for i = 1, #factions do
             args = args .. ":" .. factions[i]
         end
         run_condlist("%=setup_bounty_task(" .. args .. ")%", npc)
         return
     end
-    if spec.food or string.find(setup, "setup_fetch_task%([^:]+:supplies:", 1) then
+    local fetch_list = string.match(setup, "setup_fetch_task%([^:]+:([%w_]+):")
+    if spec.food and fetch_list and fetch_list ~= "supplies" then
+        -- GAMMA food tasks already use a food-only list. Keep that setup.
+        run_condlist(setup, npc)
+        return
+    end
+    if spec.food or fetch_list == "supplies" then
         local _, min_n, max_n = string.match(setup, "setup_fetch_task%([^:]+:([%w_]+):(%d+):(%d+)%)")
         local item, count = pick_food_request(min_n, max_n)
         if item and xr_effects and xr_effects.setup_generic_fetch_task then
@@ -519,6 +552,18 @@ local function give_hub_task(hub_id, npc)
     local giver = npc and npc.id and npc:id() or nil
     paid_this_run[hub_id] = nil
     tm:give_task(hub_id, giver)
+    local tsk = tm.task_info and tm.task_info[hub_id] or nil
+    local source = resolved_source(hub_id)
+    if tsk and source then
+        local timeout = source_field(source, "repeat_timeout")
+        local prior = source_field(source, "prior")
+        if timeout then
+            tsk.repeat_timeout = tonumber(timeout) or tsk.repeat_timeout
+        end
+        if prior then
+            tsk.prior = tonumber(prior) or tsk.prior
+        end
+    end
     return task_live(hub_id)
 end
 

@@ -107,7 +107,7 @@ ammo_12x76_zhekan = 2 \n
 [spawn] \n
 medkit = 2 \n
     </supplies>
-    <start_dialog>sin_campaign_lekobog_greet_first</start_dialog>
+    <start_dialog>sin_campaign_lekobog_greet</start_dialog>
     <actor_dialog>sin_campaign_lekobog_trade</actor_dialog>
     <actor_dialog>sin_campaign_lekobog_treat</actor_dialog>
     <actor_dialog>sin_campaign_lekobog_work</actor_dialog>
@@ -136,7 +136,7 @@ bread = 4 \n
 kolbasa = 3 \n
 conserva = 3 \n
     </supplies>
-    <start_dialog>sin_campaign_kormobog_greet_first</start_dialog>
+    <start_dialog>sin_campaign_kormobog_greet</start_dialog>
     <actor_dialog>sin_campaign_kormobog_trade</actor_dialog>
     <actor_dialog>sin_campaign_kormobog_info</actor_dialog>
     <actor_dialog>sin_campaign_kormobog_routes</actor_dialog>
