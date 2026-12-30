@@ -128,7 +128,7 @@ medkit = 2 \n
     <snd_config>characters_voice\human\greh_1\</snd_config>
     <rank>3200</rank>
     <reputation>-400</reputation>
-    <money min="10000" max="20000" infinitive="1"/>
+    <money min="10000" max="20000" infinitive="1"></money>
     <visual>actors\stalker_greh\stalker_greh_0c_1</visual>
     <supplies>
 [spawn] \n

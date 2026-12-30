@@ -241,7 +241,7 @@ local function describe_source(hub_id)
     return rewrite_text(translated(about))
 end
 
-local function choose_source(who)
+function choose_source(who)
     local pool = {}
     local ids = who == "stribog" and STRIBOG_IDS or KORMOBOG_IDS
     for i = 1, #ids do

@@ -1388,6 +1388,102 @@ def check_dxml_and_containment(errors: list[str]) -> None:
                     fail(errors, f"sin_campaign_story.script: {banned} in actor_on_update is forbidden")
 
 
+KNOWN_REPLY_GROUPS = (
+    frozenset({
+        "sin_campaign_dialogue.stribog_job_available",
+        "sin_campaign_dialogue.stribog_job_unavailable",
+    }),
+    frozenset({
+        "sin_campaign_dialogue.dazhbog_offer_basic",
+        "sin_campaign_dialogue.dazhbog_offer_advanced",
+        "sin_campaign_dialogue.dazhbog_offer_expert",
+        "sin_campaign_dialogue.dazhbog_no_work",
+    }),
+    frozenset({
+        "sin_campaign_dialogue.repair_not_ready",
+        "sin_campaign_dialogue.repair_ready",
+    }),
+    frozenset({
+        "dialogs.is_actor_not_healthy",
+        "dialogs.is_actor_healthy",
+    }),
+    frozenset({
+        "sin_campaign_dialogue.kormobog_no_debt",
+        "sin_campaign_dialogue.kormobog_has_debt",
+    }),
+    frozenset({
+        "sin_campaign_dialogue.kormobog_job_available",
+        "sin_campaign_dialogue.kormobog_job_unavailable",
+    }),
+    frozenset({
+        "sin_campaign_dialogue.kormobog_can_lend",
+        "sin_campaign_dialogue.kormobog_cannot_lend",
+    }),
+)
+
+
+def start_dialog_ids() -> set[str]:
+    path = GAMEDATA / "configs" / "gameplay" / "character_desc_sin_campaign.xml"
+    if not path.exists():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    return set(re.findall(r"<start_dialog>([^<]+)</start_dialog>", text))
+
+
+def check_npc_reply_sets(root: ET.Element, errors: list[str]) -> None:
+    """NPC reply sets must not mix fallbacks, and known pairs must cover every state."""
+    starts = start_dialog_ids()
+    for dialog in root.findall("dialog"):
+        dialog_id = dialog.get("id") or ""
+        phrases = dialog.find("phrase_list")
+        if phrases is None:
+            continue
+        by_id = {node.get("id"): node for node in phrases.findall("phrase")}
+        # start_dialog phrase 0 is the NPC. actor_dialog phrase 0 is the actor.
+        speaker = {"0": "npc" if dialog_id in starts else "actor"}
+        queue = ["0"]
+        seen = set()
+        while queue:
+            pid = queue.pop(0)
+            if pid in seen or pid not in by_id:
+                continue
+            seen.add(pid)
+            phrase = by_id[pid]
+            nexts = [node.text for node in phrase.findall("next") if node.text]
+            reply_speaker = "actor" if speaker.get(pid) == "npc" else "npc"
+            if reply_speaker == "npc" and len(nexts) > 1:
+                preds = []
+                unconditional = []
+                for nxt in nexts:
+                    target = by_id.get(nxt)
+                    if target is None:
+                        continue
+                    found = [node.text for node in target.findall("precondition") if node.text]
+                    if not found:
+                        unconditional.append(nxt)
+                    else:
+                        preds.extend(found)
+                if unconditional and preds:
+                    fail(
+                        errors,
+                        f"{dialog_id} phrase {pid}: NPC replies mix conditioned and unconditional phrases {', '.join(unconditional)}",
+                    )
+                pred_set = frozenset(preds)
+                for group in KNOWN_REPLY_GROUPS:
+                    if pred_set & group:
+                        if pred_set != group or len(preds) != len(group) or unconditional:
+                            fail(
+                                errors,
+                                f"{dialog_id} phrase {pid}: NPC replies are not a mutually exclusive exhaustive set for {', '.join(sorted(group))}",
+                            )
+                        break
+                if not unconditional and not preds:
+                    fail(errors, f"{dialog_id} phrase {pid}: NPC reply set has no valid reply")
+            for nxt in nexts:
+                speaker.setdefault(nxt, reply_speaker)
+                queue.append(nxt)
+
+
 def check_dialog_structure(errors: list[str]) -> None:
     path = GAMEDATA / "configs" / "gameplay" / "dialogs_sin_campaign.xml"
     if not path.exists():
@@ -1429,19 +1525,7 @@ def check_dialog_structure(errors: list[str]) -> None:
             for nxt in nexts:
                 if nxt not in ids:
                     fail(errors, f"{dialog_id} phrase {phrase.get('id')}: next {nxt} does not exist")
-            conditioned = [node for node in phrase.findall("next")]
-            if len(conditioned) > 1:
-                # A branch with several next phrases needs at least one unconditional fallback
-                # or every next phrase must itself be reachable. Require one next whose
-                # target phrase has no precondition, so the engine is never left with none.
-                fallback = False
-                by_id = {node.get("id"): node for node in phrase_nodes}
-                for nxt in nexts:
-                    target = by_id.get(nxt)
-                    if target is not None and target.find("precondition") is None:
-                        fallback = True
-                if not fallback:
-                    fail(errors, f"{dialog_id} phrase {phrase.get('id')}: branched phrase has no unconditional fallback")
+    check_npc_reply_sets(root, errors)
     for dialog_id in sorted(required - found):
         fail(errors, f"dialogs_sin_campaign.xml missing {dialog_id}")
 

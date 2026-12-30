@@ -184,7 +184,6 @@
         <text>sin_campaign_flow_22</text>
         <next>4</next>
         <next>5</next>
-        <next>9</next>
       </phrase>
       <phrase id="3">
         <text>sin_campaign_flow_139</text>
@@ -197,9 +196,6 @@
       </phrase>
       <phrase id="5">
         <precondition>sin_campaign_dialogue.stribog_job_unavailable</precondition>
-        <text>sin_campaign_flow_236</text>
-      </phrase>
-      <phrase id="9">
         <text>sin_campaign_flow_236</text>
       </phrase>
       <phrase id="6">
@@ -327,10 +323,6 @@
         <next>2</next>
         <next>3</next>
         <next>4</next>
-        <next>9</next>
-      </phrase>
-      <phrase id="9">
-        <text>sin_campaign_flow_273</text>
       </phrase>
       <phrase id="1">
         <precondition>sin_campaign_dialogue.dazhbog_offer_basic</precondition>
@@ -455,7 +447,6 @@
         <text>sin_campaign_flow_291</text>
         <next>1</next>
         <next>2</next>
-        <next>3</next>
       </phrase>
       <phrase id="1">
         <precondition>sin_campaign_dialogue.repair_not_ready</precondition>
@@ -465,9 +456,6 @@
         <precondition>sin_campaign_dialogue.repair_ready</precondition>
         <text>sin_campaign_flow_293</text>
         <action>sin_campaign_dialogue.return_repaired_items</action>
-      </phrase>
-      <phrase id="3">
-        <text>sin_campaign_flow_292</text>
       </phrase>
     </phrase_list>
   </dialog>
@@ -551,7 +539,6 @@
         <text>sin_campaign_flow_204</text>
         <next>1</next>
         <next>2</next>
-        <next>11</next>
       </phrase>
       <phrase id="1">
         <precondition>dialogs.is_actor_not_healthy</precondition>
@@ -601,10 +588,6 @@
       </phrase>
       <phrase id="10">
         <text>sin_campaign_flow_212</text>
-      </phrase>
-      <phrase id="11">
-        <text>sin_campaign_flow_211</text>
-        <next>10</next>
       </phrase>
     </phrase_list>
   </dialog>
@@ -704,10 +687,6 @@
         <text>sin_campaign_flow_141</text>
         <next>1</next>
         <next>2</next>
-        <next>3</next>
-      </phrase>
-      <phrase id="3">
-        <text>sin_campaign_flow_181</text>
       </phrase>
       <phrase id="1">
         <precondition>sin_campaign_dialogue.kormobog_no_debt</precondition>
@@ -764,10 +743,6 @@
         <text>sin_campaign_flow_151</text>
         <next>1</next>
         <next>2</next>
-        <next>6</next>
-      </phrase>
-      <phrase id="6">
-        <text>sin_campaign_flow_189</text>
       </phrase>
       <phrase id="1">
         <precondition>sin_campaign_dialogue.kormobog_job_available</precondition>
@@ -838,10 +813,6 @@
         <text>sin_campaign_flow_158</text>
         <next>1</next>
         <next>2</next>
-        <next>10</next>
-      </phrase>
-      <phrase id="10">
-        <text>sin_campaign_flow_170</text>
       </phrase>
       <phrase id="1">
         <precondition>sin_campaign_dialogue.kormobog_can_lend</precondition>

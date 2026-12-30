@@ -315,11 +315,10 @@ def build_dialogs(flow: dict) -> str:
         dialog("sin_campaign_stribog_serve", [
             phrase("0", sid("20"), nxt=["1"]),
             phrase("1", sid("232"), nxt=["2", "3"]),
-            phrase("2", sid("22"), nxt=["4", "5", "9"]),
+            phrase("2", sid("22"), nxt=["4", "5"]),
             phrase("3", sid("139")),
             phrase("4", script="sin_campaign_dialogue.stribog_offer_text", pre=["sin_campaign_dialogue.stribog_job_available"], nxt=["6", "7"]),
             phrase("5", sid("236"), pre=["sin_campaign_dialogue.stribog_job_unavailable"]),
-            phrase("9", sid("236")),
             phrase("6", sid("237"), action=["sin_campaign_dialogue.accept_stribog_job"], nxt=["8"]),
             phrase("7", sid("139")),
             phrase("8", sid("238")),
@@ -357,8 +356,7 @@ def build_dialogs(flow: dict) -> str:
             phrase("2", sid("55")),
         ], ["sin_campaign_dialogue.can_dazhbog_hub"]),
         dialog("sin_campaign_dazhbog_work", [
-            phrase("0", sid("56"), nxt=["1", "2", "3", "4", "9"]),
-            phrase("9", sid("273")),
+            phrase("0", sid("56"), nxt=["1", "2", "3", "4"]),
             phrase("1", script="sin_campaign_dialogue.dazhbog_tool_offer", pre=["sin_campaign_dialogue.dazhbog_offer_basic"], nxt=["5", "8"]),
             phrase("2", script="sin_campaign_dialogue.dazhbog_tool_offer", pre=["sin_campaign_dialogue.dazhbog_offer_advanced"], nxt=["6", "8"]),
             phrase("3", script="sin_campaign_dialogue.dazhbog_tool_offer", pre=["sin_campaign_dialogue.dazhbog_offer_expert"], nxt=["7", "8"]),
@@ -393,10 +391,9 @@ def build_dialogs(flow: dict) -> str:
             phrase("1", sid("316"), action=["sin_campaign_dialogue.handin_dazhbog_tools"]),
         ], ["sin_campaign_dialogue.can_handin_expert"]),
         dialog("sin_campaign_dazhbog_repair_collect", [
-            phrase("0", sid("291"), nxt=["1", "2", "3"]),
+            phrase("0", sid("291"), nxt=["1", "2"]),
             phrase("1", sid("292"), pre=["sin_campaign_dialogue.repair_not_ready"]),
             phrase("2", sid("293"), pre=["sin_campaign_dialogue.repair_ready"], action=["sin_campaign_dialogue.return_repaired_items"]),
-            phrase("3", sid("292")),
         ], ["sin_campaign_dialogue.can_dazhbog_repair_collect"]),
         dialog("sin_campaign_dazhbog_pda", [
             phrase("0", sid("294"), nxt=["1"]),
@@ -420,7 +417,7 @@ def build_dialogs(flow: dict) -> str:
             phrase("1", script="sin_campaign_dialogue.lekobog_trade_text", action=["sin_campaign_dialogue.open_lekobog_trade"]),
         ], ["sin_campaign_dialogue.can_lekobog_hub"]),
         dialog("sin_campaign_lekobog_treat", [
-            phrase("0", sid("204"), nxt=["1", "2", "11"]),
+            phrase("0", sid("204"), nxt=["1", "2"]),
             phrase("1", script="sin_campaign_dialogue.lekobog_treat_offer", pre=["dialogs.is_actor_not_healthy"], nxt=["3", "4", "5", "6"]),
             phrase("2", script="sin_campaign_dialogue.lekobog_healthy_text", pre=["dialogs.is_actor_healthy"]),
             phrase("3", script="sin_campaign_dialogue.lekobog_wound_choice", pre=["dialogs.is_actor_injured"], action=["dialogs.heal_actor_injury", "medic_effects.medic_anim"], nxt=["7"]),
@@ -431,7 +428,6 @@ def build_dialogs(flow: dict) -> str:
             phrase("8", sid("208")),
             phrase("9", sid("210")),
             phrase("10", sid("212")),
-            phrase("11", sid("211"), nxt=["10"]),
         ], ["sin_campaign_dialogue.can_lekobog_hub"]),
         dialog("sin_campaign_lekobog_work", [
             phrase("0", sid("220"), nxt=["1"]),
@@ -460,8 +456,7 @@ def build_dialogs(flow: dict) -> str:
         ], ["sin_campaign_dialogue.can_kormobog_first"]),
         dialog("sin_campaign_kormobog_greet", [phrase("0", sid("99"))], ["sin_campaign_dialogue.can_kormobog_later"]),
         dialog("sin_campaign_kormobog_trade", [
-            phrase("0", sid("141"), nxt=["1", "2", "3"]),
-            phrase("3", sid("181")),
+            phrase("0", sid("141"), nxt=["1", "2"]),
             phrase("1", script="sin_campaign_dialogue.kormobog_trade_text", pre=["sin_campaign_dialogue.kormobog_no_debt"], action=["sin_campaign_dialogue.open_kormobog_trade"]),
             phrase("2", sid("181"), pre=["sin_campaign_dialogue.kormobog_has_debt"]),
         ], ["sin_campaign_dialogue.can_kormobog_hub"]),
@@ -477,8 +472,7 @@ def build_dialogs(flow: dict) -> str:
             phrase("4", script="sin_campaign_dialogue.pda_sale_text"),
         ], ["sin_campaign_dialogue.can_kormobog_pda"]),
         dialog("sin_campaign_kormobog_task", [
-            phrase("0", sid("151"), nxt=["1", "2", "6"]),
-            phrase("6", sid("189")),
+            phrase("0", sid("151"), nxt=["1", "2"]),
             phrase("1", script="sin_campaign_dialogue.kormobog_offer_text", pre=["sin_campaign_dialogue.kormobog_job_available"], nxt=["3", "4"]),
             phrase("2", sid("189"), pre=["sin_campaign_dialogue.kormobog_job_unavailable"]),
             phrase("3", sid("152"), action=["sin_campaign_dialogue.accept_kormobog_job"], nxt=["5"]),
@@ -497,8 +491,7 @@ def build_dialogs(flow: dict) -> str:
             phrase("3", sid("157")),
         ], ["sin_campaign_dialogue.can_kormobog_cancel"]),
         dialog("sin_campaign_kormobog_loan", [
-            phrase("0", sid("158"), nxt=["1", "2", "10"]),
-            phrase("10", sid("170")),
+            phrase("0", sid("158"), nxt=["1", "2"]),
             phrase("1", sid("171"), pre=["sin_campaign_dialogue.kormobog_can_lend"], nxt=["3", "4", "5", "6", "7"]),
             phrase("2", sid("170"), pre=["sin_campaign_dialogue.kormobog_cannot_lend"]),
             phrase("3", sid("172"), pre=["sin_campaign_dialogue.can_borrow_1000"], action=["sin_campaign_dialogue.borrow_1000"], nxt=["8"]),

@@ -416,6 +416,76 @@ for i = 1, #jobs do
     end
 end
 
+-- Fresh Sin start after Among Brothers: at least one radiant job must be choosable.
+-- Assault validation is allowed to fail; fetch and bounty sources have no such gate.
+local info = {}
+function has_alife_info(id)
+    return info[id] == true
+end
+xr_conditions = xr_conditions or {}
+xr_conditions.validate_assault_task = function()
+    return false
+end
+xr_logic = {
+    parse_condlist = function(_, _, _, src) return src end,
+    pick_section_from_condlist = function(_, _, src)
+        if type(src) ~= "string" then
+            return src
+        end
+        if string.find(src, "validate_assault_task", 1, true) then
+            return "false"
+        end
+        if string.find(src, "-drx_sl_quest_item_task_1_started", 1, true) then
+            return "true"
+        end
+        return "true"
+    end,
+}
+task_manager.get_task_manager = function()
+    return { task_info = {}, give_task = function() end }
+end
+dofile(root .. "/gamedata/scripts/sin_campaign_tasks.script")
+
+local sources = {
+    { who = "stribog", hub = "sin_campaign_stribog_bounty", source = "simulation_task_63" },
+    { who = "stribog", hub = "sin_campaign_stribog_camp", source = "simulation_task_64" },
+    { who = "stribog", hub = "sin_campaign_stribog_docs", source = "simulation_task_46" },
+    { who = "kormobog", hub = "sin_campaign_kormobog_artifact", source = "bar_visitors_barman_stalker_trader_task_1" },
+    { who = "kormobog", hub = "sin_campaign_kormobog_bounty", source = "bar_visitors_barman_stalker_trader_task_2" },
+    { who = "kormobog", hub = "sin_campaign_kormobog_lair", source = "bar_visitors_barman_stalker_trader_task_3" },
+    { who = "kormobog", hub = "sin_campaign_kormobog_trophy", source = "bar_visitors_barman_stalker_trader_task_4" },
+    { who = "kormobog", hub = "sin_campaign_kormobog_docs", source = "bar_visitors_barman_stalker_trader_task_5" },
+    { who = "kormobog", hub = "sin_campaign_kormobog_meat", source = "mar_base_stalker_barmen_task_3" },
+    { who = "kormobog", hub = "sin_campaign_kormobog_food", source = "simulation_task_53" },
+}
+local hub_tasks = read_file(root .. "/gamedata/configs/misc/task/tm_sin_campaign.ltx") or ""
+for i = 1, #sources do
+    local row = sources[i]
+    local ini = task_manager.task_ini
+    if not ini:section_exist(row.source) then
+        fail(row.source .. " is missing from the base Anomaly task configs")
+    else
+        local precondition = ini:r_string_ex(row.source, "precondition")
+        if precondition and string.find(precondition, "validate_assault_task", 1, true) then
+            if not string.find(hub_tasks, "[" .. row.hub .. "]", 1, true) then
+                fail(row.source .. " assault precondition can never pass: hub task " .. row.hub .. " is missing")
+            end
+        elseif precondition and string.find(precondition, "%+") then
+            fail(row.source .. " precondition requires an info flag a fresh Sin start does not have: " .. precondition)
+        end
+    end
+end
+
+math.randomseed(1)
+local stribog_job = choose_source("stribog")
+local kormobog_job = choose_source("kormobog")
+if not stribog_job then
+    fail("choose_source returned no Stribog job on a fresh Sin start")
+end
+if not kormobog_job then
+    fail("choose_source returned no Kormobog job on a fresh Sin start")
+end
+
 -- A repeatable job must be allowed to pay again after it is given again.
 local payouts = 0
 db.actor = {
