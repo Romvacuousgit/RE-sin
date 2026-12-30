@@ -1,199 +1,1264 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Sin Campaign dialogs (v0.1).
-  Registered through DLTX. Live dialog IDs use the sin_campaign prefix.
-  Placeholder lines are marked for Astra's creative pass.
--->
+<!-- Sin Campaign dialogs. Greetings are start_dialog; topics are actor_dialog. -->
 <game_dialogs>
 
-  <!-- Chernobog Act 1 initiation -->
-  <dialog id="sin_campaign_chernobog_act1_intro">
-    <precondition>sin_campaign_dialogue.can_chernobog_act1</precondition>
+  <!-- Chernobog greetings. meet_dialog selects which start_dialog is active. -->
+  <dialog id="sin_campaign_chernobog_greet_open">
+    <precondition>sin_campaign_dialogue.can_chern_greet_open</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_chernobog_act1_0</text>
+        <text>sin_campaign_flow_0</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_chernobog_greet_ready">
+    <precondition>sin_campaign_dialogue.can_chern_greet_ready</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_15</text>
+        <next>1</next>
+        <next>2</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_16</text>
+        <next>3</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_11</text>
+        <next>4</next>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_0</text>
+      </phrase>
+      <phrase id="4">
+        <text>sin_campaign_flow_12</text>
+        <action>sin_campaign_dialogue.postpone_shield</action>
+        <action>dialogs.break_dialog</action>
+        <is_final>1</is_final>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_chernobog_greet_shield">
+    <precondition>sin_campaign_dialogue.can_chern_greet_shield</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_6</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_chernobog_greet_service">
+    <precondition>sin_campaign_dialogue.can_chern_greet_service</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_0</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_chernobog_greet_done">
+    <precondition>sin_campaign_dialogue.can_chern_greet_done</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_6</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <!-- Chernobog topics -->
+  <dialog id="sin_campaign_chernobog_service">
+    <precondition>sin_campaign_dialogue.can_chern_service</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_1</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_chernobog_act1_1</text>
+        <text>sin_campaign_flow_252</text>
         <next>2</next>
-      </phrase>
-      <phrase id="2">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_chernobog_act1_2</text>
         <next>3</next>
       </phrase>
-      <phrase id="3">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_chernobog_act1_3</text>
+      <phrase id="2">
+        <text>sin_campaign_flow_3</text>
         <next>4</next>
       </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_5</text>
+        <next>6</next>
+      </phrase>
       <phrase id="4">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_chernobog_act1_4</text>
-        <action>sin_campaign_dialogue.complete_chernobog_act1</action>
+        <text>sin_campaign_flow_4</text>
+        <action>sin_campaign_dialogue.start_among_brothers</action>
+        <next>5</next>
+      </phrase>
+      <phrase id="5">
+        <text>sin_campaign_flow_5</text>
+        <next>6</next>
+      </phrase>
+      <phrase id="6">
+        <text>sin_campaign_flow_6</text>
+        <action>sin_campaign_dialogue.start_among_brothers</action>
       </phrase>
     </phrase_list>
   </dialog>
-
-  <dialog id="sin_campaign_chernobog_act1_repeat">
-    <precondition>sin_campaign_dialogue.can_chernobog_repeat</precondition>
+  <dialog id="sin_campaign_chernobog_gift">
+    <precondition>sin_campaign_dialogue.can_chern_gift</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_chernobog_repeat_0</text>
+        <text>sin_campaign_flow_7</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_8</text>
+        <next>2</next>
+        <next>3</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_9</text>
+        <next>4</next>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_11</text>
+        <next>5</next>
+      </phrase>
+      <phrase id="4">
+        <text>sin_campaign_flow_10</text>
+        <action>sin_campaign_dialogue.grant_uncharged_shield</action>
+      </phrase>
+      <phrase id="5">
+        <text>sin_campaign_flow_12</text>
+        <action>sin_campaign_dialogue.postpone_shield</action>
+        <action>dialogs.break_dialog</action>
+        <is_final>1</is_final>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_chernobog_not_ready">
+    <precondition>sin_campaign_dialogue.can_chern_not_ready</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_13</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_14</text>
+        <action>dialogs.break_dialog</action>
+        <is_final>1</is_final>
       </phrase>
     </phrase_list>
   </dialog>
 
-  <!-- Hospital brothers -->
-  <dialog id="sin_campaign_stribog_act1_intro">
+  <!-- Stribog -->
+  <dialog id="sin_campaign_stribog_greet">
+    <precondition>sin_campaign_dialogue.actor_ready</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_17</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_stribog_intro">
     <precondition>sin_campaign_dialogue.can_stribog_intro</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_stribog_intro_0</text>
+        <text>sin_campaign_flow_18</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_stribog_intro_1</text>
+        <text>sin_campaign_flow_231</text>
         <action>sin_campaign_dialogue.meet_stribog</action>
       </phrase>
     </phrase_list>
   </dialog>
-
-  <dialog id="sin_campaign_stribog_hub">
+  <dialog id="sin_campaign_stribog_serve">
     <precondition>sin_campaign_dialogue.can_stribog_hub</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_stribog_greeting</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-
-  <dialog id="sin_campaign_stribog_act2_briefing">
-    <precondition>sin_campaign_dialogue.can_stribog_act2_briefing</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_stribog_act2_0</text>
+        <text>sin_campaign_flow_20</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_stribog_act2_1</text>
+        <text>sin_campaign_flow_232</text>
+        <next>2</next>
+        <next>3</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_22</text>
+        <next>4</next>
+        <next>5</next>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_139</text>
+      </phrase>
+      <phrase id="4">
+        <precondition>sin_campaign_dialogue.stribog_job_available</precondition>
+        <script_text>sin_campaign_dialogue.stribog_offer_text</script_text>
+        <next>6</next>
+        <next>7</next>
+      </phrase>
+      <phrase id="5">
+        <precondition>sin_campaign_dialogue.stribog_job_unavailable</precondition>
+        <text>sin_campaign_flow_236</text>
+      </phrase>
+      <phrase id="6">
+        <text>sin_campaign_flow_237</text>
+        <action>sin_campaign_dialogue.accept_stribog_job</action>
+        <next>8</next>
+      </phrase>
+      <phrase id="7">
+        <text>sin_campaign_flow_139</text>
+        <action>sin_campaign_dialogue.decline_stribog_job</action>
+      </phrase>
+      <phrase id="8">
+        <text>sin_campaign_flow_238</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_stribog_radio">
+    <precondition>sin_campaign_dialogue.can_stribog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_233</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_234</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_stribog_handin">
+    <precondition>sin_campaign_dialogue.can_stribog_handin</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_239</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <script_text>sin_campaign_dialogue.stribog_handin_text</script_text>
+        <action>sin_campaign_dialogue.complete_stribog_job</action>
         <next>2</next>
       </phrase>
       <phrase id="2">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_stribog_act2_2</text>
-        <action>sin_campaign_dialogue.hear_act2_briefing</action>
+        <text>sin_campaign_flow_242</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_stribog_strelok">
+    <precondition>sin_campaign_dialogue.can_stribog_campaign</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_246</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_247</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_stribog_monolith">
+    <precondition>sin_campaign_dialogue.can_stribog_campaign</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_249</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_250</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_stribog_farewell">
+    <precondition>sin_campaign_dialogue.can_stribog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <script_text>sin_campaign_dialogue.stribog_farewell</script_text>
+        <action>dialogs.break_dialog</action>
+        <is_final>1</is_final>
       </phrase>
     </phrase_list>
   </dialog>
 
-  <dialog id="sin_campaign_dazhbog_act1_intro">
+  <!-- Dazhbog -->
+  <dialog id="sin_campaign_dazhbog_greet">
+    <precondition>sin_campaign_dialogue.actor_ready</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_50</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_intro">
     <precondition>sin_campaign_dialogue.can_dazhbog_intro</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_dazhbog_intro_0</text>
+        <text>sin_campaign_flow_51</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_dazhbog_intro_1</text>
+        <text>sin_campaign_flow_52</text>
         <action>sin_campaign_dialogue.meet_dazhbog</action>
       </phrase>
     </phrase_list>
   </dialog>
-
-  <dialog id="sin_campaign_dazhbog_hub">
+  <dialog id="sin_campaign_dazhbog_generators">
     <precondition>sin_campaign_dialogue.can_dazhbog_hub</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_dazhbog_greeting</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-
-  <dialog id="sin_campaign_dazhbog_tools_gated">
-    <precondition>sin_campaign_dialogue.can_dazhbog_tools_gated</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_dazhbog_tools_gated_0</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-
-  <dialog id="sin_campaign_lekobog_act1_intro">
-    <precondition>sin_campaign_dialogue.can_lekobog_intro</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_lekobog_intro_0</text>
+        <text>sin_campaign_flow_53</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_lekobog_intro_1</text>
+        <text>sin_campaign_flow_54</text>
+        <next>2</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_55</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_work">
+    <precondition>sin_campaign_dialogue.can_dazhbog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_56</text>
+        <next>1</next>
+        <next>2</next>
+        <next>3</next>
+        <next>4</next>
+      </phrase>
+      <phrase id="1">
+        <precondition>sin_campaign_dialogue.dazhbog_offer_basic</precondition>
+        <script_text>sin_campaign_dialogue.dazhbog_tool_offer</script_text>
+        <next>5</next>
+        <next>8</next>
+      </phrase>
+      <phrase id="2">
+        <precondition>sin_campaign_dialogue.dazhbog_offer_advanced</precondition>
+        <script_text>sin_campaign_dialogue.dazhbog_tool_offer</script_text>
+        <next>6</next>
+        <next>8</next>
+      </phrase>
+      <phrase id="3">
+        <precondition>sin_campaign_dialogue.dazhbog_offer_expert</precondition>
+        <script_text>sin_campaign_dialogue.dazhbog_tool_offer</script_text>
+        <next>7</next>
+        <next>8</next>
+      </phrase>
+      <phrase id="4">
+        <precondition>sin_campaign_dialogue.dazhbog_no_work</precondition>
+        <text>sin_campaign_flow_273</text>
+      </phrase>
+      <phrase id="5">
+        <text>sin_campaign_flow_279</text>
+        <action>sin_campaign_dialogue.accept_dazhbog_tools</action>
+      </phrase>
+      <phrase id="6">
+        <text>sin_campaign_flow_279</text>
+        <action>sin_campaign_dialogue.accept_dazhbog_tools</action>
+      </phrase>
+      <phrase id="7">
+        <text>sin_campaign_flow_279</text>
+        <action>sin_campaign_dialogue.accept_dazhbog_tools</action>
+      </phrase>
+      <phrase id="8">
+        <text>sin_campaign_flow_139</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_trade">
+    <precondition>sin_campaign_dialogue.can_dazhbog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_253</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <script_text>sin_campaign_dialogue.dazhbog_trade_text</script_text>
+        <action>sin_campaign_dialogue.open_dazhbog_trade</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_repair">
+    <precondition>sin_campaign_dialogue.can_dazhbog_repair</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_258</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <script_text>sin_campaign_dialogue.dazhbog_repair_text</script_text>
+        <action>dialogs.npc_is_tech</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_tutorial">
+    <precondition>sin_campaign_dialogue.can_dazhbog_tutorial</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_300</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <script_text>sin_campaign_dialogue.dazhbog_tutorial_text</script_text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_tools_basic">
+    <precondition>sin_campaign_dialogue.can_handin_basic</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_308</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_314</text>
+        <action>sin_campaign_dialogue.handin_dazhbog_tools</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_tools_advanced">
+    <precondition>sin_campaign_dialogue.can_handin_advanced</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_310</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_315</text>
+        <action>sin_campaign_dialogue.handin_dazhbog_tools</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_tools_expert">
+    <precondition>sin_campaign_dialogue.can_handin_expert</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_312</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_316</text>
+        <action>sin_campaign_dialogue.handin_dazhbog_tools</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_repair_collect">
+    <precondition>sin_campaign_dialogue.can_dazhbog_repair_collect</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_291</text>
+        <next>1</next>
+        <next>2</next>
+      </phrase>
+      <phrase id="1">
+        <precondition>sin_campaign_dialogue.repair_not_ready</precondition>
+        <text>sin_campaign_flow_292</text>
+      </phrase>
+      <phrase id="2">
+        <precondition>sin_campaign_dialogue.repair_ready</precondition>
+        <text>sin_campaign_flow_293</text>
+        <action>sin_campaign_dialogue.return_repaired_items</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_pda">
+    <precondition>sin_campaign_dialogue.can_dazhbog_pda</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_294</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <script_text>sin_campaign_dialogue.pda_unlock_price_text</script_text>
+        <next>2</next>
+        <next>3</next>
+      </phrase>
+      <phrase id="2">
+        <precondition>sin_campaign_dialogue.can_pay_pda_unlock</precondition>
+        <script_text>sin_campaign_dialogue.pda_unlock_pay_text</script_text>
+        <action>sin_campaign_dialogue.pay_and_unlock_pdas</action>
+        <next>4</next>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_298</text>
+        <next>5</next>
+      </phrase>
+      <phrase id="4">
+        <text>sin_campaign_flow_297</text>
+      </phrase>
+      <phrase id="5">
+        <text>sin_campaign_flow_299</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_dazhbog_farewell">
+    <precondition>sin_campaign_dialogue.can_dazhbog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <script_text>sin_campaign_dialogue.dazhbog_farewell</script_text>
+        <action>dialogs.break_dialog</action>
+        <is_final>1</is_final>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <!-- Lekobog -->
+  <dialog id="sin_campaign_lekobog_greet_first">
+    <precondition>sin_campaign_dialogue.can_lekobog_first</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_104</text>
         <action>sin_campaign_dialogue.meet_lekobog</action>
       </phrase>
     </phrase_list>
   </dialog>
-
-  <dialog id="sin_campaign_lekobog_hub">
+  <dialog id="sin_campaign_lekobog_greet">
+    <precondition>sin_campaign_dialogue.actor_ready</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_104</text>
+        <action>sin_campaign_dialogue.meet_lekobog</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_lekobog_trade">
     <precondition>sin_campaign_dialogue.can_lekobog_hub</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_lekobog_greeting</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-
-  <dialog id="sin_campaign_lekobog_tools_gated">
-    <precondition>sin_campaign_dialogue.can_lekobog_tools_gated</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_lekobog_tools_gated_0</text>
-      </phrase>
-    </phrase_list>
-  </dialog>
-
-  <dialog id="sin_campaign_kormobog_act1_intro">
-    <precondition>sin_campaign_dialogue.can_kormobog_intro</precondition>
-    <phrase_list>
-      <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_kormobog_intro_0</text>
+        <text>sin_campaign_flow_196</text>
         <next>1</next>
       </phrase>
       <phrase id="1">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_kormobog_intro_1</text>
+        <script_text>sin_campaign_dialogue.lekobog_trade_text</script_text>
+        <action>sin_campaign_dialogue.open_lekobog_trade</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_lekobog_treat">
+    <precondition>sin_campaign_dialogue.can_lekobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_204</text>
+        <next>1</next>
+        <next>2</next>
+      </phrase>
+      <phrase id="1">
+        <precondition>dialogs.is_actor_not_healthy</precondition>
+        <script_text>sin_campaign_dialogue.lekobog_treat_offer</script_text>
+        <next>3</next>
+        <next>4</next>
+        <next>5</next>
+        <next>6</next>
+      </phrase>
+      <phrase id="2">
+        <precondition>dialogs.is_actor_healthy</precondition>
+        <script_text>sin_campaign_dialogue.lekobog_healthy_text</script_text>
+      </phrase>
+      <phrase id="3">
+        <precondition>dialogs.is_actor_injured</precondition>
+        <script_text>sin_campaign_dialogue.lekobog_wound_choice</script_text>
+        <action>dialogs.heal_actor_injury</action>
+        <action>medic_effects.medic_anim</action>
+        <next>7</next>
+      </phrase>
+      <phrase id="4">
+        <precondition>dialogs.is_actor_irradiated</precondition>
+        <script_text>sin_campaign_dialogue.lekobog_rad_choice</script_text>
+        <action>dialogs.heal_actor_radiation</action>
+        <action>medic_effects.medic_rad_anim</action>
+        <next>8</next>
+      </phrase>
+      <phrase id="5">
+        <precondition>dialogs.is_actor_injured_irradiated</precondition>
+        <script_text>sin_campaign_dialogue.lekobog_both_choice</script_text>
+        <action>dialogs.heal_actor_injury_radiation</action>
+        <action>medic_effects.medic_anim</action>
+        <next>9</next>
+      </phrase>
+      <phrase id="6">
+        <text>sin_campaign_flow_211</text>
+        <next>10</next>
+      </phrase>
+      <phrase id="7">
+        <text>sin_campaign_flow_206</text>
+      </phrase>
+      <phrase id="8">
+        <text>sin_campaign_flow_208</text>
+      </phrase>
+      <phrase id="9">
+        <text>sin_campaign_flow_210</text>
+      </phrase>
+      <phrase id="10">
+        <text>sin_campaign_flow_212</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_lekobog_work">
+    <precondition>sin_campaign_dialogue.can_lekobog_work</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_220</text>
+        <next>1</next>
+        <next>4</next>
+      </phrase>
+      <phrase id="1">
+        <precondition>sin_campaign_dialogue.lekobog_job_available</precondition>
+        <script_text>sin_campaign_dialogue.lekobog_work_offer</script_text>
+        <next>2</next>
+        <next>3</next>
+      </phrase>
+      <phrase id="4">
+        <precondition>sin_campaign_dialogue.lekobog_job_unavailable</precondition>
+        <text>sin_campaign_flow_189</text>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_222</text>
+        <action>sin_campaign_dialogue.accept_lekobog_job</action>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_139</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_lekobog_handin">
+    <precondition>sin_campaign_dialogue.can_lekobog_handin</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_224</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_225</text>
+        <action>sin_campaign_dialogue.handin_lekobog_job</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_lekobog_about">
+    <precondition>sin_campaign_dialogue.can_lekobog_about</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_226</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_227</text>
+        <next>2</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_228</text>
+        <next>3</next>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_229</text>
+        <next>4</next>
+      </phrase>
+      <phrase id="4">
+        <text>sin_campaign_flow_230</text>
+        <action>sin_campaign_dialogue.lekobog_about_done</action>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_lekobog_farewell">
+    <precondition>sin_campaign_dialogue.can_lekobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <script_text>sin_campaign_dialogue.lekobog_farewell</script_text>
+        <action>dialogs.break_dialog</action>
+        <is_final>1</is_final>
+      </phrase>
+    </phrase_list>
+  </dialog>
+
+  <!-- Kormobog -->
+  <dialog id="sin_campaign_kormobog_greet_first">
+    <precondition>sin_campaign_dialogue.can_kormobog_first</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_99</text>
         <action>sin_campaign_dialogue.meet_kormobog</action>
       </phrase>
     </phrase_list>
   </dialog>
-
-  <dialog id="sin_campaign_kormobog_hub">
-    <precondition>sin_campaign_dialogue.can_kormobog_hub</precondition>
+  <dialog id="sin_campaign_kormobog_greet">
+    <precondition>sin_campaign_dialogue.actor_ready</precondition>
     <phrase_list>
       <phrase id="0">
-        <!-- PLACEHOLDER: Astra creative pass -->
-        <text>sin_campaign_kormobog_greeting</text>
+        <text>sin_campaign_flow_99</text>
+        <action>sin_campaign_dialogue.meet_kormobog</action>
       </phrase>
     </phrase_list>
   </dialog>
-
+  <dialog id="sin_campaign_kormobog_trade">
+    <precondition>sin_campaign_dialogue.can_kormobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_141</text>
+        <next>1</next>
+        <next>2</next>
+      </phrase>
+      <phrase id="1">
+        <precondition>sin_campaign_dialogue.kormobog_no_debt</precondition>
+        <script_text>sin_campaign_dialogue.kormobog_trade_text</script_text>
+        <action>sin_campaign_dialogue.open_kormobog_trade</action>
+      </phrase>
+      <phrase id="2">
+        <precondition>sin_campaign_dialogue.kormobog_has_debt</precondition>
+        <text>sin_campaign_flow_181</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_info">
+    <precondition>sin_campaign_dialogue.can_kormobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_142</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_176</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_pda">
+    <precondition>sin_campaign_dialogue.can_kormobog_pda</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_145</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_177</text>
+        <next>2</next>
+        <next>3</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_146</text>
+        <action>sin_campaign_dialogue.sell_pdas</action>
+        <next>4</next>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_147</text>
+      </phrase>
+      <phrase id="4">
+        <script_text>sin_campaign_dialogue.pda_sale_text</script_text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_task">
+    <precondition>sin_campaign_dialogue.can_kormobog_task</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_151</text>
+        <next>1</next>
+        <next>2</next>
+      </phrase>
+      <phrase id="1">
+        <precondition>sin_campaign_dialogue.kormobog_job_available</precondition>
+        <script_text>sin_campaign_dialogue.kormobog_offer_text</script_text>
+        <next>3</next>
+        <next>4</next>
+      </phrase>
+      <phrase id="2">
+        <precondition>sin_campaign_dialogue.kormobog_job_unavailable</precondition>
+        <text>sin_campaign_flow_189</text>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_152</text>
+        <action>sin_campaign_dialogue.accept_kormobog_job</action>
+        <next>5</next>
+      </phrase>
+      <phrase id="4">
+        <text>sin_campaign_flow_139</text>
+        <action>sin_campaign_dialogue.decline_kormobog_job</action>
+      </phrase>
+      <phrase id="5">
+        <text>sin_campaign_flow_190</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_handin">
+    <precondition>sin_campaign_dialogue.can_kormobog_handin</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_153</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <script_text>sin_campaign_dialogue.kormobog_handin_text</script_text>
+        <action>sin_campaign_dialogue.complete_kormobog_job</action>
+        <next>2</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_154</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_cancel">
+    <precondition>sin_campaign_dialogue.can_kormobog_cancel</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_155</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <script_text>sin_campaign_dialogue.kormobog_cancel_text</script_text>
+        <next>2</next>
+        <next>3</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_156</text>
+        <action>sin_campaign_dialogue.cancel_kormobog_job</action>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_157</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_loan">
+    <precondition>sin_campaign_dialogue.can_kormobog_loan</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_158</text>
+        <next>1</next>
+        <next>2</next>
+      </phrase>
+      <phrase id="1">
+        <precondition>sin_campaign_dialogue.kormobog_can_lend</precondition>
+        <text>sin_campaign_flow_171</text>
+        <next>3</next>
+        <next>4</next>
+        <next>5</next>
+        <next>6</next>
+        <next>7</next>
+      </phrase>
+      <phrase id="2">
+        <precondition>sin_campaign_dialogue.kormobog_cannot_lend</precondition>
+        <text>sin_campaign_flow_170</text>
+      </phrase>
+      <phrase id="3">
+        <precondition>sin_campaign_dialogue.can_borrow_1000</precondition>
+        <text>sin_campaign_flow_172</text>
+        <action>sin_campaign_dialogue.borrow_1000</action>
+        <next>8</next>
+      </phrase>
+      <phrase id="4">
+        <precondition>sin_campaign_dialogue.can_borrow_2500</precondition>
+        <text>sin_campaign_flow_173</text>
+        <action>sin_campaign_dialogue.borrow_2500</action>
+        <next>8</next>
+      </phrase>
+      <phrase id="5">
+        <precondition>sin_campaign_dialogue.can_borrow_5000</precondition>
+        <text>sin_campaign_flow_174</text>
+        <action>sin_campaign_dialogue.borrow_5000</action>
+        <next>8</next>
+      </phrase>
+      <phrase id="6">
+        <precondition>sin_campaign_dialogue.can_borrow_10000</precondition>
+        <text>sin_campaign_flow_175</text>
+        <action>sin_campaign_dialogue.borrow_10000</action>
+        <next>8</next>
+      </phrase>
+      <phrase id="7">
+        <text>sin_campaign_flow_160</text>
+      </phrase>
+      <phrase id="8">
+        <script_text>sin_campaign_dialogue.loan_handover_text</script_text>
+        <next>9</next>
+      </phrase>
+      <phrase id="9">
+        <text>sin_campaign_flow_159</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_debt">
+    <precondition>sin_campaign_dialogue.can_kormobog_debt</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_161</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_169</text>
+        <next>2</next>
+        <next>3</next>
+      </phrase>
+      <phrase id="2">
+        <precondition>sin_campaign_dialogue.can_repay_debt</precondition>
+        <text>sin_campaign_flow_162</text>
+        <action>sin_campaign_dialogue.repay_debt</action>
+      </phrase>
+      <phrase id="3">
+        <text>sin_campaign_flow_163</text>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_farewell">
+    <precondition>sin_campaign_dialogue.can_kormobog_hub</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <script_text>sin_campaign_dialogue.kormobog_farewell</script_text>
+        <action>dialogs.break_dialog</action>
+        <is_final>1</is_final>
+      </phrase>
+    </phrase_list>
+  </dialog>
+  <dialog id="sin_campaign_kormobog_routes">
+    <precondition>sin_campaign_dialogue.can_kormobog_routes</precondition>
+    <phrase_list>
+      <phrase id="0">
+        <text>sin_campaign_flow_143</text>
+        <next>1</next>
+      </phrase>
+      <phrase id="1">
+        <text>sin_campaign_flow_182</text>
+        <next>2</next>
+        <next>90</next>
+        <next>91</next>
+        <next>5</next>
+        <next>6</next>
+        <next>7</next>
+        <next>8</next>
+        <next>9</next>
+        <next>10</next>
+        <next>11</next>
+        <next>12</next>
+        <next>13</next>
+        <next>14</next>
+        <next>15</next>
+        <next>16</next>
+        <next>17</next>
+        <next>18</next>
+        <next>19</next>
+        <next>20</next>
+        <next>21</next>
+        <next>22</next>
+        <next>23</next>
+        <next>24</next>
+        <next>25</next>
+        <next>26</next>
+        <next>27</next>
+        <next>28</next>
+        <next>29</next>
+        <next>30</next>
+        <next>31</next>
+        <next>32</next>
+        <next>33</next>
+        <next>34</next>
+        <next>35</next>
+        <next>36</next>
+        <next>37</next>
+        <next>38</next>
+        <next>39</next>
+        <next>40</next>
+        <next>41</next>
+        <next>42</next>
+        <next>43</next>
+        <next>44</next>
+        <next>45</next>
+        <next>46</next>
+        <next>47</next>
+        <next>48</next>
+        <next>49</next>
+        <next>50</next>
+        <next>51</next>
+      </phrase>
+      <phrase id="2">
+        <text>sin_campaign_flow_139</text>
+      </phrase>
+      <phrase id="90">
+        <precondition>sin_campaign_dialogue.route_unaffordable</precondition>
+        <text>sin_campaign_flow_183</text>
+      </phrase>
+      <phrase id="91">
+        <precondition>sin_campaign_dialogue.route_fallback</precondition>
+        <text>sin_campaign_flow_139</text>
+      </phrase>
+      <phrase id="5">
+				<precondition>txr_routes.check_route_and_money_jup_red</precondition>
+				<script_text>txr_routes.st_buy_route_jup_red</script_text>
+				
+				<action>txr_routes.open_route_and_money_jup_red</action>
+			</phrase>
+      <phrase id="6">
+				<precondition>txr_routes.check_route_and_money_jup_pri</precondition>
+				<script_text>txr_routes.st_buy_route_jup_pri</script_text>
+				
+				<action>txr_routes.open_route_and_money_jup_pri</action>
+			</phrase>
+      <phrase id="7">
+				<precondition>txr_routes.check_route_and_money_jup_jup_u</precondition>
+				<script_text>txr_routes.st_buy_route_jup_jup_u</script_text>
+				
+				<action>txr_routes.open_route_and_money_jup_jup_u</action>
+			</phrase>
+      <phrase id="8">
+				<precondition>txr_routes.check_route_and_money_jup_zat</precondition>
+				<script_text>txr_routes.st_buy_route_jup_zat</script_text>
+				
+				<action>txr_routes.open_route_and_money_jup_zat</action>
+			</phrase>
+      <phrase id="9">
+				<precondition>txr_routes.check_route_and_money_esc_mar</precondition>
+				<script_text>txr_routes.st_buy_route_esc_mar</script_text>
+				
+				<action>txr_routes.open_route_and_money_esc_mar</action>
+			</phrase>
+      <phrase id="10">
+				<precondition>txr_routes.check_route_and_money_esc_dsc</precondition>
+				<script_text>txr_routes.st_buy_route_esc_dsc</script_text>
+				
+				<action>txr_routes.open_route_and_money_esc_dsc</action>
+			</phrase>
+      <phrase id="11">
+				<precondition>txr_routes.check_route_and_money_esc_pol</precondition>
+				<script_text>txr_routes.st_buy_route_esc_pol</script_text>
+				
+				<action>txr_routes.open_route_and_money_esc_pol</action>
+			</phrase>
+      <phrase id="12">
+				<precondition>txr_routes.check_route_and_money_esc_gar</precondition>
+				<script_text>txr_routes.st_buy_route_esc_gar</script_text>
+				
+				<action>txr_routes.open_route_and_money_esc_gar</action>
+			</phrase>
+      <phrase id="13">
+				<precondition>txr_routes.check_route_and_money_dsc_val</precondition>
+				<script_text>txr_routes.st_buy_route_dsc_val</script_text>
+				
+				<action>txr_routes.open_route_and_money_dsc_val</action>
+			</phrase>
+      <phrase id="14">
+				<precondition>txr_routes.check_route_and_money_val_x18</precondition>
+				<script_text>txr_routes.st_buy_route_val_x18</script_text>
+				
+				<action>txr_routes.open_route_and_money_val_x18</action>
+			</phrase>
+      <phrase id="15">
+				<precondition>txr_routes.check_route_and_money_val_trc</precondition>
+				<script_text>txr_routes.st_buy_route_val_trc</script_text>
+				
+				<action>txr_routes.open_route_and_money_val_trc</action>
+			</phrase>
+      <phrase id="16">
+				<precondition>txr_routes.check_route_and_money_val_gar</precondition>
+				<script_text>txr_routes.st_buy_route_val_gar</script_text>
+				
+				<action>txr_routes.open_route_and_money_val_gar</action>
+			</phrase>
+      <phrase id="17">
+				<precondition>txr_routes.check_route_and_money_val_pol</precondition>
+				<script_text>txr_routes.st_buy_route_val_pol</script_text>
+				
+				<action>txr_routes.open_route_and_money_val_pol</action>
+			</phrase>
+      <phrase id="18">
+				<precondition>txr_routes.check_route_and_money_zat_aes1</precondition>
+				<script_text>txr_routes.st_buy_route_zat_aes1</script_text>
+				
+				<action>txr_routes.open_route_and_money_zat_aes1</action>
+			</phrase>
+      <phrase id="19">
+				<precondition>txr_routes.check_route_and_money_yan_agr</precondition>
+				<script_text>txr_routes.st_buy_route_yan_agr</script_text>
+				
+				<action>txr_routes.open_route_and_money_yan_agr</action>
+			</phrase>
+      <phrase id="20">
+				<precondition>txr_routes.check_route_and_money_yan_cit</precondition>
+				<script_text>txr_routes.st_buy_route_yan_cit</script_text>
+				
+				<action>txr_routes.open_route_and_money_yan_cit</action>
+			</phrase>
+      <phrase id="21">
+				<precondition>txr_routes.check_route_and_money_yan_x16</precondition>
+				<script_text>txr_routes.st_buy_route_yan_x16</script_text>
+				
+				<action>txr_routes.open_route_and_money_yan_x16</action>
+			</phrase>
+      <phrase id="22">
+				<precondition>txr_routes.check_route_and_money_yan_ros</precondition>
+				<script_text>txr_routes.st_buy_route_yan_ros</script_text>
+				
+				<action>txr_routes.open_route_and_money_yan_ros</action>
+			</phrase>
+      <phrase id="23">
+				<precondition>txr_routes.check_route_and_money_kat_aes2</precondition>
+				<script_text>txr_routes.st_buy_route_kat_aes2</script_text>
+				
+				<action>txr_routes.open_route_and_money_kat_aes2</action>
+			</phrase>
+      <phrase id="24">
+				<precondition>txr_routes.check_route_and_money_kat_lim</precondition>
+				<script_text>txr_routes.st_buy_route_kat_lim</script_text>
+				
+				<action>txr_routes.open_route_and_money_kat_lim</action>
+			</phrase>
+      <phrase id="25">
+				<precondition>txr_routes.check_route_and_money_bar_trc</precondition>
+				<script_text>txr_routes.st_buy_route_bar_trc</script_text>
+				
+				<action>txr_routes.open_route_and_money_bar_trc</action>
+			</phrase>
+      <phrase id="26">
+				<precondition>txr_routes.check_route_and_money_bar_mil</precondition>
+				<script_text>txr_routes.st_buy_route_bar_mil</script_text>
+				
+				<action>txr_routes.open_route_and_money_bar_mil</action>
+			</phrase>
+      <phrase id="27">
+				<precondition>txr_routes.check_route_and_money_bar_gar</precondition>
+				<script_text>txr_routes.st_buy_route_bar_gar</script_text>
+				
+				<action>txr_routes.open_route_and_money_bar_gar</action>
+			</phrase>
+      <phrase id="28">
+				<precondition>txr_routes.check_route_and_money_bar_ros</precondition>
+				<script_text>txr_routes.st_buy_route_bar_ros</script_text>
+				
+				<action>txr_routes.open_route_and_money_bar_ros</action>
+			</phrase>
+      <phrase id="29">
+				<precondition>txr_routes.check_route_and_money_agr_mar</precondition>
+				<script_text>txr_routes.st_buy_route_agr_mar</script_text>
+				
+				<action>txr_routes.open_route_and_money_agr_mar</action>
+			</phrase>
+      <phrase id="30">
+				<precondition>txr_routes.check_route_and_money_agr_agr_u</precondition>
+				<script_text>txr_routes.st_buy_route_agr_agr_u</script_text>
+				
+				<action>txr_routes.open_route_and_money_agr_agr_u</action>
+			</phrase>
+      <phrase id="31">
+				<precondition>txr_routes.check_route_and_money_agr_gar</precondition>
+				<script_text>txr_routes.st_buy_route_agr_gar</script_text>
+				
+				<action>txr_routes.open_route_and_money_agr_gar</action>
+			</phrase>
+      <phrase id="32">
+				<precondition>txr_routes.check_route_and_money_lim_red</precondition>
+				<script_text>txr_routes.st_buy_route_lim_red</script_text>
+				
+				<action>txr_routes.open_route_and_money_lim_red</action>
+			</phrase>
+      <phrase id="33">
+				<precondition>txr_routes.check_route_and_money_lim_cit</precondition>
+				<script_text>txr_routes.st_buy_route_lim_cit</script_text>
+				
+				<action>txr_routes.open_route_and_money_lim_cit</action>
+			</phrase>
+      <phrase id="34">
+				<precondition>txr_routes.check_route_and_money_mil_cit</precondition>
+				<script_text>txr_routes.st_buy_route_mil_cit</script_text>
+				
+				<action>txr_routes.open_route_and_money_mil_cit</action>
+			</phrase>
+      <phrase id="35">
+				<precondition>txr_routes.check_route_and_money_mil_red</precondition>
+				<script_text>txr_routes.st_buy_route_mil_red</script_text>
+				
+				<action>txr_routes.open_route_and_money_mil_red</action>
+			</phrase>
+      <phrase id="36">
+				<precondition>txr_routes.check_route_and_money_mil_trc</precondition>
+				<script_text>txr_routes.st_buy_route_mil_trc</script_text>
+				
+				<action>txr_routes.open_route_and_money_mil_trc</action>
+			</phrase>
+      <phrase id="37">
+				<precondition>txr_routes.check_route_and_money_mil_rad</precondition>
+				<script_text>txr_routes.st_buy_route_mil_rad</script_text>
+				
+				<action>txr_routes.open_route_and_money_mil_rad</action>
+			</phrase>
+      <phrase id="38">
+				<precondition>txr_routes.check_route_and_money_gen_w_lab</precondition>
+				<script_text>txr_routes.st_buy_route_gen_w_lab</script_text>
+				
+				<action>txr_routes.open_route_and_money_gen_w_lab</action>
+			</phrase>
+      <phrase id="39">
+				<precondition>txr_routes.check_route_and_money_gen_aes2</precondition>
+				<script_text>txr_routes.st_buy_route_gen_aes2</script_text>
+				
+				<action>txr_routes.open_route_and_money_gen_aes2</action>
+			</phrase>
+      <phrase id="40">
+				<precondition>txr_routes.check_route_and_money_red_rad</precondition>
+				<script_text>txr_routes.st_buy_route_red_rad</script_text>
+				
+				<action>txr_routes.open_route_and_money_red_rad</action>
+			</phrase>
+      <phrase id="41">
+				<precondition>txr_routes.check_route_and_money_aes2_s_lab</precondition>
+				<script_text>txr_routes.st_buy_route_aes2_s_lab</script_text>
+				
+				<action>txr_routes.open_route_and_money_aes2_s_lab</action>
+			</phrase>
+      <phrase id="42">
+				<precondition>txr_routes.check_route_and_money_aes2_aes1</precondition>
+				<script_text>txr_routes.st_buy_route_aes2_aes1</script_text>
+				
+				<action>txr_routes.open_route_and_money_aes2_aes1</action>
+			</phrase>
+      <phrase id="43">
+				<precondition>txr_routes.check_route_and_money_gar_ros</precondition>
+				<script_text>txr_routes.st_buy_route_gar_ros</script_text>
+				
+				<action>txr_routes.open_route_and_money_gar_ros</action>
+			</phrase>
+      <phrase id="44">
+				<precondition>txr_routes.check_route_and_money_mar_mar_h</precondition>
+				<script_text>txr_routes.st_buy_route_mar_mar_h</script_text>
+				
+				<action>txr_routes.open_route_and_money_mar_mar_h</action>
+			</phrase>
+      <phrase id="45">
+				<precondition>txr_routes.check_route_and_money_pri_aes1</precondition>
+				<script_text>txr_routes.st_buy_route_pri_aes1</script_text>
+				
+				<action>txr_routes.open_route_and_money_pri_aes1</action>
+			</phrase>
+      <phrase id="46">
+				<precondition>txr_routes.check_route_and_money_pri_rad</precondition>
+				<script_text>txr_routes.st_buy_route_pri_rad</script_text>
+				
+				<action>txr_routes.open_route_and_money_pri_rad</action>
+			</phrase>
+      <phrase id="47">
+				<precondition>txr_routes.check_route_and_money_pri_out</precondition>
+				<script_text>txr_routes.st_buy_route_pri_out</script_text>
+				
+				<action>txr_routes.open_route_and_money_pri_out</action>
+			</phrase>
+      <phrase id="48">
+				<precondition>txr_routes.check_route_and_money_out_x8</precondition>
+				<script_text>txr_routes.st_buy_route_out_x8</script_text>
+				
+				<action>txr_routes.open_route_and_money_out_x8</action>
+			</phrase>
+      <phrase id="49">
+				<precondition>txr_routes.check_route_and_money_out_jup_u</precondition>
+				<script_text>txr_routes.st_buy_route_out_jup_u</script_text>
+				
+				<action>txr_routes.open_route_and_money_out_jup_u</action>
+			</phrase>
+      <phrase id="50">
+				<precondition>txr_routes.check_route_and_money_aes1_sar</precondition>
+				<script_text>txr_routes.st_buy_route_aes1_sar</script_text>
+				
+				<action>txr_routes.open_route_and_money_aes1_sar</action>
+			</phrase>
+      <phrase id="51">
+				<precondition>txr_routes.check_route_and_money_rad_x19</precondition>
+				<script_text>txr_routes.st_buy_route_rad_x19</script_text>
+				
+				<action>txr_routes.open_route_and_money_rad_x19</action>
+			</phrase>
+      <phrase id="4">
+                <text>st_buy_route_4</text>
+            </phrase>
+    </phrase_list>
+  </dialog>
   <!-- Monolith reverent variants. Added only through per-profile DXML hooks. -->
   <dialog id="sin_campaign_monolith_charon_revered">
     <precondition>sin_campaign_dialogue.is_sin_monolith_revered</precondition>
@@ -254,5 +1319,4 @@
       </phrase>
     </phrase_list>
   </dialog>
-
 </game_dialogs>

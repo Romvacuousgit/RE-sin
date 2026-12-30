@@ -1,5 +1,5 @@
--- Sin Campaign dialog preconditions and actions (v0.1).
--- Engine XML calls these functions. Every path is gated on the actor being Sin.
+-- Sin Campaign dialog preconditions, actions, and runtime text.
+-- Engine XML calls these functions. Campaign paths stay gated on Sin.
 
 local function actor_is_sin()
     if sin_campaign_story and sin_campaign_story.actor_is_sin then
@@ -10,6 +10,44 @@ end
 
 local function has_info(info_id)
     return has_alife_info and has_alife_info(info_id) or false
+end
+
+local function give_info(info_id)
+    if not info_id or has_info(info_id) then
+        return
+    end
+    if db.actor and db.actor.give_info_portion then
+        db.actor:give_info_portion(info_id)
+    end
+end
+
+local function translated(string_id)
+    if game and game.translate_string then
+        return game.translate_string(string_id)
+    end
+    return string_id
+end
+
+local function fill(string_id, replacements)
+    local text = translated(string_id)
+    if type(replacements) ~= "table" then
+        return text
+    end
+    for key, value in pairs(replacements) do
+        text = string.gsub(text, "%[" .. key .. "%]", tostring(value), 1)
+        -- Also replace the first remaining bracket placeholder of that kind.
+        if string.find(text, "%[") then
+            text = string.gsub(text, "%b[]", tostring(value), 1)
+        end
+    end
+    return text
+end
+
+local function pick(ids)
+    if type(ids) ~= "table" or #ids == 0 then
+        return ""
+    end
+    return translated(ids[math.random(1, #ids)])
 end
 
 function actor_ready()
@@ -23,66 +61,189 @@ function is_sin_monolith_revered(first_speaker, second_speaker)
     return has_info("sin_campaign_monolith_revered")
 end
 
-function can_chernobog_act1(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    if has_info("sin_campaign_met_chernobog") or has_info("sin_campaign_act1_beckoning_done") then
-        return false
-    end
-    return true
-end
-
-function can_chernobog_repeat(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return has_info("sin_campaign_met_chernobog")
-end
-
-function complete_chernobog_act1(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return
-    end
-    if sin_campaign_story and sin_campaign_story.complete_chernobog_meeting then
-        sin_campaign_story.complete_chernobog_meeting()
-    end
-end
-
 local function hospital_mission_open()
     return has_info("sin_campaign_act1_hospital_started")
         and not has_info("sin_campaign_act1_hospital_done")
 end
 
-function can_stribog_intro(first_speaker, second_speaker)
+local function service_done()
+    return has_info("sin_campaign_service_done") or has_info("sin_campaign_act1_beckoning_done")
+end
+
+local function shield_done()
+    return has_info("sin_campaign_shield_granted")
+end
+
+local chern_held_dialog = nil
+
+function chern_dialog_wanted(dialog_id)
+    if dialog_id == "sin_campaign_chernobog_greet_ready" then
+        return can_chern_greet_ready()
+    end
+    if dialog_id == "sin_campaign_chernobog_greet_done" then
+        return can_chern_greet_done()
+    end
+    if dialog_id == "sin_campaign_chernobog_greet_shield" then
+        return can_chern_greet_shield()
+    end
+    if dialog_id == "sin_campaign_chernobog_greet_service" then
+        return can_chern_greet_service()
+    end
+    return dialog_id == "sin_campaign_chernobog_greet_open"
+end
+
+local function current_chern_dialog()
+    if can_chern_greet_ready() then
+        return "sin_campaign_chernobog_greet_ready"
+    end
+    if can_chern_greet_done() then
+        return "sin_campaign_chernobog_greet_done"
+    end
+    if can_chern_greet_shield() then
+        return "sin_campaign_chernobog_greet_shield"
+    end
+    if can_chern_greet_service() then
+        return "sin_campaign_chernobog_greet_service"
+    end
+    return "sin_campaign_chernobog_greet_open"
+end
+
+function chern_greet_text(first_speaker, second_speaker)
+    if can_chern_greet_ready() then
+        return translated("sin_campaign_flow_15")
+    end
+    if can_chern_greet_done() or can_chern_greet_shield() then
+        return translated("sin_campaign_flow_6")
+    end
+    return translated("sin_campaign_flow_0")
+end
+
+function can_chern_greet_open(first_speaker, second_speaker)
     if not actor_is_sin() then
         return false
     end
-    return hospital_mission_open() and not has_info("sin_campaign_met_stribog")
+    if has_info("sin_campaign_shield_postponed") and not shield_done() then
+        return false
+    end
+    return not service_done() and not shield_done()
+end
+
+function can_chern_greet_ready(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_shield_postponed") and not shield_done()
+end
+
+function can_chern_greet_shield(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return shield_done() and not service_done()
+end
+
+function can_chern_greet_service(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    if has_info("sin_campaign_shield_postponed") and not shield_done() then
+        return false
+    end
+    return service_done() and not shield_done()
+end
+
+function can_chern_greet_done(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return service_done() and shield_done()
+end
+
+function can_chern_service(first_speaker, second_speaker)
+    return actor_is_sin() and not service_done()
+end
+
+function can_chern_gift(first_speaker, second_speaker)
+    return actor_is_sin() and not shield_done()
+end
+
+function can_chern_not_ready(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    if has_info("sin_campaign_shield_postponed") and not shield_done() then
+        return false
+    end
+    return (not service_done()) or (not shield_done())
+end
+
+function start_among_brothers(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return
+    end
+    if sin_campaign_story and sin_campaign_story.start_service_path then
+        sin_campaign_story.start_service_path()
+    end
+end
+
+function grant_uncharged_shield(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return
+    end
+    if sin_campaign_story and sin_campaign_story.grant_shield then
+        sin_campaign_story.grant_shield()
+    end
+end
+
+function postpone_shield(first_speaker, second_speaker)
+    if not actor_is_sin() or shield_done() then
+        return
+    end
+    give_info("sin_campaign_shield_postponed")
+end
+
+function can_stribog_intro(first_speaker, second_speaker)
+    return actor_is_sin() and hospital_mission_open() and not has_info("sin_campaign_met_stribog")
 end
 
 function can_dazhbog_intro(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return hospital_mission_open() and not has_info("sin_campaign_met_dazhbog")
+    return actor_is_sin() and hospital_mission_open() and not has_info("sin_campaign_met_dazhbog")
 end
 
-function can_lekobog_intro(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return hospital_mission_open() and not has_info("sin_campaign_met_lekobog")
+function can_lekobog_first(first_speaker, second_speaker)
+    return actor_is_sin() and hospital_mission_open() and not has_info("sin_campaign_met_lekobog")
 end
 
-function can_kormobog_intro(first_speaker, second_speaker)
+function can_kormobog_first(first_speaker, second_speaker)
+    return actor_is_sin() and hospital_mission_open() and not has_info("sin_campaign_met_kormobog")
+end
+
+function can_lekobog_later(first_speaker, second_speaker)
     if not actor_is_sin() then
         return false
     end
-    return hospital_mission_open() and not has_info("sin_campaign_met_kormobog")
+    return has_info("sin_campaign_met_lekobog") or not hospital_mission_open()
+end
+
+function can_kormobog_later(first_speaker, second_speaker)
+    if not actor_is_sin() then
+        return false
+    end
+    return has_info("sin_campaign_met_kormobog") or not hospital_mission_open()
+end
+
+local function hub_ready(met_info)
+    if not actor_is_sin() then
+        return false
+    end
+    if hospital_mission_open() and not has_info(met_info) then
+        return false
+    end
+    return has_info(met_info) or has_info("sin_campaign_act1_hospital_done") or not hospital_mission_open()
 end
 
 function can_stribog_hub(first_speaker, second_speaker)
+    -- During the first meeting only the introduction is available.
     if not actor_is_sin() then
         return false
     end
@@ -96,40 +257,16 @@ function can_dazhbog_hub(first_speaker, second_speaker)
     return has_info("sin_campaign_met_dazhbog")
 end
 
-function can_dazhbog_tools_gated(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return has_info("sin_campaign_met_dazhbog")
-end
-
 function can_lekobog_hub(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return has_info("sin_campaign_met_lekobog")
-end
-
-function can_lekobog_tools_gated(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return has_info("sin_campaign_met_lekobog")
+    return hub_ready("sin_campaign_met_lekobog")
 end
 
 function can_kormobog_hub(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return has_info("sin_campaign_met_kormobog")
+    return hub_ready("sin_campaign_met_kormobog")
 end
 
-function can_stribog_act2_briefing(first_speaker, second_speaker)
-    if not actor_is_sin() then
-        return false
-    end
-    return has_info("sin_campaign_act2_briefing_unlocked")
-        and not has_info("sin_campaign_act2_briefing_heard")
+function can_stribog_campaign(first_speaker, second_speaker)
+    return can_stribog_hub() and has_info("sin_campaign_act1_hospital_done")
 end
 
 local function meet_brother(info_id)
@@ -150,22 +287,578 @@ function meet_dazhbog(first_speaker, second_speaker)
 end
 
 function meet_lekobog(first_speaker, second_speaker)
-    meet_brother("sin_campaign_met_lekobog")
+    if hospital_mission_open() then
+        meet_brother("sin_campaign_met_lekobog")
+    end
 end
 
 function meet_kormobog(first_speaker, second_speaker)
-    meet_brother("sin_campaign_met_kormobog")
+    if hospital_mission_open() then
+        meet_brother("sin_campaign_met_kormobog")
+    end
 end
 
 function hear_act2_briefing(first_speaker, second_speaker)
-    if not actor_is_sin() then
+    -- Kept so older dialog IDs remain harmless if a save still references them.
+end
+
+-- Runtime text ----------------------------------------------------------------
+
+function stribog_offer_text(first_speaker, second_speaker)
+    local descr = ""
+    if sin_campaign_tasks and sin_campaign_tasks.preview_job then
+        descr = sin_campaign_tasks.preview_job("stribog", first_speaker, second_speaker) or ""
+    end
+    return fill("sin_campaign_flow_235", { ["generated radiant quest description"] = descr })
+end
+
+function stribog_handin_text(first_speaker, second_speaker)
+    return pick({ "sin_campaign_flow_240", "sin_campaign_flow_241" })
+end
+
+function stribog_farewell(first_speaker, second_speaker)
+    return pick({ "sin_campaign_flow_243", "sin_campaign_flow_244", "sin_campaign_flow_245" })
+end
+
+function dazhbog_trade_text(first_speaker, second_speaker)
+    return pick({ "sin_campaign_flow_254", "sin_campaign_flow_255", "sin_campaign_flow_256" })
+end
+
+function dazhbog_repair_text(first_speaker, second_speaker)
+    return pick({ "sin_campaign_flow_259", "sin_campaign_flow_260", "sin_campaign_flow_261" })
+end
+
+function dazhbog_tutorial_text(first_speaker, second_speaker)
+    if sin_campaign_trade and sin_campaign_trade.installed_mechanic_uses_tutorial then
+        if not sin_campaign_trade.installed_mechanic_uses_tutorial() then
+            -- Unknown installed tutorial text stays unchanged.
+            return translated("mechanic_explanation")
+        end
+    end
+    return translated("sin_campaign_flow_301")
+end
+
+function dazhbog_tool_offer(first_speaker, second_speaker)
+    local tier = 1
+    if has_info("sin_campaign_dazhbog_upgrade_tier_2") then
+        tier = 3
+    elseif has_info("sin_campaign_dazhbog_upgrade_tier_1") then
+        tier = 2
+    end
+    local ids = { "sin_campaign_flow_302", "sin_campaign_flow_304", "sin_campaign_flow_306" }
+    local text = translated(ids[tier])
+    if sin_campaign_tasks and sin_campaign_tasks.tool_item_name then
+        local item_name = sin_campaign_tasks.tool_item_name(tier)
+        if item_name and item_name ~= "" then
+            text = text .. " (" .. item_name .. ")"
+        end
+    end
+    return text
+end
+
+function dazhbog_farewell(first_speaker, second_speaker)
+    return pick({ "sin_campaign_flow_264", "sin_campaign_flow_265", "sin_campaign_flow_266" })
+end
+
+function pda_unlock_price_text(first_speaker, second_speaker)
+    local price = 500
+    if sin_campaign_trade and sin_campaign_trade.pda_unlock_price then
+        price = sin_campaign_trade.pda_unlock_price()
+    end
+    return fill("sin_campaign_flow_295", { ["500 RU"] = tostring(price) .. " RU" })
+end
+
+function pda_unlock_pay_text(first_speaker, second_speaker)
+    local price = 500
+    if sin_campaign_trade and sin_campaign_trade.pda_unlock_price then
+        price = sin_campaign_trade.pda_unlock_price()
+    end
+    return fill("sin_campaign_flow_296", { ["500 RU per PDA"] = tostring(price) .. " RU per PDA" })
+end
+
+function lekobog_trade_text(first_speaker, second_speaker)
+    return pick({ "sin_campaign_flow_197", "sin_campaign_flow_198", "sin_campaign_flow_199" })
+end
+
+function lekobog_treat_offer(first_speaker, second_speaker)
+    local opening = pick({ "sin_campaign_flow_213", "sin_campaign_flow_214", "sin_campaign_flow_215" })
+    opening = string.gsub(opening, "%[treatment price%]", "1850 RU")
+    opening = string.gsub(opening, "%[radiation treatment price%]", "1480 RU")
+    return opening
+end
+
+function lekobog_healthy_text(first_speaker, second_speaker)
+    return pick({
+        "sin_campaign_flow_216",
+        "sin_campaign_flow_217",
+        "sin_campaign_flow_218",
+        "sin_campaign_flow_219",
+    })
+end
+
+function lekobog_wound_choice(first_speaker, second_speaker)
+    return string.gsub(translated("sin_campaign_flow_205"), "%[treatment price%]", "1850 RU")
+end
+
+function lekobog_rad_choice(first_speaker, second_speaker)
+    return string.gsub(translated("sin_campaign_flow_207"), "%[radiation treatment price%]", "1480 RU")
+end
+
+function lekobog_both_choice(first_speaker, second_speaker)
+    return string.gsub(translated("sin_campaign_flow_209"), "%[combined treatment price%]", "3350 RU")
+end
+
+function lekobog_work_offer(first_speaker, second_speaker)
+    local text = translated("sin_campaign_flow_221")
+    if sin_campaign_tasks and sin_campaign_tasks.drugkit_item_name then
+        local item_name = sin_campaign_tasks.drugkit_item_name()
+        if item_name and item_name ~= "" and not string.find(text, item_name, 1, true) then
+            text = text .. " (" .. item_name .. ")"
+        end
+    end
+    return text
+end
+
+function lekobog_farewell(first_speaker, second_speaker)
+    return pick({
+        "sin_campaign_flow_200",
+        "sin_campaign_flow_201",
+        "sin_campaign_flow_202",
+        "sin_campaign_flow_203",
+    })
+end
+
+function kormobog_trade_text(first_speaker, second_speaker)
+    return pick({ "sin_campaign_flow_178", "sin_campaign_flow_179", "sin_campaign_flow_180" })
+end
+
+function kormobog_offer_text(first_speaker, second_speaker)
+    local descr = ""
+    if sin_campaign_tasks and sin_campaign_tasks.preview_job then
+        descr = sin_campaign_tasks.preview_job("kormobog", first_speaker, second_speaker) or ""
+    end
+    return fill("sin_campaign_flow_188", { ["generated radiant quest description"] = descr })
+end
+
+function kormobog_handin_text(first_speaker, second_speaker)
+    local amount = 0
+    if sin_campaign_tasks and sin_campaign_tasks.last_reward_money then
+        amount = sin_campaign_tasks.last_reward_money("kormobog") or 0
+    end
+    return fill("sin_campaign_flow_191", { ["payment amount"] = tostring(amount) .. " RU" })
+end
+
+function kormobog_cancel_text(first_speaker, second_speaker)
+    local name = "this job"
+    if sin_campaign_tasks and sin_campaign_tasks.active_job_name then
+        name = sin_campaign_tasks.active_job_name("kormobog") or name
+    end
+    return fill("sin_campaign_flow_192", { ["task name"] = name })
+end
+
+function loan_handover_text(first_speaker, second_speaker)
+    local owed = 0
+    if sin_campaign_trade and sin_campaign_trade.kormobog_debt then
+        owed = sin_campaign_trade.kormobog_debt()
+    end
+    return fill("sin_campaign_flow_193", { ["amount owed"] = tostring(owed) .. " RU" })
+end
+
+function pda_sale_text(first_speaker, second_speaker)
+    if sin_campaign_trade and sin_campaign_trade.pda_sale_speech then
+        return sin_campaign_trade.pda_sale_speech()
+    end
+    return translated("sin_campaign_flow_187")
+end
+
+function kormobog_farewell(first_speaker, second_speaker)
+    return pick({
+        "sin_campaign_flow_164",
+        "sin_campaign_flow_165",
+        "sin_campaign_flow_166",
+        "sin_campaign_flow_167",
+    })
+end
+
+-- Job and service conditions --------------------------------------------------
+
+function stribog_job_available(first_speaker, second_speaker)
+    return sin_campaign_tasks and sin_campaign_tasks.can_offer and sin_campaign_tasks.can_offer("stribog")
+end
+
+function stribog_job_unavailable(first_speaker, second_speaker)
+    return not stribog_job_available()
+end
+
+function can_stribog_handin(first_speaker, second_speaker)
+    return can_stribog_hub() and sin_campaign_tasks and sin_campaign_tasks.ready_to_hand_in and sin_campaign_tasks.ready_to_hand_in("stribog")
+end
+
+function decline_stribog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.decline_job then
+        sin_campaign_tasks.decline_job("stribog")
+    end
+end
+
+function decline_kormobog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.decline_job then
+        sin_campaign_tasks.decline_job("kormobog")
+    end
+end
+
+function accept_stribog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.accept_job then
+        sin_campaign_tasks.accept_job("stribog", first_speaker, second_speaker)
+    end
+end
+
+function complete_stribog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.complete_job then
+        sin_campaign_tasks.complete_job("stribog", first_speaker, second_speaker)
+    end
+end
+
+local function tools_active()
+    return sin_campaign_tasks and sin_campaign_tasks.dazhbog_tools_active and sin_campaign_tasks.dazhbog_tools_active()
+end
+
+function dazhbog_offer_basic(first_speaker, second_speaker)
+    return can_dazhbog_hub() and not tools_active() and not has_info("sin_campaign_dazhbog_upgrade_tier_1")
+end
+
+function dazhbog_offer_advanced(first_speaker, second_speaker)
+    return can_dazhbog_hub() and not tools_active()
+        and has_info("sin_campaign_dazhbog_upgrade_tier_1")
+        and not has_info("sin_campaign_dazhbog_upgrade_tier_2")
+end
+
+function dazhbog_offer_expert(first_speaker, second_speaker)
+    return can_dazhbog_hub() and not tools_active()
+        and has_info("sin_campaign_dazhbog_upgrade_tier_2")
+        and not has_info("sin_campaign_dazhbog_upgrade_tier_3")
+end
+
+function dazhbog_no_work(first_speaker, second_speaker)
+    return not dazhbog_offer_basic() and not dazhbog_offer_advanced() and not dazhbog_offer_expert()
+end
+
+function accept_dazhbog_tools(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.accept_dazhbog_tools then
+        sin_campaign_tasks.accept_dazhbog_tools(first_speaker, second_speaker)
+    end
+end
+
+function handin_dazhbog_tools(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.handin_dazhbog_tools then
+        sin_campaign_tasks.handin_dazhbog_tools(first_speaker, second_speaker)
+    end
+end
+
+function can_handin_basic(first_speaker, second_speaker)
+    return can_dazhbog_hub() and sin_campaign_tasks and sin_campaign_tasks.can_handin_tools and sin_campaign_tasks.can_handin_tools(1)
+end
+
+function can_handin_advanced(first_speaker, second_speaker)
+    return can_dazhbog_hub() and sin_campaign_tasks and sin_campaign_tasks.can_handin_tools and sin_campaign_tasks.can_handin_tools(2)
+end
+
+function can_handin_expert(first_speaker, second_speaker)
+    return can_dazhbog_hub() and sin_campaign_tasks and sin_campaign_tasks.can_handin_tools and sin_campaign_tasks.can_handin_tools(3)
+end
+
+function can_dazhbog_repair(first_speaker, second_speaker)
+    if not can_dazhbog_hub() then
+        return false
+    end
+    if sin_campaign_trade and sin_campaign_trade.installed_mechanic_uses_tutorial then
+        return not sin_campaign_trade.installed_mechanic_uses_tutorial()
+    end
+    return true
+end
+
+function can_dazhbog_tutorial(first_speaker, second_speaker)
+    if not can_dazhbog_hub() then
+        return false
+    end
+    if sin_campaign_trade and sin_campaign_trade.installed_mechanic_uses_tutorial then
+        return sin_campaign_trade.installed_mechanic_uses_tutorial()
+    end
+    return false
+end
+
+function can_dazhbog_repair_collect(first_speaker, second_speaker)
+    if not can_dazhbog_hub() then
+        return false
+    end
+    if inventory_upgrades and inventory_upgrades.has_repair_info then
+        return inventory_upgrades.has_repair_info(first_speaker, second_speaker)
+    end
+    return false
+end
+
+function repair_ready(first_speaker, second_speaker)
+    return inventory_upgrades and inventory_upgrades.has_repaired_items and inventory_upgrades.has_repaired_items(first_speaker, second_speaker)
+end
+
+function repair_not_ready(first_speaker, second_speaker)
+    return inventory_upgrades and inventory_upgrades.dont_has_repaired_items and inventory_upgrades.dont_has_repaired_items(first_speaker, second_speaker)
+end
+
+function repair_collect_fallback(first_speaker, second_speaker)
+    return not repair_ready(first_speaker, second_speaker) and not repair_not_ready(first_speaker, second_speaker)
+end
+
+function return_repaired_items(first_speaker, second_speaker)
+    if inventory_upgrades and inventory_upgrades.give_repaired_items then
+        inventory_upgrades.give_repaired_items(first_speaker, second_speaker)
+    end
+end
+
+function can_dazhbog_pda(first_speaker, second_speaker)
+    if not can_dazhbog_hub() then
+        return false
+    end
+    return ui_pda_npc_tab and ui_pda_npc_tab.have_encrypted_pda and ui_pda_npc_tab.have_encrypted_pda(first_speaker, second_speaker)
+end
+
+function can_pay_pda_unlock(first_speaker, second_speaker)
+    return ui_pda_npc_tab and ui_pda_npc_tab.have_encrypted_pda_money and ui_pda_npc_tab.have_encrypted_pda_money(first_speaker, second_speaker)
+end
+
+function pay_and_unlock_pdas(first_speaker, second_speaker)
+    if ui_pda_npc_tab and ui_pda_npc_tab.take_encrypted_pda_money then
+        ui_pda_npc_tab.take_encrypted_pda_money(first_speaker, second_speaker)
+    end
+    if ui_pda_npc_tab and ui_pda_npc_tab.unlock_encrypted_pda then
+        ui_pda_npc_tab.unlock_encrypted_pda(first_speaker, second_speaker)
+    end
+end
+
+function open_dazhbog_trade(first_speaker, second_speaker)
+    if sin_campaign_trade and sin_campaign_trade.open_trade then
+        sin_campaign_trade.open_trade("dazhbog", first_speaker, second_speaker)
+    elseif dialogs and dialogs.npc_is_trader then
+        dialogs.npc_is_trader(first_speaker, second_speaker)
+    end
+end
+
+function open_lekobog_trade(first_speaker, second_speaker)
+    if sin_campaign_trade and sin_campaign_trade.open_trade then
+        sin_campaign_trade.open_trade("lekobog", first_speaker, second_speaker)
+    elseif dialogs and dialogs.npc_is_trader then
+        dialogs.npc_is_trader(first_speaker, second_speaker)
+    end
+end
+
+function open_kormobog_trade(first_speaker, second_speaker)
+    if sin_campaign_trade and sin_campaign_trade.open_trade then
+        sin_campaign_trade.open_trade("kormobog", first_speaker, second_speaker)
+    elseif dialogs and dialogs.npc_is_trader then
+        dialogs.npc_is_trader(first_speaker, second_speaker)
+    end
+end
+
+function lekobog_treat_fallback(first_speaker, second_speaker)
+    -- If the player is hurt but cannot pay, keep a decline path available.
+    if dialogs and dialogs.is_actor_not_healthy and dialogs.is_actor_not_healthy() then
+        local injured = dialogs.is_actor_injured and dialogs.is_actor_injured()
+        local irradiated = dialogs.is_actor_irradiated and dialogs.is_actor_irradiated()
+        local both = dialogs.is_actor_injured_irradiated and dialogs.is_actor_injured_irradiated()
+        return not injured and not irradiated and not both
+    end
+    return false
+end
+
+function can_lekobog_work(first_speaker, second_speaker)
+    -- Keep the topic after the kit is accepted. The unavailable reply covers an active job.
+    return can_lekobog_hub()
+end
+
+function lekobog_job_available(first_speaker, second_speaker)
+    return can_lekobog_hub()
+        and not has_info("sin_campaign_lekobog_drugkit_done")
+        and not (sin_campaign_tasks and sin_campaign_tasks.lekobog_job_active and sin_campaign_tasks.lekobog_job_active())
+end
+
+function lekobog_job_unavailable(first_speaker, second_speaker)
+    return not lekobog_job_available()
+end
+
+function can_lekobog_handin(first_speaker, second_speaker)
+    return can_lekobog_hub() and sin_campaign_tasks and sin_campaign_tasks.can_handin_drugkit and sin_campaign_tasks.can_handin_drugkit()
+end
+
+function accept_lekobog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.accept_lekobog_job then
+        sin_campaign_tasks.accept_lekobog_job(first_speaker, second_speaker)
+    end
+end
+
+function handin_lekobog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.handin_lekobog_job then
+        sin_campaign_tasks.handin_lekobog_job(first_speaker, second_speaker)
+    end
+end
+
+function can_lekobog_about(first_speaker, second_speaker)
+    return can_lekobog_hub() and not has_info("sin_campaign_lekobog_about_done")
+end
+
+function lekobog_about_done(first_speaker, second_speaker)
+    give_info("sin_campaign_lekobog_about_done")
+end
+
+function kormobog_no_debt(first_speaker, second_speaker)
+    return not (sin_campaign_trade and sin_campaign_trade.kormobog_has_debt and sin_campaign_trade.kormobog_has_debt())
+end
+
+function kormobog_has_debt(first_speaker, second_speaker)
+    return sin_campaign_trade and sin_campaign_trade.kormobog_has_debt and sin_campaign_trade.kormobog_has_debt()
+end
+
+function can_kormobog_routes(first_speaker, second_speaker)
+    if not can_kormobog_hub() then
+        return false
+    end
+    if txr_routes and txr_routes.check_all_routes then
+        return txr_routes.check_all_routes(first_speaker, second_speaker)
+    end
+    return false
+end
+
+function route_unaffordable(first_speaker, second_speaker)
+    -- Shown only when routes remain but none of the priced choices passed.
+    return can_kormobog_routes(first_speaker, second_speaker)
+end
+
+function route_fallback(first_speaker, second_speaker)
+    return true
+end
+
+function can_kormobog_pda(first_speaker, second_speaker)
+    if not can_kormobog_hub() then
+        return false
+    end
+    return dialogs and dialogs.condition_actor_has_valuable_item and dialogs.condition_actor_has_valuable_item(first_speaker, second_speaker)
+end
+
+function sell_pdas(first_speaker, second_speaker)
+    if sin_campaign_trade and sin_campaign_trade.sell_pdas then
+        sin_campaign_trade.sell_pdas(first_speaker, second_speaker)
+    end
+end
+
+function can_kormobog_task(first_speaker, second_speaker)
+    -- Keep the topic while a job is active. can_offer is false then, so flow_189 answers.
+    return can_kormobog_hub()
+end
+
+function kormobog_job_available(first_speaker, second_speaker)
+    return sin_campaign_tasks and sin_campaign_tasks.can_offer and sin_campaign_tasks.can_offer("kormobog")
+end
+
+function kormobog_job_unavailable(first_speaker, second_speaker)
+    return not kormobog_job_available()
+end
+
+function accept_kormobog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.accept_job then
+        sin_campaign_tasks.accept_job("kormobog", first_speaker, second_speaker)
+    end
+end
+
+function can_kormobog_handin(first_speaker, second_speaker)
+    return can_kormobog_hub() and sin_campaign_tasks and sin_campaign_tasks.ready_to_hand_in and sin_campaign_tasks.ready_to_hand_in("kormobog")
+end
+
+function complete_kormobog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.complete_job then
+        sin_campaign_tasks.complete_job("kormobog", first_speaker, second_speaker)
+    end
+end
+
+function can_kormobog_cancel(first_speaker, second_speaker)
+    return can_kormobog_hub() and sin_campaign_tasks and sin_campaign_tasks.job_active and sin_campaign_tasks.job_active("kormobog")
+        and not (sin_campaign_tasks.ready_to_hand_in and sin_campaign_tasks.ready_to_hand_in("kormobog"))
+end
+
+function cancel_kormobog_job(first_speaker, second_speaker)
+    if sin_campaign_tasks and sin_campaign_tasks.cancel_job then
+        sin_campaign_tasks.cancel_job("kormobog")
+    end
+end
+
+function can_kormobog_loan(first_speaker, second_speaker)
+    return can_kormobog_hub() and kormobog_no_debt()
+end
+
+function kormobog_can_lend(first_speaker, second_speaker)
+    return sin_campaign_trade and sin_campaign_trade.sin_goodwill and sin_campaign_trade.sin_goodwill() >= 500
+end
+
+function kormobog_cannot_lend(first_speaker, second_speaker)
+    return not kormobog_can_lend()
+end
+
+function can_borrow_1000()
+    return kormobog_can_lend()
+end
+function can_borrow_2500()
+    return sin_campaign_trade and sin_campaign_trade.sin_goodwill and sin_campaign_trade.sin_goodwill() >= 1000
+end
+function can_borrow_5000()
+    return sin_campaign_trade and sin_campaign_trade.sin_goodwill and sin_campaign_trade.sin_goodwill() >= 1500
+end
+function can_borrow_10000()
+    return sin_campaign_trade and sin_campaign_trade.sin_goodwill and sin_campaign_trade.sin_goodwill() >= 2000
+end
+
+function borrow_1000()
+    if sin_campaign_trade and sin_campaign_trade.borrow then sin_campaign_trade.borrow(1000) end
+end
+function borrow_2500()
+    if sin_campaign_trade and sin_campaign_trade.borrow then sin_campaign_trade.borrow(2500) end
+end
+function borrow_5000()
+    if sin_campaign_trade and sin_campaign_trade.borrow then sin_campaign_trade.borrow(5000) end
+end
+function borrow_10000()
+    if sin_campaign_trade and sin_campaign_trade.borrow then sin_campaign_trade.borrow(10000) end
+end
+
+function can_kormobog_debt(first_speaker, second_speaker)
+    return can_kormobog_hub() and kormobog_has_debt()
+end
+
+function can_repay_debt(first_speaker, second_speaker)
+    if not db.actor or not sin_campaign_trade or not sin_campaign_trade.kormobog_debt then
+        return false
+    end
+    return db.actor:money() >= sin_campaign_trade.kormobog_debt()
+end
+
+function repay_debt(first_speaker, second_speaker)
+    if sin_campaign_trade and sin_campaign_trade.repay then
+        sin_campaign_trade.repay()
+    end
+end
+
+local function register_chern_dialog()
+    if not xr_conditions then
         return
     end
-    if db.actor and db.actor.give_info_portion and not has_info("sin_campaign_act2_briefing_heard") then
-        db.actor:give_info_portion("sin_campaign_act2_briefing_heard")
+    xr_conditions.sin_campaign_chern_dialog = function(actor, npc, p)
+        local want = p and p[1]
+        local talking = npc and npc.is_talking and npc:is_talking()
+        if talking and chern_held_dialog then
+            return chern_held_dialog == want
+        end
+        chern_held_dialog = current_chern_dialog()
+        return chern_held_dialog == want
     end
 end
 
 function on_game_start()
-    -- Dialog functions are invoked by the engine from XML, not from callbacks.
+    register_chern_dialog()
+    -- Dialog functions are invoked by the engine from XML.
 end

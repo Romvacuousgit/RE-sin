@@ -1,254 +1,847 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
 
-  <!-- Чернобог, акт 1 -->
   <string id="sin_campaign_chernobog_name">
     <text>Чернобог</text>
   </string>
   <string id="sin_campaign_chernobog_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Чернобог, голос Греха. Он ждёт под Генераторами тех, кто ещё помнит, зачем создавали Зону.</text>
   </string>
   <string id="sin_campaign_chernobog_voice_cue">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Брат. Зона призвала тебя. Спустись под Генераторы. Я жду.</text>
   </string>
   <string id="sin_campaign_pda_note_header">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Запись в ПДА</text>
+    <text>Чернобог</text>
   </string>
   <string id="sin_campaign_pda_under_generators">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Я услышал в голове гремящий голос, похожий на Исполнителя Желаний. Он звал меня под Генераторы. Я сам записал это, чтобы не забыть.</text>
+    <text>Брат, тебя призвали служить Зоне.
+
+Приди в лабораторию под почтенными Генераторами. Ты должен спуститься в нижние камеры. Я буду ждать тебя там.</text>
   </string>
   <string id="sin_campaign_act1_beckoning_title">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Зов</text>
   </string>
   <string id="sin_campaign_act1_beckoning_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Голос, похожий на Исполнителя Желаний, звал меня под Генераторы. Нужно найти Чернобога в лаборатории внизу и услышать, зачем призвали Грех.</text>
+    <text>Наш Отец, Чернобог, призвал меня в лабораторию под почтенными Генераторами. Я должен спуститься в нижние камеры и поговорить с ним.</text>
   </string>
   <string id="sin_campaign_act1_beckoning_descr_done">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Чернобог рассказал, кто такой Грех на самом деле. Братья в Госпитале ждут.</text>
+    <text>Наш Отец доверил мне Цикатрикс, чтобы хранить мою жизнь на службе Мастерам. Он дал его мне незаряженным. Его сила должна восстановиться, пока я ношу его на поясе артефактов.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Ты услышал зов, брат. Хорошо. Садись. Другие слышат шум. Мы слышим работу, которую начали.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Грех — это не Монолит. О-Сознание сломало Монолит и научило его поклоняться. Мы были конторскими служащими и инженерами, которые создали Зону и О-Сознание. Мы понимаем это место, потому что сделали его.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_2">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Мы не хотим бежать из Зоны. Мы хотим её расширить. Это не безумие. Это цель, которую мы записали в первые машины. Монолит всё ещё чувствует эту правду, поэтому чтит нас как часть структуры, которой кланяется.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_3">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Возьми этот щит. Это малый осколок старой работы, настроенный держать брата на ногах. Потом иди в Госпиталь. Стрибог, Дажьбог, Лекобог и Кормобог держат дом в порядке. Встреть их. Вспомни их имена.</text>
   </string>
   <string id="sin_campaign_chernobog_act1_4">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Иди, брат. Зона слушает.</text>
   </string>
   <string id="sin_campaign_chernobog_repeat_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Сначала Госпиталь. Братья расскажут остальное, когда акт 1 будет закончен.</text>
   </string>
-
-  <!-- Артефакт-щит -->
   <string id="sin_campaign_af_shield_name">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Щит Греха</text>
+    <text>Цикатрикс</text>
   </string>
   <string id="sin_campaign_af_shield_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Перезаряжаемый защитный артефакт, выданный Чернобогом. Пока он надет на пояс и заряжен, он поглощает большую часть урона от пуль и сам восстанавливает заряд. Если заряд полностью исчерпан, щит молчит, пока снова не зарядится полностью. Состояние предмета показывает оставшийся заряд. Предмет кампании. На открытом рынке не продаётся.</text>
+    <text>Гравитационный артефакт, связанный с каждым бойцом ячейки Греха при посвящении. На поясе артефактов он тянет входящие пули и гасит их скорость, пока поле держит заряд. Длительный огонь истощает тягу и заряд; когда поле рушится, защита пропадает, пока цикатрикс снова полностью не закроется. Чернобог даёт его незаряженным. Он заряжается только на поясе артефактов: медленно, пока цел, быстрее, пока сломан. На поясе он снижает урон от пуль на 70%. Поле раскрывает только пояс. Слит с носителем, его нельзя продать, выбросить или спрятать.</text>
   </string>
-
-  <!-- Госпиталь -->
   <string id="sin_campaign_hospital_hub_name">
     <text>Госпиталь</text>
   </string>
   <string id="sin_campaign_act1_hospital_title">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Среди братьев</text>
   </string>
   <string id="sin_campaign_act1_hospital_descr">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Чернобог послал меня в Госпиталь. Нужно встретить Стрибога, Дажьбога, Лекобога и Кормобога.</text>
+    <text>Наш Отец послал меня к нашим братьям в Госпиталь. Стрибог принимает доклады братьев по радио и может дать мне поручения. Дажьбог содержит их снаряжение. Кормобог кормит братьев, а Лекобог лечит их раны. Я должен поговорить со всеми четверыми и подготовиться служить Зоне.</text>
   </string>
   <string id="sin_campaign_act1_hospital_descr_progress">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Я уже встретил часть братьев Госпиталя. Стрибога, Дажьбога, Лекобога и Кормобога ещё нужно найти, если я с ними не говорил.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_stribog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Мне ещё нужно встретить Стрибога у доски и рации Госпиталя.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_dazhbog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Мне ещё нужно встретить Дажьбога, механика, который помогал собирать Генераторы.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_lekobog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Мне ещё нужно встретить Лекобога, медика Госпиталя.</text>
   </string>
   <string id="sin_campaign_act1_hospital_left_kormobog">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Мне ещё нужно встретить Кормобога на кухне Госпиталя.</text>
   </string>
   <string id="sin_campaign_act1_hospital_descr_done">
-    <!-- PLACEHOLDER: Astra creative pass -->
-    <text>Я встретил всех четырёх братьев Госпиталя. Акт 1 закончен. Стрибог может рассказать, что будет дальше.</text>
+    <text>Я поговорил со Стрибогом, Дажьбогом, Кормобогом и Лекобогом. Их трудами наши крестоносцы остаются вооружены и готовы исполнять волю Мастеров. Я знаю, где искать припасы, ремонт и работу. Теперь я должен внести свою долю.</text>
   </string>
-
-  <!-- Стрибог -->
   <string id="sin_campaign_stribog_name">
     <text>Стрибог</text>
   </string>
   <string id="sin_campaign_stribog_role">
-    <text>Вестник и выдача заданий по рации у доски Госпиталя.</text>
+    <text>Связной и постановщик заданий у доски Госпиталя.</text>
   </string>
   <string id="sin_campaign_stribog_descr">
     <text>Стрибог, бог рассеивающий, несёт весть между братьями и вывешивает работу у доски Госпиталя.</text>
   </string>
   <string id="sin_campaign_stribog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Доска готова, брат, когда будешь готов ты.</text>
   </string>
   <string id="sin_campaign_stribog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Ты нашёл доску. Я Стрибог. Я ношу вести, держу рацию и посылаю братьев туда, где есть работа.</text>
   </string>
   <string id="sin_campaign_stribog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Встреть Дажьбога у верстака, Лекобога в палате и Кормобога на кухне. Когда все четверо узнают твоё лицо, возвращайся. Я расскажу, чего кампания хочет от Греха.</text>
   </string>
   <string id="sin_campaign_stribog_act2_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Акт 1 закончен. Слушай, дальше работа тяжелее. Основная кампания — своя у Греха: Стрелок ещё ходит, лаборатории ещё хранят наши бумаги, Бессмертный Грех ещё ждёт, а Генераторы ещё решают, как далеко может уйти Зона.</text>
   </string>
   <string id="sin_campaign_stribog_act2_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Есть и вторая линия. Монолит чтит нас. В следующей сборке мы будем управлять этим почтением: держать их полезными, не давать им тратить себя впустую и оставлять их поклонение направленным на структуру, которую мы построили.</text>
   </string>
   <string id="sin_campaign_stribog_act2_2">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Этот брифинг — только предварительный. Сами задания придут в следующей версии. Отдохни, починись и будь готов, брат.</text>
   </string>
-
-  <!-- Дажьбог -->
   <string id="sin_campaign_dazhbog_name">
     <text>Дажьбог</text>
   </string>
   <string id="sin_campaign_dazhbog_role">
-    <text>Механик. Врата базовых инструментов этапа 2.</text>
+    <text>Механик и поставщик снаряжения.</text>
   </string>
   <string id="sin_campaign_dazhbog_descr">
     <text>Дажьбог, бог дающий, содержит снаряжение братьев. Он помогал собирать Генераторы. Базовые инструменты открывают его верстак на этапе 2.</text>
   </string>
   <string id="sin_campaign_dazhbog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Неси то, что нужно починить, брат.</text>
   </string>
   <string id="sin_campaign_dazhbog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Я Дажьбог. Я помогал собирать Генераторы и до сих пор держу снаряжение Греха живым. Если искрит, клинит или врёт — неси сюда.</text>
   </string>
   <string id="sin_campaign_dazhbog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Базовые инструменты понадобятся позже. Пока запомни мой верстак и иди к остальным.</text>
   </string>
   <string id="sin_campaign_dazhbog_tools_gated_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Верстак закрыт, пока не появятся базовые инструменты. Возвращайся, когда эта работа будет готова, брат.</text>
   </string>
-
-  <!-- Лекобог -->
   <string id="sin_campaign_lekobog_name">
     <text>Лекобог</text>
   </string>
   <string id="sin_campaign_lekobog_role">
-    <text>Медик. Врата медицинских инструментов этапа 2.</text>
+    <text>Медик.</text>
   </string>
   <string id="sin_campaign_lekobog_descr">
     <text>Лекобог, бог исцеляющий, ухаживает за ранеными в Госпитале. Медицинские инструменты открывают его пост на этапе 2.</text>
   </string>
   <string id="sin_campaign_lekobog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Садись, если ранен, брат.</text>
   </string>
   <string id="sin_campaign_lekobog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Я Лекобог. Госпиталь сначала лазарет, а уже потом крепость. Если течёшь кровью, иди ко мне, прежде чем играть в героя.</text>
   </string>
   <string id="sin_campaign_lekobog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Медицинские инструменты позже откроют больше на этом посту. Сегодня мне нужно только, чтобы ты знал, где держат раненых.</text>
   </string>
   <string id="sin_campaign_lekobog_tools_gated_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Лазарет ещё не открыт полностью. Медицинские инструменты будут позже. Если ранен, я всё равно покажу, где лечь.</text>
   </string>
-
-  <!-- Кормобог -->
   <string id="sin_campaign_kormobog_name">
     <text>Кормобог</text>
   </string>
   <string id="sin_campaign_kormobog_role">
-    <text>Повар. Без квеста-врат.</text>
+    <text>Повар и бармен.</text>
   </string>
   <string id="sin_campaign_kormobog_descr">
     <text>Кормобог, бог кормящий, держит кухню Госпиталя. Он не требует квеста-врат.</text>
   </string>
   <string id="sin_campaign_kormobog_greeting">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Ешь, пока можно, брат.</text>
   </string>
   <string id="sin_campaign_kormobog_intro_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Я Кормобог. Голодные братья делают глупости. Садись. Ешь. Зона подождёт, пока миска не опустеет.</text>
   </string>
   <string id="sin_campaign_kormobog_intro_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Я не прошу ни врат, ни дани. Просто вернись достаточно живым, чтобы поесть снова.</text>
   </string>
-
-  <!-- Почтительные варианты Монолита -->
   <string id="sin_campaign_monolith_charon_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Ты идёшь как Грех. Монолит помнит создателей. Говори, и я выслушаю так, как слушают саму структуру.</text>
   </string>
   <string id="sin_campaign_monolith_charon_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Старые задания остаются. Новой работы сегодня не будет. Иди с уважением Монолита.</text>
   </string>
   <string id="sin_campaign_monolith_rabbit_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Грех. Торговцы всё ещё торгуют, но мы не забываем, кто положил первые схемы. Что тебе нужно со складов Дворца?</text>
   </string>
   <string id="sin_campaign_monolith_rabbit_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Те же товары, те же дороги. Меняется только приветствие, когда входит создатель.</text>
   </string>
   <string id="sin_campaign_monolith_eidolon_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Выжигатель научил нас преклоняться. Грех научил Выжигатель говорить. Я вижу тебя, создатель.</text>
   </string>
   <string id="sin_campaign_monolith_eidolon_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Мой дозор не меняется. Меняется твоё присутствие. Монолит готов.</text>
   </string>
   <string id="sin_campaign_monolith_taskgiver_0">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Брат Греха. Мы держим те же обязанности, но предлагаем их с почтением. Монолит служит структуре, которую вы начали.</text>
   </string>
   <string id="sin_campaign_monolith_taskgiver_1">
-    <!-- PLACEHOLDER: Astra creative pass -->
     <text>Проси обычную работу, если хочешь. Нового ничего не вывешено. Другой только тон.</text>
   </string>
+  <string id="sin_campaign_task_stribog_title">
+    <text>Поручение Греха</text>
+  </string>
+  <string id="sin_campaign_task_kormobog_title">
+    <text>Работа в Госпитале</text>
+  </string>
+  <string id="sin_campaign_task_dazhbog_tools_title">
+    <text>Инструменты для мастерской</text>
+  </string>
+  <string id="sin_campaign_task_lekobog_drugkit_title">
+    <text>Набор для изготовления препаратов</text>
+  </string>
+  <string id="sin_campaign_task_generic_descr">
+    <text>Выполняется работа для Госпиталя.</text>
+  </string>
+  <string id="sin_campaign_flow_0">
+    <text>Подойди ближе, брат. Ты должен кое-что получить, прежде чем начнёшь своё служение.</text>
+  </string>
+  <string id="sin_campaign_flow_1">
+    <text>Я ответил на твой зов, Отец. Как мне служить?</text>
+  </string>
+  <string id="sin_campaign_flow_2">
+    <text>Ты должен внести свою долю, как и все наши братья. Мастера дали нам цель. Через наше служение человечество может понять Зону и спастись от собственной разрушительной природы.
 
+Но сначала ты должен встретить тех, кто поможет тебе нести это служение.
+
+Наши братья в Госпитале помогут тебе подготовиться.
+
+Поговори со Стрибогом. Он снабжает наших крестоносцев оружием, боеприпасами и провизией. Он также может дать тебе работу, когда ты будешь готов служить.
+
+Ты также должен встретить Дажьбога. Он служил Мастерам инженером ещё до создания Зоны. Он помогал собирать почтенные Генераторы, а теперь поддерживает снаряжение наших братьев.
+
+Встреть Кормобога, нашего повара. Он кормит наших братьев.
+
+Ты также должен встретить Лекобога, нашего медика. Он лечит раны наших братьев.
+
+Скажи им, что я тебя послал.</text>
+  </string>
+  <string id="sin_campaign_flow_3">
+    <text>Где мне найти наших братьев?</text>
+  </string>
+  <string id="sin_campaign_flow_4">
+    <text>Ты найдёшь всех четверых в Госпитале. Их места отмечены на твоём КПК.</text>
+  </string>
+  <string id="sin_campaign_flow_5">
+    <text>Я пойду к ним, Отец.</text>
+  </string>
+  <string id="sin_campaign_flow_6">
+    <text>Иди, брат. Дай им знать о себе и узнай, как ты можешь служить.</text>
+  </string>
+  <string id="sin_campaign_flow_7">
+    <text>Что ты доверишь мне?</text>
+  </string>
+  <string id="sin_campaign_flow_8">
+    <text>Это Цикатрикс. Держи его при себе, брат. Он поможет сохранить твою жизнь, пока ты исполняешь волю Мастеров.
+
+Помести его на пояс артефактов, и его поле защитит тебя от большей части урона от пуль. Каждый удар ослабляет поле.
+
+Когда его сила иссякнет, ему нужно восстановиться. Если поле полностью рухнуло, ты должен дать ему полностью восстановиться, прежде чем снова им пользоваться.
+
+Помни о его пределах. Дары Зоны нужно использовать мудро.</text>
+  </string>
+  <string id="sin_campaign_flow_9">
+    <text>Я принимаю этот дар, Отец.</text>
+  </string>
+  <string id="sin_campaign_flow_10">
+    <text>Возьми его, брат. В нём ещё нет силы. Держи его на поясе, пока он не восстановится.
+
+Пусть он хранит тебя на службе Зоне.</text>
+  </string>
+  <string id="sin_campaign_flow_11">
+    <text>Мне нужно больше времени.</text>
+  </string>
+  <string id="sin_campaign_flow_12">
+    <text>Тогда возвращайся, когда будешь готов принять его.</text>
+  </string>
+  <string id="sin_campaign_flow_13">
+    <text>Я ещё не готов, Отец.</text>
+  </string>
+  <string id="sin_campaign_flow_14">
+    <text>Тогда возвращайся, когда будешь готов, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_15">
+    <text>Ты готов теперь, брат?</text>
+  </string>
+  <string id="sin_campaign_flow_16">
+    <text>Я готов, Отец.</text>
+  </string>
+  <string id="sin_campaign_flow_17">
+    <text>Подойди, брат. Я позабочусь, чтобы ты мог хорошо служить Зоне.</text>
+  </string>
+  <string id="sin_campaign_flow_18">
+    <text>Наш Отец послал меня дать знать о себе.</text>
+  </string>
+  <string id="sin_campaign_flow_20">
+    <text>Что я могу сделать, чтобы служить нашему делу?</text>
+  </string>
+  <string id="sin_campaign_flow_22">
+    <text>Дай мне поручение, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_50">
+    <text>В Зоне есть больше, чем кажется на первый взгляд.</text>
+  </string>
+  <string id="sin_campaign_flow_51">
+    <text>Наш Отец велел мне найти тебя, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_52">
+    <text>Тогда входи, брат. Дай мне взглянуть, что ты несёшь.
+
+Я помогаю нашим крестоносцам держать снаряжение в порядке, чтобы они могли исполнять волю Мастеров. Приходи ко мне, когда твоему понадобится внимание. Ты должен беречь то, что тебе дано, если хочешь, чтобы оно служило тебе хорошо.
+
+И если найдёшь подходящие инструменты за нашими стенами, принеси их сюда. С лучшими инструментами я смогу сделать больше для наших братьев.</text>
+  </string>
+  <string id="sin_campaign_flow_53">
+    <text>Наш Отец сказал, что ты помогал собирать почтенные Генераторы.</text>
+  </string>
+  <string id="sin_campaign_flow_54">
+    <text>Я навсегда остаюсь лишь смиренным слугой. Знаешь, брат, я работал инженером у Мастеров ещё до создания Зоны. Я был одним из многих, кто собирал почтенные Генераторы, без какой-либо власти, и играл небольшую, но важную роль в создании Зоны. Когда Мастера вознеслись в Вырай и наш Отец, Чернобог, был отпущен исполнять их волю, он принял меня в ряды новорождённого Греха в признание моей роли в миссии и механических навыков. Теперь я непрестанно тружусь, чтобы держать снаряжение наших крестоносцев в удовлетворительном состоянии, дабы и они могли исполнять волю Мастеров.</text>
+  </string>
+  <string id="sin_campaign_flow_55">
+    <text>Спасибо, брат. Пусть твоё служение продолжается.</text>
+  </string>
+  <string id="sin_campaign_flow_56">
+    <text>Есть ли у Мастеров поручение для меня?</text>
+  </string>
+  <string id="sin_campaign_flow_99">
+    <text>Входи, брат. Немного еды и питья вернут тебе силы.</text>
+  </string>
+  <string id="sin_campaign_flow_104">
+    <text>Подойди ближе, брат. Скажи, где болит.</text>
+  </string>
+  <string id="sin_campaign_flow_109">
+    <text>Не думаю. Ты должен мне деньги, помнишь? Лучше скорее верни долг.</text>
+  </string>
+  <string id="sin_campaign_flow_139">
+    <text>Я ещё не готов.</text>
+  </string>
+  <string id="sin_campaign_flow_141">
+    <text>Брат, что у тебя сегодня есть поесть и выпить? [Trade]</text>
+  </string>
+  <string id="sin_campaign_flow_142">
+    <text>Брат Кормо, есть ли у тебя какая-нибудь информация для меня?</text>
+  </string>
+  <string id="sin_campaign_flow_143">
+    <text>Эй, Корм, знаешь ли ты скрытые маршруты, о которых я мог бы тебе заплатить?</text>
+  </string>
+  <string id="sin_campaign_flow_144">
+    <text>Хорошо, Кормо. Вот деньги.</text>
+  </string>
+  <string id="sin_campaign_flow_145">
+    <text>Эй, Кормо, я подобрал несколько КПК. Хочешь взглянуть?</text>
+  </string>
+  <string id="sin_campaign_flow_146">
+    <text>Они все твои, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_147">
+    <text>Всё равно спасибо. Пожалуй, пока оставлю их себе.</text>
+  </string>
+  <string id="sin_campaign_flow_151">
+    <text>Эй, брат Кормо, есть ли какая-нибудь работёнка, на которой я мог бы заработать?</text>
+  </string>
+  <string id="sin_campaign_flow_152">
+    <text>Конечно. Я займусь этим для тебя.</text>
+  </string>
+  <string id="sin_campaign_flow_153">
+    <text>Эй, Кормо! Та работа, что ты мне дал, сделана.</text>
+  </string>
+  <string id="sin_campaign_flow_154">
+    <text>Спасибо, брат. Всегда приятно с тобой говорить.</text>
+  </string>
+  <string id="sin_campaign_flow_155">
+    <text>Прости, Корм. Я не смог закончить ту работу, что ты мне дал.</text>
+  </string>
+  <string id="sin_campaign_flow_156">
+    <text>Да, давай отменим. Прости за это.</text>
+  </string>
+  <string id="sin_campaign_flow_157">
+    <text>Вообще-то неважно. Я продолжу.</text>
+  </string>
+  <string id="sin_campaign_flow_158">
+    <text>Эй, брат Кормо, у меня туговато с деньгами. Не мог бы ты одолжить немного?</text>
+  </string>
+  <string id="sin_campaign_flow_159">
+    <text>Спасибо, Кормо. Это очень помогает.</text>
+  </string>
+  <string id="sin_campaign_flow_160">
+    <text>Спасибо за предложение, брат. Пока откажусь.</text>
+  </string>
+  <string id="sin_campaign_flow_161">
+    <text>О, Кормо, я хотел поговорить о деньгах, которые тебе должен.</text>
+  </string>
+  <string id="sin_campaign_flow_162">
+    <text>Вот, держи. Спасибо, что выручил, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_163">
+    <text>Пока нет, прости. Вернусь, когда будут деньги.</text>
+  </string>
+  <string id="sin_campaign_flow_164">
+    <text>Береги себя, брат. Скоро увидимся.</text>
+  </string>
+  <string id="sin_campaign_flow_165">
+    <text>До скорого, Кормо!</text>
+  </string>
+  <string id="sin_campaign_flow_166">
+    <text>Рад был тебя видеть, Корм. Пока!</text>
+  </string>
+  <string id="sin_campaign_flow_167">
+    <text>Спасибо за всё, брат Кормо. Ещё увидимся.</text>
+  </string>
+  <string id="sin_campaign_flow_169">
+    <text>Брат, у тебя есть плата?</text>
+  </string>
+  <string id="sin_campaign_flow_170">
+    <text>Ты один из нас, брат. Этого я не отрицаю. Но я не знаю, как долго ты им останешься, а Зона — опасное место. Возвращайся, когда заслужишь больше уважения среди братьев.</text>
+  </string>
+  <string id="sin_campaign_flow_171">
+    <text>Да, брат. Сколько тебе нужно?</text>
+  </string>
+  <string id="sin_campaign_flow_172">
+    <text>Тысячи рублей будет достаточно.</text>
+  </string>
+  <string id="sin_campaign_flow_173">
+    <text>Не мог бы ты выделить 2 500 рублей?</text>
+  </string>
+  <string id="sin_campaign_flow_174">
+    <text>Пяти тысяч рублей должно хватить.</text>
+  </string>
+  <string id="sin_campaign_flow_175">
+    <text>Мне нужно 10 000 рублей, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_176">
+    <text>Добро пожаловать в мой бар, брат. Сюда приходят все наши братья за тёплой едой, минутой отдыха и крепким напитком. За ним лежит Госпиталь, дом, который мы устроили себе в Зоне, той самой Зоне, которую однажды понесём всему человечеству. А пока — выпей!</text>
+  </string>
+  <string id="sin_campaign_flow_177">
+    <text>Дай взглянуть, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_178">
+    <text>Конечно, угощайся. Еды и питья хватит на всех.</text>
+  </string>
+  <string id="sin_campaign_flow_179">
+    <text>Взгляни, брат. В Зоне тебе понадобятся силы.</text>
+  </string>
+  <string id="sin_campaign_flow_180">
+    <text>Вот что у меня есть сегодня. Поешь, прежде чем снова выходить.</text>
+  </string>
+  <string id="sin_campaign_flow_181">
+    <text>Прости, брат, но ты всё ещё должен мне деньги. Сначала верни долг, потом будем торговать.</text>
+  </string>
+  <string id="sin_campaign_flow_182">
+    <text>Я знаю несколько путей через Зону, брат.
+
+Большинство районов и локаций стоят восемь тысяч рублей. Важные точки — десять тысяч, а сведения о скрытых проходах — двенадцать тысяч.
+
+Могу рассказать и о некоторых тайных маршрутах, если интересно. Они стоят сорок тысяч рублей, не меньше.</text>
+  </string>
+  <string id="sin_campaign_flow_183">
+    <text>На этот у тебя не хватает, брат. Возвращайся, когда накопишь.</text>
+  </string>
+  <string id="sin_campaign_flow_184">
+    <text>На этом почти ничего нет, боюсь.</text>
+  </string>
+  <string id="sin_campaign_flow_185">
+    <text>Вот это полезно. Наши братья могли бы кое-чему научиться.</text>
+  </string>
+  <string id="sin_campaign_flow_186">
+    <text>Этот зашифрован. Что бы там ни прятали, должно быть ценным, так что заплачу вдвое.</text>
+  </string>
+  <string id="sin_campaign_flow_187">
+    <text>Заберу их у тебя. Вот [payment amount], брат.</text>
+  </string>
+  <string id="sin_campaign_flow_188">
+    <text>Да, мне не помешает помощь. [generated radiant quest description] Возьмёшься?</text>
+  </string>
+  <string id="sin_campaign_flow_189">
+    <text>Прости, брат, сейчас у меня нет для тебя работы. Загляни позже.</text>
+  </string>
+  <string id="sin_campaign_flow_190">
+    <text>Хорошо. Возвращайся, когда закончишь, и береги себя.</text>
+  </string>
+  <string id="sin_campaign_flow_191">
+    <text>Хорошая работа, брат. Рад, что ты вернулся целым. Вот [payment amount] за труды.</text>
+  </string>
+  <string id="sin_campaign_flow_192">
+    <text>Со всеми бывает. Хочешь бросить [task name] или попробовать ещё раз?</text>
+  </string>
+  <string id="sin_campaign_flow_193">
+    <text>Держи, брат. Пользуйся с умом. Когда вернёшь, будешь должен мне [amount owed].</text>
+  </string>
+  <string id="sin_campaign_flow_196">
+    <text>Брат, могу я купить медицинские припасы? [Trade]</text>
+  </string>
+  <string id="sin_campaign_flow_197">
+    <text>Наши запасы ограничены, но ты можешь взять то, что у меня есть.</text>
+  </string>
+  <string id="sin_campaign_flow_198">
+    <text>У меня осталось немного, брат. Посмотри, что тебе нужно.</text>
+  </string>
+  <string id="sin_campaign_flow_199">
+    <text>Вот мои припасы. Пожалуйста, пользуйся ими бережно.</text>
+  </string>
+  <string id="sin_campaign_flow_200">
+    <text>Спасибо, брат. Прощай.</text>
+  </string>
+  <string id="sin_campaign_flow_201">
+    <text>Я ещё зайду к тебе, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_202">
+    <text>Береги себя. Пусть Зона хранит тебя.</text>
+  </string>
+  <string id="sin_campaign_flow_203">
+    <text>До следующего раза. Отдыхай, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_204">
+    <text>Брат, мне нужна твоя медицинская помощь.</text>
+  </string>
+  <string id="sin_campaign_flow_205">
+    <text>Пожалуйста, вылечи мои раны. [treatment price]</text>
+  </string>
+  <string id="sin_campaign_flow_206">
+    <text>Вот, твои раны обработаны. Пожалуйста, береги себя.</text>
+  </string>
+  <string id="sin_campaign_flow_207">
+    <text>Пожалуйста, вылечи мою лучевую болезнь. [radiation treatment price]</text>
+  </string>
+  <string id="sin_campaign_flow_208">
+    <text>Я вылечил лучевую болезнь. Отдохни немного, прежде чем уходить.</text>
+  </string>
+  <string id="sin_campaign_flow_209">
+    <text>Пожалуйста, вылечи и раны, и лучевую болезнь. [combined treatment price]</text>
+  </string>
+  <string id="sin_campaign_flow_210">
+    <text>И раны, и лучевая болезнь вылечены. Береги себя в Зоне, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_211">
+    <text>Не сейчас, спасибо.</text>
+  </string>
+  <string id="sin_campaign_flow_212">
+    <text>Конечно, брат. Возвращайся, когда понадоблюсь.</text>
+  </string>
+  <string id="sin_campaign_flow_213">
+    <text>Садись, и я осмотрю тебя, брат. Я могу вылечить раны сывороткой за [treatment price]. Сыворотка не снимает радиацию, но её я могу вылечить отдельно за [radiation treatment price]. Как поступим?</text>
+  </string>
+  <string id="sin_campaign_flow_214">
+    <text>Пожалуйста, садись. Дай взглянуть. Я могу вылечить раны сывороткой за [treatment price]. Сыворотка не снимает радиацию, но её я могу вылечить отдельно за [radiation treatment price]. Как поступим?</text>
+  </string>
+  <string id="sin_campaign_flow_215">
+    <text>Тебе пришлось нелегко. Посмотрим, что можно сделать. Я могу вылечить раны сывороткой за [treatment price]. Сыворотка не снимает радиацию, но её я могу вылечить отдельно за [radiation treatment price]. Как поступим?</text>
+  </string>
+  <string id="sin_campaign_flow_216">
+    <text>Дай осмотрю тебя... Ты выглядишь вполне здоровым. Ран нет, признаков лучевой болезни нет. Можешь идти.</text>
+  </string>
+  <string id="sin_campaign_flow_217">
+    <text>Руки, ноги, голова... всё в порядке. Ран нет, признаков лучевой болезни нет. Можешь идти.</text>
+  </string>
+  <string id="sin_campaign_flow_218">
+    <text>Рад сказать, что ты выглядишь здоровым, брат. Ран нет, признаков лучевой болезни нет. Можешь идти.</text>
+  </string>
+  <string id="sin_campaign_flow_219">
+    <text>Не о чем беспокоиться. Ты выглядишь здоровым. Ран нет, признаков лучевой болезни нет. Можешь идти.</text>
+  </string>
+  <string id="sin_campaign_flow_220">
+    <text>Брат, есть ли для меня работа?</text>
+  </string>
+  <string id="sin_campaign_flow_221">
+    <text>Есть, брат. Не мог бы ты принести мне набор для изготовления препаратов? Наши запасы на исходе, и он нужен, чтобы приготовить ещё.</text>
+  </string>
+  <string id="sin_campaign_flow_222">
+    <text>Я найду его, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_224">
+    <text>Брат, я принёс тебе набор для изготовления препаратов.</text>
+  </string>
+  <string id="sin_campaign_flow_225">
+    <text>Спасибо, брат. Это нам очень поможет.</text>
+  </string>
+  <string id="sin_campaign_flow_226">
+    <text>Брат, расскажешь о своей работе здесь?</text>
+  </string>
+  <string id="sin_campaign_flow_227">
+    <text>Я лечу наших братьев в Госпитале и готовлю лекарства, которые им нужны в Зоне.</text>
+  </string>
+  <string id="sin_campaign_flow_228">
+    <text>Почему ты выбрал эту работу?</text>
+  </string>
+  <string id="sin_campaign_flow_229">
+    <text>Зона каждый день учит нас чему-то новому. Я изучаю, что она делает с нами, чтобы помогать братьям восстанавливаться и продолжать служение.</text>
+  </string>
+  <string id="sin_campaign_flow_230">
+    <text>Спасибо, что рассказал, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_231">
+    <text>Тогда добро пожаловать, брат. Все, кто служит Зоне, должны внести свою долю. Моя — слушать. Через это радио я слышу наших братьев по всей Зоне и несу их доклады нашему Отцу. Когда будешь готов, приходи ко мне за поручением.</text>
+  </string>
+  <string id="sin_campaign_flow_232">
+    <text>Подойди к этой доске, брат. Каждый доклад, который наши крестоносцы шлют по радио, доходит до меня здесь. Когда будешь готов, я передам тебе следующее поручение.</text>
+  </string>
+  <string id="sin_campaign_flow_233">
+    <text>Что ты слышишь по этому радио, брат?</text>
+  </string>
+  <string id="sin_campaign_flow_234">
+    <text>Доклады от каждого брата на службе в поле. Наблюдения, предупреждения и призывы о помощи. Я разбираю их здесь и передаю приказы нашего Отца. Пока это радио живо, никто из нас не служит один.</text>
+  </string>
+  <string id="sin_campaign_flow_235">
+    <text>По радио пришло сообщение, брат. [generated radiant quest description] Возьмёшься?</text>
+  </string>
+  <string id="sin_campaign_flow_236">
+    <text>Радио молчит, брат. Пока мне нечего тебе дать.</text>
+  </string>
+  <string id="sin_campaign_flow_237">
+    <text>Я сделаю это.</text>
+  </string>
+  <string id="sin_campaign_flow_238">
+    <text>Пусть твой путь будет чист, брат. Я буду слушать.</text>
+  </string>
+  <string id="sin_campaign_flow_239">
+    <text>Брат, моё поручение выполнено.</text>
+  </string>
+  <string id="sin_campaign_flow_240">
+    <text>Я слышал об этом по радио. Хорошая работа, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_241">
+    <text>Твоё служение делает нас сильнее. Хорошая работа.</text>
+  </string>
+  <string id="sin_campaign_flow_242">
+    <text>Спасибо, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_243">
+    <text>Спасибо, брат. Прощай.</text>
+  </string>
+  <string id="sin_campaign_flow_244">
+    <text>Пусть Зона ведёт тебя. Я вернусь, когда понадоблюсь.</text>
+  </string>
+  <string id="sin_campaign_flow_245">
+    <text>Прощай, брат. Я вернусь, когда будет что доложить.</text>
+  </string>
+  <string id="sin_campaign_flow_246">
+    <text>Каковы приказы нашего Отца для Зоны?</text>
+  </string>
+  <string id="sin_campaign_flow_247">
+    <text>[Not made yet] Задание «Убить Стрелка» будет добавлено позже.</text>
+  </string>
+  <string id="sin_campaign_flow_249">
+    <text>Было ли что-нибудь от Монолита?</text>
+  </string>
+  <string id="sin_campaign_flow_250">
+    <text>[Not made yet] Задание Монолита будет добавлено позже.</text>
+  </string>
+  <string id="sin_campaign_flow_252">
+    <text>Ты должен внести свою долю, как и все наши братья. Мастера дали нам цель. Через наше служение человечество может понять Зону и спастись от собственной разрушительной природы.
+
+Но сначала ты должен встретить тех, кто поможет тебе нести это служение.
+
+Наши братья в Госпитале помогут тебе подготовиться.
+
+Поговори со Стрибогом. Он слушает наших братьев по радио и даёт поручения, когда ты готов служить.
+
+Ты также должен встретить Дажьбога. Он служил Мастерам инженером ещё до создания Зоны. Он помогал собирать почтенные Генераторы, а теперь поддерживает снаряжение наших братьев.
+
+Встреть Кормобога, нашего повара. Он кормит наших братьев.
+
+Ты также должен встретить Лекобога, нашего медика. Он лечит раны наших братьев.
+
+Скажи им, что я тебя послал.</text>
+  </string>
+  <string id="sin_campaign_flow_253">
+    <text>Брат, могу я купить снаряжение и припасы? [Trade]</text>
+  </string>
+  <string id="sin_campaign_flow_254">
+    <text>Конечно, брат. Не торопись.</text>
+  </string>
+  <string id="sin_campaign_flow_255">
+    <text>Позволь показать снаряжение и припасы, которые у меня есть, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_256">
+    <text>Вот моё снаряжение, боеприпасы и припасы. Пожалуйста, выбирай внимательно.</text>
+  </string>
+  <string id="sin_campaign_flow_258">
+    <text>Брат, не взглянешь на моё снаряжение? [Repair/Upgrade]</text>
+  </string>
+  <string id="sin_campaign_flow_259">
+    <text>Конечно. Положи его на верстак, и я посмотрю, что ему нужно.</text>
+  </string>
+  <string id="sin_campaign_flow_260">
+    <text>Давай взглянем. Забота о снаряжении — часть достойного служения.</text>
+  </string>
+  <string id="sin_campaign_flow_261">
+    <text>Я осмотрю его внимательно, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_264">
+    <text>Спасибо за работу, брат. Прощай.</text>
+  </string>
+  <string id="sin_campaign_flow_265">
+    <text>Пусть Зона хранит тебя. Я вернусь, когда понадобишься.</text>
+  </string>
+  <string id="sin_campaign_flow_266">
+    <text>Отдыхай, брат. Ещё увидимся.</text>
+  </string>
+  <string id="sin_campaign_flow_273">
+    <text>Сейчас мне больше не нужны инструменты, брат. Спасибо, что спросил.</text>
+  </string>
+  <string id="sin_campaign_flow_279">
+    <text>Я помогу найти то, что тебе нужно.</text>
+  </string>
+  <string id="sin_campaign_flow_291">
+    <text>Брат, готово ли снаряжение, которое я тебе оставил?</text>
+  </string>
+  <string id="sin_campaign_flow_292">
+    <text>Ещё нет, брат. Пожалуйста, зайди чуть позже.</text>
+  </string>
+  <string id="sin_campaign_flow_293">
+    <text>Да, брат. Вот твоё снаряжение. Пожалуйста, береги его.</text>
+  </string>
+  <string id="sin_campaign_flow_294">
+    <text>Брат, у меня есть зашифрованный КПК, который я не могу открыть. Не мог бы ты его разблокировать?</text>
+  </string>
+  <string id="sin_campaign_flow_295">
+    <text>Могу, брат. Это стоит [500 RU] за каждый КПК, который я открываю.</text>
+  </string>
+  <string id="sin_campaign_flow_296">
+    <text>Вот плата, брат. [500 RU per PDA]</text>
+  </string>
+  <string id="sin_campaign_flow_297">
+    <text>Они открыты, брат. Надеюсь, то, что на них, тебе поможет.</text>
+  </string>
+  <string id="sin_campaign_flow_298">
+    <text>Не сейчас, спасибо.</text>
+  </string>
+  <string id="sin_campaign_flow_299">
+    <text>Хорошо, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_300">
+    <text>Брат, не взглянешь на моё снаряжение? [Tutorial]</text>
+  </string>
+  <string id="sin_campaign_flow_301">
+    <text>Прости, брат, но это снаряжение тебе придётся чинить самому. Ты можешь бесплатно пользоваться ближайшим верстаком; ищи тот, у которого горит лампа.
+
+Большинство деталей оружия можно менять без верстака и ремкомплекта, но ствол — исключение. Ремкомплекты позволяют заменить любую деталь оружия на новую. Наборы для чистки очищают грязные детали прямо в оружии, включая ствол.
+
+На верстаке можно чинить оружие и броню подходящими ремкомплектами, улучшать снаряжение и создавать новое. Я также продаю чертежи, если хочешь идей, что можно сделать.</text>
+  </string>
+  <string id="sin_campaign_flow_302">
+    <text>Мне бы пригодился набор базовых инструментов, брат. Наши братья доверяют жизни своему снаряжению, и они помогут держать его готовым к работе Мастеров.</text>
+  </string>
+  <string id="sin_campaign_flow_304">
+    <text>Первые инструменты помогли, брат, но для некоторых работ нужны более тонкие. Не мог бы ты найти мне набор продвинутых инструментов? Они помогут нашим братьям подготовиться к испытаниям Зоны.</text>
+  </string>
+  <string id="sin_campaign_flow_306">
+    <text>Моему верстаку всё ещё не хватает того, что нужно нашим братьям для самых трудных работ. Если Зона позволит тебе найти набор экспертных инструментов, брат, принеси их мне. Они послужат всем нам.</text>
+  </string>
+  <string id="sin_campaign_flow_308">
+    <text>Брат, я принёс тебе базовые инструменты.</text>
+  </string>
+  <string id="sin_campaign_flow_310">
+    <text>Брат, я принёс тебе продвинутые инструменты.</text>
+  </string>
+  <string id="sin_campaign_flow_312">
+    <text>Брат, я принёс тебе экспертные инструменты.</text>
+  </string>
+  <string id="sin_campaign_flow_314">
+    <text>Отлично, спасибо, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_315">
+    <text>Отлично, спасибо, брат.</text>
+  </string>
+  <string id="sin_campaign_flow_316">
+    <text>Отлично, спасибо, брат.</text>
+  </string>
+  <string id="sin_campaign_act1_beckoning_descr_service">
+    <text>Наш Отец послал меня к нашим братьям в Госпиталь. Я должен встретить их и узнать, как я могу служить.</text>
+  </string>
+
+  <string id="sin_campaign_stribog_bounty_title">
+    <text>Убить отмеченного врага Греха</text>
+  </string>
+  <string id="sin_campaign_stribog_bounty_descr">
+    <text>Найдите и убейте отмеченного врага Греха, затем вернитесь к Стрибогу.</text>
+  </string>
+  <string id="sin_campaign_stribog_camp_title">
+    <text>Зачистить вражеский лагерь</text>
+  </string>
+  <string id="sin_campaign_stribog_camp_descr">
+    <text>Зачистите отмеченный вражеский лагерь и вернитесь к Стрибогу.</text>
+  </string>
+  <string id="sin_campaign_stribog_docs_title">
+    <text>Добыть документы</text>
+  </string>
+  <string id="sin_campaign_stribog_docs_descr">
+    <text>Добудьте документы из отмеченного тайника и принесите их Стрибогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_artifact_title">
+    <text>Найти артефакт: %s</text>
+  </string>
+  <string id="sin_campaign_kormobog_artifact_descr">
+    <text>Найдите нужный артефакт и принесите его Кормобогу: %s.</text>
+  </string>
+  <string id="sin_campaign_kormobog_bounty_title">
+    <text>Убить отмеченную цель</text>
+  </string>
+  <string id="sin_campaign_kormobog_bounty_descr">
+    <text>Найдите и убейте отмеченную цель, затем вернитесь к Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_lair_title">
+    <text>Зачистить логово мутантов</text>
+  </string>
+  <string id="sin_campaign_kormobog_lair_descr">
+    <text>Зачистите отмеченное логово мутантов и вернитесь к Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_trophy_title">
+    <text>Принести трофей мутанта: %s</text>
+  </string>
+  <string id="sin_campaign_kormobog_trophy_descr">
+    <text>Принесите нужный трофей мутанта Кормобогу: %s.</text>
+  </string>
+  <string id="sin_campaign_kormobog_docs_title">
+    <text>Добыть зашифрованные документы</text>
+  </string>
+  <string id="sin_campaign_kormobog_docs_descr">
+    <text>Добудьте зашифрованные документы и принесите их Кормобогу.</text>
+  </string>
+  <string id="sin_campaign_kormobog_meat_title">
+    <text>Принести мясо мутанта: %s</text>
+  </string>
+  <string id="sin_campaign_kormobog_meat_descr">
+    <text>Принесите нужное мясо мутанта Кормобогу: %s.</text>
+  </string>
+  <string id="sin_campaign_kormobog_food_title">
+    <text>Принести еду и питьё: %s</text>
+  </string>
+  <string id="sin_campaign_kormobog_food_descr">
+    <text>Принесите нужную еду и питьё Кормобогу: %s.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_1_title">
+    <text>Базовые инструменты: %s</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_1_descr">
+    <text>Найдите базовые инструменты и принесите их Дажбогу: %s.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_2_title">
+    <text>Продвинутые инструменты: %s</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_2_descr">
+    <text>Найдите продвинутые инструменты и принесите их Дажбогу: %s.</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_3_title">
+    <text>Экспертные инструменты: %s</text>
+  </string>
+  <string id="sin_campaign_dazhbog_tools_3_descr">
+    <text>Найдите экспертные инструменты и принесите их Дажбогу: %s.</text>
+  </string>
+  <string id="sin_campaign_lekobog_drugkit_title">
+    <text>Набор для изготовления препаратов: %s</text>
+  </string>
+  <string id="sin_campaign_lekobog_drugkit_descr">
+    <text>Найдите набор для изготовления препаратов и принесите его Лекобогу: %s.</text>
+  </string>
 </string_table>

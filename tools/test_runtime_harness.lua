@@ -228,7 +228,11 @@ if not load_script("modxml_sin_campaign.script") then
 end
 
 if modxml_sin_campaign and modxml_sin_campaign.on_xml_read then
-    fail("modxml_sin_campaign still defines on_xml_read")
+    local sample = '<dialog id="dm_init_mechanic"><text>mechanic_explanation</text></dialog>'
+    local returned = modxml_sin_campaign.on_xml_read("dialogs.xml", sample)
+    if returned ~= sample then
+        fail("on_xml_read must return the original dialogs.xml text")
+    end
 end
 
 local ok, err = pcall(function()
@@ -304,8 +308,11 @@ local dialog_list = {
 fire("on_specific_character_dialog_list", "sin_campaign_chernobog", dialog_list)
 local saw_intro = false
 for i = 1, #dialogs do
-    if dialogs[i] == "sin_campaign_chernobog_act1_intro" then
+    if dialogs[i] == "sin_campaign_chernobog_service" then
         saw_intro = true
+    end
+    if dialogs[i] == "sin_campaign_chernobog_greet_open" or dialogs[i] == "sin_campaign_chernobog_greet_ready" then
+        fail("greeting dialog was attached as an actor topic")
     end
 end
 if not saw_intro then
