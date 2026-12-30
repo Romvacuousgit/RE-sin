@@ -1416,6 +1416,10 @@ KNOWN_REPLY_GROUPS = (
         "sin_campaign_dialogue.kormobog_job_unavailable",
     }),
     frozenset({
+        "sin_campaign_dialogue.lekobog_job_available",
+        "sin_campaign_dialogue.lekobog_job_unavailable",
+    }),
+    frozenset({
         "sin_campaign_dialogue.kormobog_can_lend",
         "sin_campaign_dialogue.kormobog_cannot_lend",
     }),
@@ -1528,6 +1532,31 @@ def check_dialog_structure(errors: list[str]) -> None:
     check_npc_reply_sets(root, errors)
     for dialog_id in sorted(required - found):
         fail(errors, f"dialogs_sin_campaign.xml missing {dialog_id}")
+
+    # Job topics stay available after acceptance. The unavailable reply covers an active job.
+    job_topics = {
+        "sin_campaign_stribog_serve": "sin_campaign_dialogue.can_stribog_hub",
+        "sin_campaign_kormobog_task": "sin_campaign_dialogue.can_kormobog_task",
+        "sin_campaign_dazhbog_work": "sin_campaign_dialogue.can_dazhbog_hub",
+        "sin_campaign_lekobog_work": "sin_campaign_dialogue.can_lekobog_work",
+    }
+    by_dialog = {dialog.get("id"): dialog for dialog in root.findall("dialog")}
+    for dialog_id, precondition in job_topics.items():
+        dialog = by_dialog.get(dialog_id)
+        if dialog is None:
+            continue
+        found_pre = [node.text for node in dialog.findall("precondition")]
+        if found_pre != [precondition]:
+            fail(errors, f"{dialog_id} must stay available through {precondition}")
+    dialogue = GAMEDATA / "scripts" / "sin_campaign_dialogue.script"
+    if dialogue.exists():
+        text = dialogue.read_text(encoding="utf-8")
+        task_fn = re.search(r"function can_kormobog_task\b.*?^end", text, re.S | re.M)
+        work_fn = re.search(r"function can_lekobog_work\b.*?^end", text, re.S | re.M)
+        if task_fn and "job_active" in task_fn.group(0):
+            fail(errors, "can_kormobog_task must not hide the work topic while a job is active")
+        if work_fn and "lekobog_job_active" in work_fn.group(0):
+            fail(errors, "can_lekobog_work must not hide the work topic while the drugkit job is active")
 
     chars = GAMEDATA / "configs" / "gameplay" / "character_desc_sin_campaign.xml"
     if chars.exists():

@@ -486,6 +486,26 @@ if not kormobog_job then
     fail("choose_source returned no Kormobog job on a fresh Sin start")
 end
 
+-- An active job must make can_offer false, so the unavailable reply is the only valid one.
+task_manager.get_task_manager = function()
+    return {
+        task_info = {
+            sin_campaign_kormobog_artifact = { t = {} },
+            sin_campaign_stribog_bounty = { t = {} },
+        },
+        give_task = function() end,
+    }
+end
+if can_offer("kormobog") then
+    fail("can_offer stayed true while a Kormobog job was active")
+end
+if can_offer("stribog") then
+    fail("can_offer stayed true while a Stribog job was active")
+end
+if not job_active("kormobog") or not job_active("stribog") then
+    fail("job_active did not see the live hub jobs")
+end
+
 -- A repeatable job must be allowed to pay again after it is given again.
 local payouts = 0
 db.actor = {

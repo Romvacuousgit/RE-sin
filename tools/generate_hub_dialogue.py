@@ -430,8 +430,9 @@ def build_dialogs(flow: dict) -> str:
             phrase("10", sid("212")),
         ], ["sin_campaign_dialogue.can_lekobog_hub"]),
         dialog("sin_campaign_lekobog_work", [
-            phrase("0", sid("220"), nxt=["1"]),
-            phrase("1", script="sin_campaign_dialogue.lekobog_work_offer", nxt=["2", "3"]),
+            phrase("0", sid("220"), nxt=["1", "4"]),
+            phrase("1", script="sin_campaign_dialogue.lekobog_work_offer", pre=["sin_campaign_dialogue.lekobog_job_available"], nxt=["2", "3"]),
+            phrase("4", sid("189"), pre=["sin_campaign_dialogue.lekobog_job_unavailable"]),
             phrase("2", sid("222"), action=["sin_campaign_dialogue.accept_lekobog_job"]),
             phrase("3", sid("139")),
         ], ["sin_campaign_dialogue.can_lekobog_work"]),

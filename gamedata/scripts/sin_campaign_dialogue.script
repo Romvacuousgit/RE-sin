@@ -670,9 +670,18 @@ function lekobog_treat_fallback(first_speaker, second_speaker)
 end
 
 function can_lekobog_work(first_speaker, second_speaker)
+    -- Keep the topic after the kit is accepted. The unavailable reply covers an active job.
+    return can_lekobog_hub()
+end
+
+function lekobog_job_available(first_speaker, second_speaker)
     return can_lekobog_hub()
         and not has_info("sin_campaign_lekobog_drugkit_done")
         and not (sin_campaign_tasks and sin_campaign_tasks.lekobog_job_active and sin_campaign_tasks.lekobog_job_active())
+end
+
+function lekobog_job_unavailable(first_speaker, second_speaker)
+    return not lekobog_job_available()
 end
 
 function can_lekobog_handin(first_speaker, second_speaker)
@@ -740,7 +749,8 @@ function sell_pdas(first_speaker, second_speaker)
 end
 
 function can_kormobog_task(first_speaker, second_speaker)
-    return can_kormobog_hub() and not (sin_campaign_tasks and sin_campaign_tasks.job_active and sin_campaign_tasks.job_active("kormobog"))
+    -- Keep the topic while a job is active. can_offer is false then, so flow_189 answers.
+    return can_kormobog_hub()
 end
 
 function kormobog_job_available(first_speaker, second_speaker)

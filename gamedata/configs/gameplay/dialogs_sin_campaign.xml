@@ -597,11 +597,17 @@
       <phrase id="0">
         <text>sin_campaign_flow_220</text>
         <next>1</next>
+        <next>4</next>
       </phrase>
       <phrase id="1">
+        <precondition>sin_campaign_dialogue.lekobog_job_available</precondition>
         <script_text>sin_campaign_dialogue.lekobog_work_offer</script_text>
         <next>2</next>
         <next>3</next>
+      </phrase>
+      <phrase id="4">
+        <precondition>sin_campaign_dialogue.lekobog_job_unavailable</precondition>
+        <text>sin_campaign_flow_189</text>
       </phrase>
       <phrase id="2">
         <text>sin_campaign_flow_222</text>
