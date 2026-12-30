@@ -224,8 +224,11 @@ local function source_available(hub_id)
     end
     local tm = manager()
     local tsk = tm and tm.task_info and tm.task_info[hub_id] or nil
-    if tsk and tsk.timeout and tsk.repeat_timeout then
-        if game.get_game_time():diffSec(tsk.timeout) < tsk.repeat_timeout then
+    -- Read the installed timeout. The hub task object is rebuilt from the
+    -- shipped ini on load, so its own repeat_timeout can be stale.
+    local timeout = tonumber(source_field(source, "repeat_timeout") or "")
+    if tsk and tsk.timeout and timeout then
+        if game.get_game_time():diffSec(tsk.timeout) < timeout then
             return false
         end
     end
@@ -552,18 +555,6 @@ local function give_hub_task(hub_id, npc)
     local giver = npc and npc.id and npc:id() or nil
     paid_this_run[hub_id] = nil
     tm:give_task(hub_id, giver)
-    local tsk = tm.task_info and tm.task_info[hub_id] or nil
-    local source = resolved_source(hub_id)
-    if tsk and source then
-        local timeout = source_field(source, "repeat_timeout")
-        local prior = source_field(source, "prior")
-        if timeout then
-            tsk.repeat_timeout = tonumber(timeout) or tsk.repeat_timeout
-        end
-        if prior then
-            tsk.prior = tonumber(prior) or tsk.prior
-        end
-    end
     return task_live(hub_id)
 end
 
@@ -638,8 +629,15 @@ function active_job_name(who)
     if not hub_id then
         return translated("sin_campaign_task_generic_descr")
     end
-    local source = resolved_source(hub_id)
-    return rewrite_text(translated(source and source_field(source, "title")))
+    local tm = manager()
+    local tsk = tm and tm.task_info and tm.task_info[hub_id] or nil
+    if tsk and tsk.current_title and tsk.current_title ~= "" then
+        if game and game.translate_string then
+            return game.translate_string(tsk.current_title)
+        end
+        return tsk.current_title
+    end
+    return translated(hub_id .. "_title")
 end
 
 function dazhbog_tools_active()

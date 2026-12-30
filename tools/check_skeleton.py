@@ -1277,6 +1277,51 @@ def check_runtime_shapes(errors: list[str]) -> None:
             )
 
 
+LOCAL_DECL_RE = re.compile(
+    r"^\s*local\s+(?:function\s+)?([A-Za-z_][A-Za-z0-9_]*)"
+)
+LOCAL_LIST_RE = re.compile(r"^\s*local\s+([A-Za-z_][A-Za-z0-9_,\s]*?)(?:\s*=|$)")
+
+
+def check_forward_locals(errors: list[str]) -> None:
+    """Flag a local that is referenced before its declaration in the same script."""
+    for path in iter_gamedata_files():
+        if path.suffix.lower() != ".script":
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        declared_at: dict[str, int] = {}
+        for index, raw in enumerate(lines, start=1):
+            if raw[:1] in {" ", "\t"}:
+                continue
+            line = raw.split("--", 1)[0]
+            match = LOCAL_DECL_RE.match(line)
+            if match and match.group(1) not in declared_at:
+                declared_at[match.group(1)] = index
+            list_match = LOCAL_LIST_RE.match(line)
+            if list_match and not line.lstrip().startswith("local function"):
+                for name in list_match.group(1).split(","):
+                    name = name.strip()
+                    if name and name not in declared_at:
+                        declared_at[name] = index
+        for name, decl_line in declared_at.items():
+            pattern = re.compile(rf"\b{name}\b")
+            for index, raw in enumerate(lines, start=1):
+                if index >= decl_line:
+                    break
+                line = raw.split("--", 1)[0]
+                if re.search(rf"\bfunction\b.*\b{name}\b", line) or re.search(rf"\bfor\b.*\b{name}\b", line):
+                    continue
+                if re.search(rf"\blocal\b.*\b{name}\b", line):
+                    continue
+                if pattern.search(line):
+                    fail(
+                        errors,
+                        f"{rel}:{index}: local '{name}' is used before its declaration on line {decl_line}",
+                    )
+                    break
+
+
 def run_runtime_harness(errors: list[str]) -> None:
     harness = TOOLS / "test_runtime_harness.lua"
     if not harness.is_file():
@@ -1477,6 +1522,7 @@ def main() -> int:
         check_lua_files(errors)
         check_dxml_and_containment(errors)
         check_runtime_shapes(errors)
+        check_forward_locals(errors)
         check_dialog_structure(errors)
         check_task_and_trade_wiring(errors)
         check_install_containment(errors)

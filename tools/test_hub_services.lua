@@ -439,6 +439,29 @@ if payouts ~= 2 then
     fail("a repeated job did not pay on its second run")
 end
 
+-- Stub buy_supplies must be evaluable. A forward local in the tier condition crashes restock.
+local stub = read_file(root .. "/gamedata/configs/items/trade/trade_sin_campaign_sidorovich.ltx") or ""
+local supplies = string.match(stub, "buy_supplies%s*=%s*([^%c]+)")
+if not supplies or not string.find(supplies, "sin_campaign_supply_tier", 1, true) then
+    fail("Dazhbog stub buy_supplies does not use the hub tier condition")
+elseif not xr_conditions or not xr_conditions.sin_campaign_supply_tier then
+    fail("hub tier condition was not registered")
+else
+    local npc = {
+        is_stalker = function() return true end,
+        profile_name = function() return "sin_campaign_dazhbog" end,
+    }
+    local ok, result = pcall(xr_conditions.sin_campaign_supply_tier, db.actor, npc, { "1" })
+    if not ok then
+        fail("stub buy_supplies tier condition crashed: " .. tostring(result))
+    end
+end
+
+local bread_blank = section_value(created[1] or "", "trade_generic_sell", "bread")
+if bread_blank ~= "" then
+    fail("Dazhbog sell conditions did not blank bread")
+end
+
 if failures > 0 then
     os.exit(1)
 end

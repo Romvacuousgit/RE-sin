@@ -315,6 +315,39 @@ local function make_ini(text)
     return create_ini_file(text)
 end
 
+local function blank_missing_excluded(entries, sid, block_armor)
+    local seen = {}
+    for i = 1, #entries do
+        seen[entries[i].key] = true
+    end
+    local function consider(key)
+        if not key or seen[key] or is_tobacco(key) then
+            return
+        end
+        if is_food_drink_or_medical(key) or (block_armor and is_loner_armor(key)) then
+            seen[key] = true
+            entries[#entries + 1] = { key = key, value = "" }
+        end
+    end
+    local presets = load_preset_sets()
+    for _, group in ipairs({ "food", "drinks", "drugs" }) do
+        for key, _ in pairs(presets[group]) do
+            consider(key)
+        end
+    end
+    consider("marijuana")
+    consider("joint")
+    if sid then
+        for tier = 1, 8 do
+            local rows = section_lines(sid, "supplies_" .. tier)
+            for i = 1, #rows do
+                consider(rows[i].key)
+            end
+        end
+    end
+    return entries
+end
+
 local function build_dazhbog()
     local sid = load_ini("items\\trade\\trade_stalker_sidorovich.ltx")
     local mech = load_ini("items\\trade\\trade_generic_mechanic.ltx")
@@ -367,6 +400,10 @@ local function build_dazhbog()
         buy = merge_entries(buy, mech_buy)
         sell = merge_entries(sell, mech_sell)
     end
+    -- Unlisted items trade at the default price. Blank every excluded category
+    -- item, including ones the source never priced.
+    buy = blank_missing_excluded(buy, sid, false)
+    sell = blank_missing_excluded(sell, sid, true)
     append_section(lines, "trade_generic_buy", buy)
     append_section(lines, "trade_generic_sell", sell)
 
@@ -430,9 +467,31 @@ local function build_filtered(path, keep_fn)
     return table.concat(lines, "\n")
 end
 
+function sin_campaign_mech_discount(actor, npc, args)
+    local ini = ini_file and ini_file("misc\\stalkers_upgrade_info.ltx") or nil
+    local section = "bar_visitors_stalker_mechanic"
+    if ini and ini.section_exist and ini:section_exist("red_greh_tech") then
+        section = "red_greh_tech"
+    end
+    local text = ini and ini.line_exist and ini:line_exist(section, "discount_condlist") and ini:r_string_ex(section, "discount_condlist") or nil
+    if not text or text == "" then
+        text = "{+sin_campaign_dazhbog_upgrade_tier_2} %=mech_discount(1.8)%, {+sin_campaign_dazhbog_upgrade_tier_1} %=mech_discount(2)%, %=mech_discount(2.2)%"
+    else
+        text = string.gsub(text, "red_greh_tech_upgrade_tier_", "sin_campaign_dazhbog_upgrade_tier_")
+        text = string.gsub(text, "bar_visitors_stalker_mechanic_upgrade_tier_", "sin_campaign_dazhbog_upgrade_tier_")
+    end
+    if db.actor and xr_logic then
+        local condlist = xr_logic.parse_condlist(db.actor, "sin_campaign_dazhbog", "discount_condlist", text)
+        xr_logic.pick_section_from_condlist(db.actor, npc, condlist)
+    end
+end
+
 function sin_campaign_lekobog_drugkit_ready()
     return has_alife_info and has_alife_info("sin_campaign_lekobog_drugkit_done") or false
 end
+
+local kind_for_npc
+local hub_config
 
 local function register_cond()
     if xr_conditions then
@@ -513,7 +572,7 @@ local function kind_for_cfg(cfg)
     return nil
 end
 
-local function kind_for_npc(npc)
+kind_for_npc = function(npc)
     if not npc or not npc.profile_name then
         return nil
     end
@@ -531,7 +590,7 @@ local function kind_for_npc(npc)
     return nil
 end
 
-local function hub_config(kind)
+hub_config = function(kind)
     if not derived[kind] then
         rebuild()
     end
@@ -595,6 +654,7 @@ local function filter_npc_stock(npc, kind)
 end
 
 local blank_excluded_offers
+local schedule_blank
 
 local function apply_derived(npc, kind, restock)
     local ini = hub_config(kind)
@@ -625,6 +685,9 @@ local function apply_derived(npc, kind, restock)
     -- Injected or leftover excluded stock stays in inventory, but a blank
     -- sell entry keeps it from being offered. Gear and player-sold goods stay.
     blank_excluded_offers(npc, kind)
+    if restock then
+        schedule_blank(kind)
+    end
 end
 
 blank_excluded_offers = function(npc, kind)
@@ -779,10 +842,39 @@ function refresh_hub_trade()
     end
 end
 
+local pending_blank = {}
+
 function open_trade(kind, first_speaker, second_speaker)
     -- use_callback already ran trade_manager.update. Do not restock here.
+    -- GAMMA injection lands shortly after restock, so blank excluded offers now.
+    local hub = HUB[kind]
+    local npc = hub and npc_by_profile(hub.profile) or nil
+    if npc then
+        blank_excluded_offers(npc, kind)
+    end
     if dialogs and dialogs.npc_is_trader then
         dialogs.npc_is_trader(first_speaker, second_speaker)
+    end
+end
+
+schedule_blank = function(kind)
+    pending_blank[kind] = (time_global and time_global() or 0) + 200
+end
+
+local function on_actor_update_blank()
+    if not actor_is_sin() then
+        return
+    end
+    local now = time_global and time_global() or 0
+    for kind, due in pairs(pending_blank) do
+        if now >= due then
+            pending_blank[kind] = nil
+            local hub = HUB[kind]
+            local npc = hub and npc_by_profile(hub.profile) or nil
+            if npc then
+                blank_excluded_offers(npc, kind)
+            end
+        end
     end
 end
 
@@ -947,7 +1039,11 @@ end
 
 function on_game_start()
     RegisterScriptCallback("actor_on_first_update", on_actor_first_update)
+    RegisterScriptCallback("actor_on_update", on_actor_update_blank)
     RegisterScriptCallback("load_state", on_load_state)
+    if xr_effects then
+        xr_effects.sin_campaign_mech_discount = sin_campaign_mech_discount
+    end
     register_cond()
     install_adapter()
 end
